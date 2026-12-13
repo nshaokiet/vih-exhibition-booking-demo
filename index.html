@@ -1807,8 +1807,9 @@
       const CloudSyncService = {
         getEndpoint: () => CLOUD_SYNC_API_URL,
         isConfigured: () => Boolean(CLOUD_SYNC_API_URL),
-        state: {connected:false, lastSyncedAt:""},
-        adminPull: () => refresh(true)
+        state: {connected:false, lastSyncedAt:"", emailQuota:null},
+        adminPull: () => refresh(true),
+        retryEmail: (emailId) => retryEmail(emailId)
       };
       const syncState = CloudSyncService.state;
       function updateBanner() {
@@ -1865,7 +1866,10 @@
         if (result.ok && result.rev!==revision) {
           dataset = token ? result.data : {settings:result.settings,slots:result.slots,holidays:result.holidays};
           revision = result.rev;
+          if (typeof result.emailQuota === "number") syncState.emailQuota = result.emailQuota;
           render();
+        } else if (result.ok && typeof result.emailQuota === "number") {
+          syncState.emailQuota = result.emailQuota;
         }
         return result;
       }
@@ -1874,7 +1878,10 @@
         const res=await request("save",{rev:revision,data:dataset,token});
         pending=false; busy(false);
         if (res.ok) {
-          revision=res.rev; updateBanner();
+          revision=res.rev;
+          if (Array.isArray(res.emails)) dataset.emails = res.emails;
+          if (typeof res.emailQuota === "number") syncState.emailQuota = res.emailQuota;
+          updateBanner(); render();
           showToast(savedMessage || say("Đã đồng bộ.","Saved."),"success");
         } else {
           if(res.unauthorized) signOut();
@@ -1884,6 +1891,23 @@
             say("Chưa xác nhận lưu. Hãy đồng bộ lại để kiểm tra.","Save unconfirmed. Refresh to verify."),"error");
         }
         savedMessage="";
+      }
+      async function retryEmail(emailId) {
+        if (!token || !AppState.adminSession) return {ok:false,unauthorized:true};
+        busy(true);
+        const res = await request("retry_email",{emailId,token});
+        busy(false);
+        if (res.unauthorized) { signOut(); return res; }
+        if (res.ok) {
+          if (res.data) dataset = res.data;
+          if (typeof res.rev === "number") revision = res.rev;
+          if (typeof res.emailQuota === "number") syncState.emailQuota = res.emailQuota;
+          render();
+          showToast(res.emailSent ? say("Đã gửi lại email thành công.","Email resent successfully.") : ((res.emailLog && res.emailLog.error) || say("Gửi lại email thất bại.","Email retry failed.")), res.emailSent ? "success" : "error");
+        } else {
+          showToast(say("Không thể gửi lại email.","Unable to retry email."), "error");
+        }
+        return res;
       }
       async function register(d) {
         const payload=JSON.stringify(d);
@@ -2362,7 +2386,6 @@
 
           this.addHistory(booking.id, prevStatus, "approved", actor, "Manually approved by administrator.");
           StorageService.logActivity(actor, "APPROVE_BOOKING", `Approved ${booking.reference}.`);
-          if (booking.email) EmailService.dispatch("booking_approved", booking, slot, booking.language || lang);
           return { ok: true, booking };
         },
 
@@ -2386,7 +2409,6 @@
           const slot = booking.slotId ? CalendarService.getSlotById(booking.slotId) : null;
           this.addHistory(booking.id, prevStatus, "rejected", actor, cleanReason);
           StorageService.logActivity(actor, "REJECT_BOOKING", `Rejected ${booking.reference}. Reason: ${cleanReason}`);
-          if (booking.email) EmailService.dispatch("booking_rejected", booking, slot, booking.language || lang, { reason: cleanReason });
           return { ok: true, booking };
         },
 
@@ -2408,7 +2430,6 @@
           const slot = booking.slotId ? CalendarService.getSlotById(booking.slotId) : null;
           this.addHistory(booking.id, prevStatus, "cancelled", actor, cleanReason || "Cancelled by administrator.");
           StorageService.logActivity(actor, "CANCEL_BOOKING", `Cancelled ${booking.reference}.`);
-          if (booking.email) EmailService.dispatch("booking_cancelled", booking, slot, booking.language || lang, { reason: cleanReason });
           return { ok: true, booking };
         },
 
@@ -2479,11 +2500,6 @@
           const noteText = `Rescheduled from ${prevSchedule} to ${targetSlot.date} ${targetSlot.startTime}–${targetSlot.endTime}` + (note ? `. ${note}` : "");
           this.addHistory(booking.id, booking.status, booking.status, actor, noteText);
           StorageService.logActivity(actor, "RESCHEDULE_BOOKING", `Rescheduled ${booking.reference} to ${targetSlot.date} ${targetSlot.startTime}-${targetSlot.endTime}.`);
-          if (booking.email) {
-            EmailService.dispatch("booking_rescheduled", booking, targetSlot, booking.language || lang, {
-              previousSchedule: prevSchedule, reason: note || ""
-            });
-          }
           return { ok: true, booking };
         },
 
@@ -3334,12 +3350,13 @@
         draft: {
           visitorType: "individual", selectedDate: "", selectedSlotId: "",
           fullName: "", organizationName: "", representativeName: "",
-          email: "", phone: "", visitorCount: 1, purpose: "", notes: ""
+          email: "", phone: "", visitorCount: 1, visitorLanguage: savedPrefs.language === "en" ? "EN" : "VI",
+          purpose: "", notes: ""
         },
         draftErrors: {},
         lastConfirmed: null,
 
-        lookupRef: "",
+        lookupRef: (() => { try { return String(new URLSearchParams(window.location.search || "").get("ref") || "").trim().toUpperCase(); } catch { return ""; } })(),
         lookupEmail: "",
         lookupResult: undefined,
 
@@ -3452,23 +3469,37 @@
 
       function openEmailPreviewModal(emailRecord) {
         const tr = I18N[AppState.lang];
+        const isEn = AppState.lang === "en";
         if (!emailRecord) return;
+        const t = emailRecord.type || emailRecord.templateType || "";
+        const typeTitle = t === "admin_new_booking"
+          ? (isEn ? "Admin: New Booking Notification" : "Admin: Thông báo đăng ký mới")
+          : t === "customer_booking_approved"
+            ? (isEn ? "Customer: Booking Confirmation" : "Khách: Xác nhận đăng ký tham quan")
+            : (tr.emailTypes[t] || t);
+        const st = emailRecord.deliveryStatus || emailRecord.status || "simulated";
+        const badgeHtml = st === "sent"
+          ? `<span class="badge badge-approved" style="margin-top:4px;"><span class="badge-dot"></span>${isEn ? "Sent via MailApp" : "Đã gửi qua MailApp"}</span>`
+          : (st === "failed" || st === "failed_quota")
+            ? `<span class="badge badge-rejected" style="margin-top:4px;"><span class="badge-dot"></span>${isEn ? "Failed" : "Gửi thất bại"}</span>`
+            : `<span class="badge badge-demo" style="margin-top:4px;">${escapeHtml(tr.statusSimulated)}</span>`;
         openModal(`
           <div class="modal-header">
             <div>
-              <h3 class="modal-title">${escapeHtml(tr.emailTypes[emailRecord.templateType] || emailRecord.templateType)}</h3>
-              <span class="badge badge-demo" style="margin-top:4px;">${escapeHtml(tr.statusSimulated)}</span>
+              <h3 class="modal-title">${escapeHtml(typeTitle)}</h3>
+              ${badgeHtml}
             </div>
             <button type="button" class="btn btn-ghost btn-sm" data-close-modal aria-label="${escapeHtml(tr.btnClose)}">×</button>
           </div>
           <div class="modal-body">
+            ${emailRecord.error ? `<div class="alert alert-danger" style="margin-bottom:12px;">${escapeHtml(emailRecord.error)}</div>` : ""}
             <div class="email-frame">
               <div class="email-meta">
-                <div><strong>${escapeHtml(tr.lblTo)}:</strong> ${escapeHtml(emailRecord.to)} (${escapeHtml(emailRecord.recipientName)})</div>
-                <div><strong>${escapeHtml(tr.lblSubject)}:</strong> ${escapeHtml(emailRecord.subject)}</div>
-                <div><strong>${escapeHtml(tr.lblRef)}:</strong> <code>${escapeHtml(emailRecord.bookingReference)}</code> • <strong>${escapeHtml(tr.colTimestamp)}:</strong> ${escapeHtml(formatDisplayTimestamp(emailRecord.sentAt, AppState.lang))}</div>
+                <div><strong>${escapeHtml(tr.lblTo)}:</strong> ${escapeHtml(emailRecord.to || emailRecord.recipient || "")}${emailRecord.recipientName ? " (" + escapeHtml(emailRecord.recipientName) + ")" : ""}</div>
+                <div><strong>${escapeHtml(tr.lblSubject)}:</strong> ${escapeHtml(emailRecord.subject || "")}</div>
+                <div><strong>${escapeHtml(tr.lblRef)}:</strong> <code>${escapeHtml(emailRecord.bookingReference || emailRecord.reference || "")}</code> • <strong>${escapeHtml(tr.colTimestamp)}:</strong> ${escapeHtml(formatDisplayTimestamp(emailRecord.sentAt || emailRecord.timestamp, AppState.lang))}</div>
               </div>
-              <div class="email-body">${escapeHtml(emailRecord.body)}</div>
+              <div class="email-body">${escapeHtml(emailRecord.body || "")}</div>
             </div>
           </div>
           <div class="modal-footer">
@@ -3912,6 +3943,13 @@
                     <div class="form-hint">${escapeHtml(tr.visitorCountInfoHint)}</div>
                     ${fieldErr("visitorCount")}
                   </div>
+                  <div class="form-group">
+                    <label class="form-label" for="inp-visitor-lang">${AppState.lang === "en" ? "Guided Tour Language" : "Ngôn ngữ thuyết minh"} <span class="req">*</span></label>
+                    <select id="inp-visitor-lang" name="visitorLanguage" class="form-control">
+                      <option value="VI" ${(d.visitorLanguage || "VI") === "VI" ? "selected" : ""}>${AppState.lang === "en" ? "Vietnamese (Tiếng Việt)" : "Tiếng Việt"}</option>
+                      <option value="EN" ${d.visitorLanguage === "EN" ? "selected" : ""}>English</option>
+                    </select>
+                  </div>
                   ${isGroup ? `<div class="form-group full"><label class="form-label" for="inp-purpose">${escapeHtml(tr.fieldPurpose)} <span class="req">*</span></label><input id="inp-purpose" name="purpose" type="text" class="form-control ${invCls("purpose")}" placeholder="${escapeHtml(tr.purposePlaceholder)}" value="${escapeHtml(d.purpose)}" required />${fieldErr("purpose")}</div>` : ""}
                   <div class="form-group full">
                     <label class="form-label" for="inp-notes">${escapeHtml(isGroup ? tr.fieldGroupNotes : tr.fieldNotes)}</label>
@@ -3946,6 +3984,7 @@
                 <tr><th>${escapeHtml(isGroup ? tr.fieldRepPhone : tr.fieldPhone)}</th><td>${escapeHtml(d.phone)}</td></tr>
                 <tr><th>${escapeHtml(tr.colSchedule)}</th><td><strong>${slot ? escapeHtml(formatDisplayDate(slot.date, AppState.lang) + " • " + slot.startTime + " – " + slot.endTime) : ""}</strong> (UTC+7)</td></tr>
                 <tr><th>${escapeHtml(tr.colCount)}</th><td><strong>${escapeHtml(d.visitorCount)}</strong> ${escapeHtml(tr.peopleUnit)}</td></tr>
+                <tr><th>${AppState.lang === "en" ? "Guided Tour Language" : "Ngôn ngữ thuyết minh"}</th><td>${escapeHtml(d.visitorLanguage === "EN" ? "English" : (AppState.lang === "en" ? "Vietnamese" : "Tiếng Việt"))}</td></tr>
                 ${isGroup ? `<tr><th>${escapeHtml(tr.fieldPurpose)}</th><td>${escapeHtml(d.purpose)}</td></tr>` : ""}
                 ${d.notes ? `<tr><th>${escapeHtml(isGroup ? tr.fieldGroupNotes : tr.fieldNotes)}</th><td>${escapeHtml(d.notes)}</td></tr>` : ""}
               </tbody></table>
@@ -3980,7 +4019,9 @@
                   ${renderStatusBadge(booking.status)}
                 </div>
               </div>
-              <div class="alert alert-info">${ICONS.mail}<span>${escapeHtml(tr.simulatedEmailNotice)}</span></div>
+              <div class="alert alert-info">${ICONS.mail}<span>${AppState.lang === "en"
+                ? "Your registration has been saved and our administrator has been notified. An official confirmation email will be sent automatically once your registration is approved."
+                : "Hồ sơ đăng ký đã được lưu thành công và gửi thông báo tới quản trị viên VIH. Email xác nhận chính thức sẽ được gửi tự động tới Quý khách ngay sau khi hồ sơ được phê duyệt."}</span></div>
               <table class="summary-table"><tbody>
                 <tr><th>${escapeHtml(tr.colType)}</th><td>${escapeHtml(tr.visitorTypeLabel[booking.visitorType])}</td></tr>
                 ${isGroup ? `<tr><th>${escapeHtml(tr.fieldOrgName)}</th><td>${escapeHtml(booking.organizationName)}</td></tr>` : ""}
@@ -3988,6 +4029,7 @@
                 <tr><th>${escapeHtml(tr.fieldEmail)}</th><td>${escapeHtml(booking.email)}</td></tr>
                 <tr><th>${escapeHtml(tr.colSchedule)}</th><td><strong>${escapeHtml(formatDisplayDate(slot.date, AppState.lang))} • ${escapeHtml(slot.startTime)} – ${escapeHtml(slot.endTime)}</strong> (UTC+7)</td></tr>
                 <tr><th>${escapeHtml(tr.colCount)}</th><td><strong>${booking.visitorCount}</strong> ${escapeHtml(tr.peopleUnit)}</td></tr>
+                <tr><th>${AppState.lang === "en" ? "Guided Tour Language" : "Ngôn ngữ thuyết minh"}</th><td>${escapeHtml(booking.visitorLanguage === "EN" ? "English" : (AppState.lang === "en" ? "Vietnamese" : "Tiếng Việt"))}</td></tr>
               </tbody></table>
               <div style="display:flex;flex-wrap:wrap;gap:10px;">
                 ${emailRecord ? `<button type="button" class="btn btn-accent" id="btn-preview-confirm-email">${ICONS.mail} ${escapeHtml(tr.btnViewSimulatedEmail)}</button>` : ""}
@@ -4898,65 +4940,71 @@
         `;
       }
 
-      /* ---------------- Module 7: Email Management ---------------- */
+      /* ---------------- Module 7: Automatic Email Delivery Logs ---------------- */
       function renderAdminEmailsTab() {
         const tr = I18N[AppState.lang];
+        const isEn = AppState.lang === "en";
         const q = String(AppState.emailSearch || "").trim().toLowerCase();
+        const typeLabels = {
+          admin_new_booking: isEn ? "Admin: New Booking Alert" : "Admin: Thông báo đăng ký mới",
+          customer_booking_approved: isEn ? "Customer: Booking Confirmed" : "Khách: Xác nhận phê duyệt",
+          ...tr.emailTypes
+        };
         const emails = EmailService.getAll().filter((em) => {
-          if (AppState.emailFilterType && em.templateType !== AppState.emailFilterType) return false;
-          if (q && ![em.bookingReference, em.to, em.recipientName, em.subject].join(" ").toLowerCase().includes(q)) return false;
+          const t = em.type || em.templateType || "";
+          if (AppState.emailFilterType && t !== AppState.emailFilterType) return false;
+          if (q && ![em.bookingReference || em.reference, em.to || em.recipient, em.recipientName, em.subject].join(" ").toLowerCase().includes(q)) return false;
           return true;
         });
 
-        const sampleBooking = BookingService.getAll().find((b) => b.sourceType === "online") || {
-          reference: "VIH-20261215-1001", visitorType: "group", organizationName: "VNU-HCM Demo Organization",
-          representativeName: "Demo Representative", fullName: "Demo Representative", email: "visitor@example.edu.vn",
-          visitorCount: 15, visitorCountMin: 15, visitorCountMax: 15, visitorCountUnknown: false,
-          visitDate: addDaysYMD(getTodayVN(), 1), startTime: "08:30", endTime: "10:00", status: "pending"
+        const quota = syncState.emailQuota;
+        const badgeFor = (em) => {
+          const st = em.deliveryStatus || em.status || "simulated";
+          if (st === "sent") return `<span class="badge badge-approved"><span class="badge-dot"></span>${isEn ? "Sent (MailApp)" : "Đã gửi"}</span>`;
+          if (st === "failed" || st === "failed_quota") {
+            return `<span class="badge badge-rejected"><span class="badge-dot"></span>${st === "failed_quota" ? (isEn ? "Quota Exceeded" : "Hết hạn mức ngày") : (isEn ? "Failed" : "Gửi thất bại")}</span>`
+              + (em.error ? `<div style="font-size:0.74rem;color:var(--danger-600);margin-top:3px;max-width:240px;">${escapeHtml(em.error)}</div>` : "");
+          }
+          return `<span class="badge badge-demo">${escapeHtml(tr.statusSimulated)}</span>`;
         };
-        const stMap = { registration_received: "pending", booking_approved: "approved", booking_rejected: "rejected", booking_rescheduled: "approved", booking_cancelled: "cancelled" };
-        const renderedPreview = EmailService.renderTemplate(
-          AppState.emailPreviewType,
-          { ...sampleBooking, status: stMap[AppState.emailPreviewType] || "pending" },
-          { date: sampleBooking.visitDate, startTime: sampleBooking.startTime, endTime: sampleBooking.endTime },
-          AppState.emailPreviewLang,
-          AppState.emailPreviewType === "booking_rejected" ? { reason: "Sample reason." } : {}
-        );
 
         return `
-          <div class="alert alert-warning">${ICONS.mail}<div><strong>${escapeHtml(tr.emailSimBannerTitle)}</strong><div>${escapeHtml(tr.emailSimBannerDesc)}</div></div></div>
+          <div class="alert alert-info">${ICONS.mail}<div>
+            <strong>${isEn ? "Automatic Backend Email Notifications (Google Apps Script MailApp)" : "Email thông báo tự động từ máy chủ (Google Apps Script MailApp)"}</strong>
+            <div>${isEn
+              ? "1. New Booking saved -> notifies VIH Administrator automatically. 2. Pending -> Approved -> sends VI/EN confirmation to customer. Duplicate emails are prevented automatically."
+              : "1. Có đăng ký mới lưu thành công -> tự động gửi thông báo tới Quản trị viên. 2. Chuyển Chờ duyệt -> Đã xác nhận -> tự động gửi email xác nhận (VI/EN) tới khách. Tự động chống gửi trùng."}</div>
+          </div></div>
           <div class="card">
-            <div class="card-header"><h2 class="card-title">${escapeHtml(tr.outboxTitle)} (${emails.length})</h2></div>
+            <div class="card-header">
+              <h2 class="card-title">${isEn ? "Email Delivery Logs" : "Nhật ký gửi Email"} (${emails.length})</h2>
+              ${typeof quota === "number" && quota >= 0 ? `<span class="badge badge-teal">${isEn ? "MailApp Daily Quota Remaining:" : "Hạn mức MailApp còn lại:"} <strong>${quota}</strong></span>` : ""}
+            </div>
             <div class="filter-bar">
               <div class="form-group" style="flex:2;"><label class="form-label" for="eml-search">${escapeHtml(tr.colRecipient)} / ${escapeHtml(tr.colRef)}</label><input id="eml-search" type="search" class="form-control" value="${escapeHtml(AppState.emailSearch)}" /></div>
-              <div class="form-group"><label class="form-label" for="eml-flt-type">${escapeHtml(tr.colEmailType)}</label><select id="eml-flt-type" class="form-control"><option value="">${escapeHtml(tr.filterAll)}</option>${Object.keys(tr.emailTypes).map((k) => `<option value="${k}" ${AppState.emailFilterType === k ? "selected" : ""}>${escapeHtml(tr.emailTypes[k])}</option>`).join("")}</select></div>
+              <div class="form-group"><label class="form-label" for="eml-flt-type">${escapeHtml(tr.colEmailType)}</label><select id="eml-flt-type" class="form-control"><option value="">${escapeHtml(tr.filterAll)}</option><option value="admin_new_booking" ${AppState.emailFilterType === "admin_new_booking" ? "selected" : ""}>${escapeHtml(typeLabels.admin_new_booking)}</option><option value="customer_booking_approved" ${AppState.emailFilterType === "customer_booking_approved" ? "selected" : ""}>${escapeHtml(typeLabels.customer_booking_approved)}</option></select></div>
             </div>
             <div class="table-wrap"><table class="data-table">
               <thead><tr><th>${escapeHtml(tr.colTimestamp)}</th><th>${escapeHtml(tr.colRef)}</th><th>${escapeHtml(tr.colRecipient)}</th><th>${escapeHtml(tr.colEmailType)}</th><th>${escapeHtml(tr.colDeliveryStatus)}</th><th></th></tr></thead>
-              <tbody>${emails.map((em) => `
-                <tr>
-                  <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(formatDisplayTimestamp(em.sentAt, AppState.lang))}</td>
-                  <td><code>${escapeHtml(em.bookingReference)}</code></td>
-                  <td><div style="font-weight:600;">${escapeHtml(em.recipientName)}</div><div style="font-size:0.77rem;color:var(--text-muted);">${escapeHtml(em.to)}</div></td>
-                  <td>${escapeHtml(tr.emailTypes[em.templateType] || em.templateType)} <span class="badge badge-neutral">${escapeHtml(em.language.toUpperCase())}</span></td>
-                  <td><span class="badge badge-demo">${escapeHtml(tr.statusSimulated)}</span></td>
-                  <td><button type="button" class="btn btn-secondary btn-sm" data-preview-email="${escapeHtml(em.id)}">${escapeHtml(tr.btnPreview)}</button></td>
-                </tr>
-              `).join("")}</tbody>
+              <tbody>${emails.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">${isEn ? "No email notifications logged yet." : "Chưa có lịch sử gửi email."}</td></tr>` : emails.map((em) => {
+                const t = em.type || em.templateType || "";
+                const st = em.deliveryStatus || em.status || "";
+                const canRetry = (st === "failed" || st === "failed_quota") && (t === "admin_new_booking" || t === "customer_booking_approved");
+                return `
+                  <tr>
+                    <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(formatDisplayTimestamp(em.sentAt || em.timestamp, AppState.lang))}</td>
+                    <td><code>${escapeHtml(em.bookingReference || em.reference || "")}</code></td>
+                    <td><div style="font-weight:600;">${escapeHtml(em.recipientName || "")}</div><div style="font-size:0.77rem;color:var(--text-muted);">${escapeHtml(em.to || em.recipient || "")}</div></td>
+                    <td>${escapeHtml(typeLabels[t] || t)} ${em.language ? `<span class="badge badge-neutral">${escapeHtml(String(em.language).toUpperCase())}</span>` : ""}</td>
+                    <td>${badgeFor(em)}</td>
+                    <td style="white-space:nowrap;">
+                      <button type="button" class="btn btn-secondary btn-sm" data-preview-email="${escapeHtml(em.id)}">${escapeHtml(tr.btnPreview)}</button>
+                      ${canRetry ? `<button type="button" class="btn btn-accent btn-sm" data-retry-email="${escapeHtml(em.id)}" style="margin-left:6px;">${isEn ? "Retry" : "Gửi lại"}</button>` : ""}
+                    </td>
+                  </tr>
+                `;
+              }).join("")}</tbody>
             </table></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">${escapeHtml(tr.templatePreviewTitle)}</h2></div>
-            <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
-              <div class="form-grid">
-                <div class="form-group"><label class="form-label" for="tpl-type-sel">${escapeHtml(tr.templateTypeLabel)}</label><select id="tpl-type-sel" class="form-control">${Object.keys(tr.emailTypes).map((k) => `<option value="${k}" ${AppState.emailPreviewType === k ? "selected" : ""}>${escapeHtml(tr.emailTypes[k])}</option>`).join("")}</select></div>
-                <div class="form-group"><label class="form-label" for="tpl-lang-sel">${escapeHtml(tr.templateLangLabel)}</label><select id="tpl-lang-sel" class="form-control"><option value="vi" ${AppState.emailPreviewLang === "vi" ? "selected" : ""}>Tiếng Việt (VI)</option><option value="en" ${AppState.emailPreviewLang === "en" ? "selected" : ""}>English (EN)</option></select></div>
-              </div>
-              <div class="email-frame">
-                <div class="email-meta"><div><strong>${escapeHtml(tr.lblSubject)}:</strong> ${escapeHtml(renderedPreview.subject)}</div></div>
-                <div class="email-body">${escapeHtml(renderedPreview.body)}</div>
-              </div>
-            </div>
           </div>
         `;
       }
@@ -5376,8 +5424,9 @@
 
         const detailsForm = document.getElementById("booking-details-form");
         if (detailsForm) {
-          const sync = () => { ["fullName", "organizationName", "representativeName", "email", "phone", "visitorCount", "purpose", "notes"].forEach((n) => { if (detailsForm.elements[n]) AppState.draft[n] = detailsForm.elements[n].value; }); };
+          const sync = () => { ["fullName", "organizationName", "representativeName", "email", "phone", "visitorCount", "visitorLanguage", "purpose", "notes"].forEach((n) => { if (detailsForm.elements[n]) AppState.draft[n] = detailsForm.elements[n].value; }); };
           detailsForm.addEventListener("input", sync);
+          detailsForm.addEventListener("change", sync);
           detailsForm.addEventListener("submit", (e) => { e.preventDefault(); sync(); if (validateBookingDetailsForm()) { AppState.bookingStep = 5; } render(); });
         }
         document.getElementById("wiz-back-4")?.addEventListener("click", () => { AppState.bookingStep = 2; render(); });
@@ -5403,7 +5452,7 @@
         });
         document.getElementById("btn-book-another")?.addEventListener("click", () => {
           AppState.bookingStep = 1; AppState.lastConfirmed = null;
-          AppState.draft = { visitorType: "individual", selectedDate: "", selectedSlotId: "", fullName: "", organizationName: "", representativeName: "", email: "", phone: "", visitorCount: 1, purpose: "", notes: "" };
+          AppState.draft = { visitorType: "individual", selectedDate: "", selectedSlotId: "", fullName: "", organizationName: "", representativeName: "", email: "", phone: "", visitorCount: 1, visitorLanguage: AppState.lang === "en" ? "EN" : "VI", purpose: "", notes: "" };
           AppState.draftErrors = {}; render();
         });
         document.getElementById("lookup-form")?.addEventListener("submit", async (e) => {
@@ -5437,6 +5486,7 @@
               return;
             }
             token=r.token; revision=r.rev; dataset=r.data;
+            if (typeof r.emailQuota === "number") syncState.emailQuota = r.emailQuota;
             AppState.adminSession=r.session; render();
           });
           return;
@@ -5559,8 +5609,9 @@
         // Emails & Settings
         document.getElementById("eml-search")?.addEventListener("input", (e) => { AppState.emailSearch = e.target.value; render(); const r = document.getElementById("eml-search"); if (r) { r.focus(); r.setSelectionRange(r.value.length, r.value.length); } });
         document.getElementById("eml-flt-type")?.addEventListener("change", (e) => { AppState.emailFilterType = e.target.value; render(); });
-        document.getElementById("tpl-type-sel")?.addEventListener("change", (e) => { AppState.emailPreviewType = e.target.value; render(); });
-        document.getElementById("tpl-lang-sel")?.addEventListener("change", (e) => { AppState.emailPreviewLang = e.target.value; render(); });
+        document.querySelectorAll("[data-retry-email]").forEach((btn) => btn.addEventListener("click", async () => {
+          await retryEmail(btn.getAttribute("data-retry-email"));
+        }));
         document.getElementById("admin-settings-form")?.addEventListener("submit", (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
