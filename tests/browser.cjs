@@ -1,0 +1,150 @@
+// From repository root: node tests/browser.cjs (Playwright + Chromium, all requests intercepted).
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+const {post,day,ctx,sheet,props}=require('./offline.cjs');
+const out=process.env.EVIDENCE_DIR||'../evidence';
+fs.mkdirSync(out,{recursive:true});
+const state=()=>ctx.read_(sheet).data;
+const titles=['Triển lãm Khoa học công nghệ và Đổi mới sáng tạo "Made by VNUHCM"','"Made by VNUHCM" – Science, Technology and Innovation Exhibition'];
+const errors=[];
+let browser,fail=false,registerCalls=0;
+async function open(width,height,path='index.html'){
+ const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',timezoneId:'America/New_York',isMobile:width<500,hasTouch:width<500});
+ p.setDefaultTimeout(4500);
+ p.on('pageerror',e=>{errors.push(e.message);console.log('JS',e.message)});
+ await p.route('**/*',async r=>{
+   const req=r.request(),u=new URL(req.url());
+   if(u.origin==='https://preview.invalid' && /^\/(index.html|dangkythamquan.html|assets\/[\w.-]+)$/.test(u.pathname)) return r.fulfill({path:'.'+u.pathname});
+   if(u.hostname==='script.google.com' && req.method()==='POST'){
+     const body=JSON.parse(req.postData());
+     if(body.action==='register'){registerCalls++;if(fail)return r.abort();}
+     return r.fulfill({json:post(body),headers:{'access-control-allow-origin':'*'}});
+   }
+   errors.push('unexpected request '+u.hostname);
+   return r.abort();
+ });
+ await p.goto('https://preview.invalid/'+path);
+ await p.waitForFunction(()=>document.querySelector('#adm-email')||document.querySelector('#day')&&!document.querySelector('#reload'));
+ return p;
+}
+const shot=async(p,name)=>p.screenshot({path:out+'/'+name+'.jpg',quality:90,type:'jpeg'});
+const noOverflow=async p=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth&&[...document.querySelectorAll('.visit .wrap')].every(x=>x.scrollWidth<=x.clientWidth+1)));
+const lang=async(p,l)=>p.locator('[data-set-lang="'+l+'"]:visible').first().click();
+async function visit(p,group){
+ const name=group?'desktop':'mobile';
+ await noOverflow(p);
+ await shot(p,name);
+ assert.equal(await p.title(),titles[0]);
+ assert.equal(await p.locator('h1').textContent(),titles[0]);
+ assert.equal(await p.locator('.ceremony').getAttribute('src'),'assets/hero-ceremony.webp');
+ assert.equal(await p.locator('#spaces img').count(),6);assert.equal(await p.locator('.office img').count(),2);
+ assert.equal(await p.locator('.legend li').count(),20);
+ assert.equal(await p.locator('.brand').first().getAttribute('src'),'assets/vih-logo.png');
+ if(!group)await lang(p,'en');
+ assert.equal(await p.title(),titles[group?0:1]);
+ for(const id of ['overview','spaces','map','booking','lookup']){
+   if(!group)await p.click('#menu');
+   await p.click('nav [href="#'+id+'"]');
+   assert.equal(new URL(p.url()).hash,'#'+id);
+ }
+ await p.evaluate(()=>Promise.all([...document.querySelectorAll('.visit img[src]')].map(i=>{i.loading="eager";return i.decode()})));
+ await p.click('.map');await p.waitForFunction(()=>document.querySelector('#enlarged').naturalWidth===2048);
+ for(let i=0;i<3;i++)await p.click('[data-scale="1"]');
+ assert(await p.evaluate(()=>document.querySelector('#canvas').scrollWidth>innerWidth));
+ await p.keyboard.press('Escape');await p.click('summary');
+ await p.locator('#map').scrollIntoViewIfNeeded();await shot(p,name+'-map');
+ await p.click('summary');await p.click('#spaces button:first-child');await p.click('#dismiss');
+ await p.click('.cover [href="#lookup"]');await p.click('.cover .pill');
+ await p.fill('#day',day);
+ assert.equal(await p.locator('[data-hour]:enabled').count(),24);
+ await p.click('[data-hour$="_23"]');await shot(p,name+'-time');
+ await p.click('#advance');
+ if(group)await p.click('[data-type="group"]');
+ await p.click('#advance');assert((await p.locator('[aria-invalid=true]').count())>=3);
+ if(group){await p.fill('[name=organizationName]','=Demo');await p.fill('[name=purpose]','Research');}
+ else assert.equal(await p.locator('[name=purpose]').count(),0);
+ const email=name+'@example.org';
+ await p.fill(group?'[name=representativeName]':'[name=fullName]','Demo');
+ await p.fill('[name=email]',email);await p.fill('[name=phone]','0900000000');
+ await p.fill('[name=visitorCount]',group?'1000000':'1');
+ await p.fill('[name=notes]','<img src=x onerror="window.unsafe=1">');
+ await p.selectOption('[name=visitorLanguage]',group?'VI':'EN');
+ await shot(p,name+'-form');
+ await p.click('#advance');await p.click('#back');
+ assert.equal(await p.inputValue('[name=email]'),email);
+ await p.click('#back');assert.equal(await p.locator('[aria-pressed=true][data-hour]').count(),1);
+ await p.click('#advance');await p.click('#advance');await noOverflow(p);
+ assert.equal(await p.locator('.facts img').count(),0);
+ await shot(p,name+'-review');
+ if(group){
+   fail=true;await p.click('#advance');await p.waitForFunction(()=>document.querySelector('#notice')?.textContent);
+   assert.equal(await p.locator('#reference').count(),0);assert.equal(state().bookings.length,0);fail=false;
+ }
+ const count=registerCalls;
+ await p.evaluate(()=>{const f=document.querySelector('#visit-form');f.requestSubmit();f.requestSubmit()});
+ await p.waitForSelector('#reference');assert.equal(registerCalls-count,1);
+ const ref=await p.textContent('#reference');
+ assert.equal(state().bookings.find(b=>b.reference===ref).status,'pending');
+ await shot(p,name+'-receipt');
+ await p.click('#track');await p.waitForSelector('#result .badge-pending');
+ assert((await p.innerText('#result')).includes(ref));
+ await p.click('#again');await p.waitForSelector('#day');
+ console.log('PASS '+name+': navigation, assets, map zoom, titles, 3 steps, validation, back, escaping, duplicate, reference, lookup');
+ return {ref,email};
+}
+async function admin(){
+ const p=await open(1440,960,'index.html#admin');
+ await p.fill('#adm-email','admin');await p.fill('#adm-password',props.VIH_ADMIN_KEY);await p.click('#admin-login-form button[type=submit]');
+ const tab=async id=>{
+   await p.locator('[data-admin-tab="'+id+'"]:visible').first().click();
+   assert(!(await p.innerText('body')).includes('undefined'),id+' missing translation');
+ };
+ await tab('emails');assert((await p.innerText('body')).includes('MailApp'));
+ await shot(p,'emails');await tab('calendar');
+ for(const key of ['week','daily','upcoming','history','month'])await p.click('[data-adm-cal-view="'+key+'"]');
+ await tab('slots');await p.fill('#slot-flt-date',day);assert.equal(await p.locator('[data-toggle-slot]').count(),24);
+ const toggle=()=>p.click('[data-toggle-slot$="_02"]');
+ await toggle();await p.waitForFunction(()=>window.VIHBookingApp.CalendarService.slotsFor(document.querySelector('#slot-flt-date').value)[2].status==='closed'&&!document.getElementById('app').inert);
+ assert.equal(ctx.hoursFor_(day,state().slots)[2].status,'closed');
+ await toggle();await p.waitForFunction(()=>!document.getElementById('app').inert);
+ await tab('bookings');
+ const openRow=async email=>{
+   const id=state().bookings.find(b=>b.email===email).id;
+   await p.locator('[data-open-booking="'+id+'"]').first().click();
+ };
+ const committed=()=>p.waitForFunction(()=>!document.getElementById('app').inert);
+ await openRow("desktop@example.org");await p.click("#bk-act-reject");await p.fill("#confirm-reason-input","Test");await p.click("#confirm-ok-btn");await committed();
+ assert.equal(state().bookings.find(b=>b.email==="desktop@example.org").status,"rejected");
+ await openRow("mobile@example.org");await p.click("#bk-act-reschedule");await p.fill("#resch-date",day);
+ await p.selectOption("#resch-slot","hr_"+day+"_12");await p.click("#btn-confirm-reschedule");await committed();
+ await openRow("mobile@example.org");await p.click("#bk-act-approve");await p.click("#confirm-ok-btn");await committed();
+ const changed=state().bookings.find(b=>b.email==="mobile@example.org");
+ assert.equal(changed.startTime,'12:00');assert.equal(changed.status,'approved');
+ assert(state().history.some(h=>h.toStatus==='approved'));
+ console.log("PASS browser reject, reschedule, approve, audit history");
+ await tab('import');
+ const download=async sel=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.click(sel)]);return fs.readFileSync(await dl.path())};
+ const template=await download('#btn-dl-synthetic-tpl');
+ await p.setInputFiles('#import-file-input',{name:'demo.csv',mimeType:'text/csv',buffer:template});
+ await p.click('#btn-commit-import');await p.waitForFunction(()=>!document.getElementById('app').inert);
+ const imported=state().bookings.filter(b=>b.sourceType==='imported');
+ assert.equal(imported.length,2);assert(imported.every(b=>b.pic&&b.exhibitionGuide));
+ await tab('bookings');const csv=(await download('#btn-export-csv')).toString();
+ assert(csv.includes("'=Demo") && csv.includes('Synthetic'));
+ await tab('operations');await tab('settings');await lang(p,'en');
+ assert.equal(await p.title(),titles[1]);
+ for(const id of ['dashboard','slots','bookings','calendar','operations','import','emails','settings'])await tab(id);
+ assert.equal(await p.locator('#set-ex-vi').inputValue(),titles[0]);
+ console.log('PASS admin: 8 tabs, calendar 5 views, closure, CSV import & safe export, PIC and guide, VI/EN');
+}
+(async()=>{
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ const p=await open(1440,960);await visit(p,true);
+ const m=await open(390,844,'dangkythamquan.html');await visit(m,false);
+ for(const width of [320,768,1024]){await m.setViewportSize({width,height:900});await noOverflow(m)}
+ await admin();
+ const record=state().bookings.find(b=>b.email==="mobile@example.org");
+ await m.fill('#lookup-ref',record.reference);await m.fill('#lookup-email',record.email);
+ await m.click('#lookup-form button');await m.waitForSelector('#result .badge-approved');
+ assert((await m.innerText('#result')).includes('12:00'));
+ assert.deepEqual(errors,[]);console.log('PASS responsive 320/390/768/1024/1440, no JS errors or external requests');
+})().catch(async e=>{console.error(e);process.exitCode=1;for(const c of browser?.contexts()||[])await shot(c.pages()[0],'failure')}).finally(()=>browser?.close());

@@ -1,9 +1,30 @@
-// VIH booking API (v0.4.3 — Google Sheets Cloud Sync + Automatic MailApp Email Notifications).
-// Run setup() once as the owner. Never publish Script Properties.
+const OFFICIAL = {
+  exhibitionNameVi:'Triển lãm Khoa học công nghệ và Đổi mới sáng tạo "Made by VNUHCM"',
+  exhibitionNameEn:'"Made by VNUHCM" – Science, Technology and Innovation Exhibition',
+  defaultSlotDuration:60
+};
+// Virtual hours. Only manual exceptions are saved, never a generated calendar.
+function hoursFor_(date,stored){
+  if(date>'9999-12-30'||!/^\d{4}-\d\d-\d\d$/.test(date)) return [];
+  const ms=Date.parse(date+"T00:00:00Z");
+  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date) return [];
+  const next=new Date(ms+86400000).toISOString().slice(0,10);
+  const rows=stored.filter(s=>s.date===date);
+  const clock=h=>String(h%24).padStart(2,"0")+":00";
+  return Array.from({length:24},(_,h)=>{
+    const id="hr_"+date+"_"+clock(h).slice(0,2), startTime=clock(h), endTime=clock(h+1);
+    const override=rows.find(s=>s.id===id);
+    const closed=rows.some(s=>s.status==="closed" && s.startTime<(h===23?"24:00":endTime)
+      && startTime<(s.endTime==="00:00"?"24:00":s.endTime));
+    return {id,date,startTime,endTime,endDate:h===23?next:date,duration:60,
+      status:override?override.status:closed?"closed":"open"};
+  });
+}
+// VIH booking API (v0.4.4 — Google Sheets Cloud Sync + Automatic MailApp Email Notifications).
+// Existing deployment: keep the current workbook and properties. Never publish Script Properties.
 const lists = ['bookings','slots','holidays','history','activity_logs','emails'];
 const VIH_LOGO_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/assets/vih-logo.png';
 const VIH_DEFAULT_SITE_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/dangkythamquan.html';
-const VIH_DEFAULT_ADMIN_EMAIL = 'nshk1109@gmail.com';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -15,8 +36,7 @@ function setup() {
     const book = SpreadsheetApp.create('VIH – Lịch và đăng ký tham quan');
     const sheet = book.getSheets()[0].setName('Bookings_Readable');
     const state = {settings:{
-            exhibitionNameVi: "Triển lãm Đổi mới Sáng tạo VIH – ĐHQG-HCM",
-            exhibitionNameEn: "VNUHCM Innovation Hub Exhibition",
+            ...OFFICIAL,
             contactPerson: "ThS. Phạm Thị Luyến",
             venueVi: "Trung tâm Đổi mới sáng tạo ĐHQG-HCM",
             venueEn: "VNUHCM Innovation Hub (VNU-HCM)",
@@ -26,17 +46,8 @@ function setup() {
             contactPhone: "0917.393.363",
             hoursVi: "Thứ 2 – Thứ 6: 08:30 – 17:00 (UTC+7)",
             hoursEn: "Mon – Fri: 08:30 – 17:00 (UTC+7)",
-            defaultSlotDuration: 90,
-            defaultCapacity: null,
             defaultLanguage: "vi"
           }, bookings:[],slots:[],holidays:[],history:[],activity_logs:[],emails:[]};
-    for (let day=1; day<=7; day++) {
-      const date = localTime_(Date.now()+day*86400000).slice(0,10);
-      ['08:30','10:30','13:30','15:30'].forEach((startTime,i)=>{
-        state.slots.push({id:'sl_'+date+'_'+i,date,startTime,endTime:['10:00','12:00','15:00','17:00'][i],
-          duration:90,maxCapacity:null,status:'open'});
-      });
-    }
     save_(sheet,state,1);
     sheet.setFrozenRows(1);
     sheet.getRange(1,1,1,8).setBackground('#12385a').setFontColor('#ffffff').setFontWeight('bold');
@@ -63,7 +74,6 @@ function authorizeEmailNotifications() {
 
 function ensureEmailProperties_(props) {
   const toSet = {};
-  if (!props.getProperty('VIH_ADMIN_NOTIFY_EMAIL')) toSet.VIH_ADMIN_NOTIFY_EMAIL = VIH_DEFAULT_ADMIN_EMAIL;
   if (!props.getProperty('VIH_PUBLIC_SITE_URL')) toSet.VIH_PUBLIC_SITE_URL = VIH_DEFAULT_SITE_URL;
   if (Object.keys(toSet).length) props.setProperties(toSet);
 }
@@ -115,7 +125,7 @@ function buildAdminNewBookingEmail_(b, settings, siteUrl) {
   const orgOrVisitor = fmtDisplayName_(b);
   const contactLead = b.visitorType === 'group' ? (b.representativeName || b.coordinatorLead || b.fullName || '—') : (b.fullName || '—');
   const dateStr = fmtDateVN_(b.visitDate);
-  const timeStr = (b.startTime || '') + ' – ' + (b.endTime || '');
+  const timeStr = (b.startTime || '') + ' – ' + (b.endTime || '') + (b.endTime==='00:00'?' (+1, '+fmtDateVN_(b.endDate)+')':'');
   const countStr = b.visitorCountUnknown ? 'Chưa rõ' : (String(b.visitorCountRaw || b.visitorCount || 1) + ' khách');
   const langStr = fmtLangLabel_(b, false);
   const adminUrl = String(siteUrl || VIH_DEFAULT_SITE_URL).replace(/#.*$/, '') + '#admin';
@@ -192,7 +202,9 @@ function buildAdminNewBookingEmail_(b, settings, siteUrl) {
     + (s.contactPhone || s.contactEmail ? '<br/>' + escHtml_([s.contactPerson, s.contactPhone, s.contactEmail].filter(Boolean).join(' • ')) : '')
     + '</td></tr></table></td></tr></table></body></html>';
 
-  return { subject: subject, plainBody: plainBody, htmlBody: htmlBody };
+  const exhibition=OFFICIAL.exhibitionNameVi;
+  return { subject:subject.replace(/[\r\n]+/g,' ').slice(0,240), plainBody:exhibition+'\n'+plainBody,
+    htmlBody:htmlBody.replace('margin-top:4px;">','margin-top:4px;">'+escHtml_(exhibition)+'<br/>') };
 }
 
 // Workflow 2: BOOKING APPROVED (Pending -> Approved) -> NOTIFY CUSTOMER
@@ -200,7 +212,7 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
   const isEn = String(b.language || 'vi').toLowerCase() === 'en';
   const orgOrVisitor = fmtDisplayName_(b);
   const dateStr = fmtDateVN_(b.visitDate);
-  const timeStr = (b.startTime || '') + ' – ' + (b.endTime || '');
+  const timeStr = (b.startTime || '') + ' – ' + (b.endTime || '') + (b.endTime==='00:00'?' (+1, '+fmtDateVN_(b.endDate)+')':'');
   const countStr = b.visitorCountUnknown
     ? (isEn ? 'To be confirmed' : 'Chưa rõ')
     : (String(b.visitorCountRaw || b.visitorCount || 1) + (isEn ? ' visitor(s)' : ' khách'));
@@ -325,95 +337,106 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
     + (s.contactPhone || s.contactEmail ? '<br/>' + escHtml_([s.contactPerson, s.contactPhone, s.contactEmail].filter(Boolean).join(' • ')) : '')
     + '</td></tr></table></td></tr></table></body></html>';
 
-  return { subject: subject, plainBody: plainBody, htmlBody: htmlBody };
+  const exhibition=isEn?OFFICIAL.exhibitionNameEn:OFFICIAL.exhibitionNameVi;
+  return { subject:subject.replace(/[\r\n]+/g,' ').slice(0,240), plainBody:exhibition+'\n'+plainBody,
+    htmlBody:htmlBody.replace('margin-top:4px;">','margin-top:4px;">'+escHtml_(exhibition)+'<br/>') };
 }
 
 // Idempotent, quota-aware MailApp dispatcher. Never throws — preserves booking even on MailApp error.
-function sendEmailOnce_(emailType, booking, state, props) {
-  if (!booking || booking.sourceType !== 'online') return { ok: true, skipped: true };
-  if (!Array.isArray(state.emails)) state.emails = [];
-  const dedupKey = emailType + ':' + booking.id;
-  const alreadySent = state.emails.find(function (e) {
-    return e && e.dedupKey === dedupKey && e.deliveryStatus === 'sent';
-  });
-  if (alreadySent) return { ok: true, duplicateSkipped: true, log: alreadySent };
-
-  ensureEmailProperties_(props);
-  const siteUrl = props.getProperty('VIH_PUBLIC_SITE_URL') || VIH_DEFAULT_SITE_URL;
-  const adminEmail = String(props.getProperty('VIH_ADMIN_NOTIFY_EMAIL') || '').trim().toLowerCase();
-  const recipient = emailType === 'admin_new_booking' ? adminEmail : String(booking.email || '').trim().toLowerCase();
-  const rendered = emailType === 'admin_new_booking'
-    ? buildAdminNewBookingEmail_(booking, state.settings, siteUrl)
-    : buildCustomerApprovedEmail_(booking, state.settings, siteUrl);
-
-  const now = localTime_(Date.now());
-  const log = {
-    id: 'eml_' + Utilities.getUuid(),
-    bookingId: booking.id,
-    bookingReference: booking.reference,
-    reference: booking.reference,
-    templateType: emailType,
-    type: emailType,
-    to: recipient,
-    recipient: recipient,
-    recipientName: emailType === 'admin_new_booking' ? 'VIH Administrator' : fmtDisplayName_(booking),
-    language: emailType === 'admin_new_booking' ? 'vi' : (String(booking.language || 'vi').toLowerCase() === 'en' ? 'en' : 'vi'),
-    subject: rendered.subject,
-    body: rendered.plainBody,
-    sentAt: now,
-    timestamp: now,
-    updatedAt: now,
-    status: 'failed',
-    deliveryStatus: 'failed',
-    error: '',
-    dedupKey: dedupKey
-  };
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(recipient)) {
-    log.error = 'Invalid or missing recipient email address.';
-    state.emails.unshift(log);
-    return { ok: false, log: log };
-  }
-
-  try {
-    if (typeof MailApp === 'undefined') {
-      throw new Error('MailApp service unavailable in current runtime.');
-    }
-    const quota = MailApp.getRemainingDailyQuota();
-    if (quota < 1) {
-      log.status = 'failed_quota';
-      log.deliveryStatus = 'failed_quota';
-      log.error = 'Google Apps Script MailApp daily quota exceeded (remaining: 0).';
-      state.emails.unshift(log);
-      return { ok: false, log: log };
-    }
-    MailApp.sendEmail({
-      to: recipient,
-      subject: rendered.subject,
-      body: rendered.plainBody,
-      htmlBody: rendered.htmlBody,
-      name: 'VNUHCM Innovation Hub (VIH)'
-    });
-    log.status = 'sent';
-    log.deliveryStatus = 'sent';
-    log.error = '';
-    state.emails.unshift(log);
-    return { ok: true, sent: true, log: log };
-  } catch (err) {
-    log.status = 'failed';
-    log.deliveryStatus = 'failed';
-    log.error = String(err && err.message ? err.message : err);
-    state.emails.unshift(log);
-    return { ok: false, log: log };
-  }
+// All queue transitions run under the same script lock as booking mutations.
+// A crash after persisting "sending" must never trigger automatic redelivery.
+function mailVersion_(b) {
+  return JSON.stringify([b.email,b.visitDate,b.startTime,b.endTime,b.slotId,b.visitorCount,b.visitorLanguage,b.language,(b.intervals||[]).map(i=>[i.date,i.startTime,i.endTime])]);
 }
-
+function enqueue_(type,b,state) {
+  const dedupKey=type+':'+b.id;
+  if(state.emails.some(e=>e.dedupKey===dedupKey)) return;
+  const timestamp=localTime_(Date.now());
+  state.emails.unshift({id:'eml_'+Utilities.getUuid(),bookingId:b.id,bookingReference:b.reference,
+    type,templateType:type,dedupKey,timestamp,updatedAt:timestamp,attempts:0,
+    deliveryStatus:'queued',status:'queued',version:mailVersion_(b),language:type==='admin_new_booking'?'vi':b.language});
+}
+function drain_(sheet,data,rev,props,manualId) {
+  let dirty=false;
+  function flush(){
+    if(dirty){save_(sheet,data,++rev); dirty=false;}
+  }
+  function set(e,status,error=''){
+    Object.assign(e,{deliveryStatus:status,status,error,updatedAt:localTime_(Date.now())});
+    dirty=true;
+  }
+  const protectedKeys=new Set();
+  for(const e of data.emails){
+    if(e.deliveryStatus==='sending') set(e,'uncertain','interrupted');
+    if(['uncertain','sent'].includes(e.deliveryStatus)) protectedKeys.add(e.dedupKey);
+  }
+  const jobs=data.emails.filter(e=>e.deliveryStatus==='queued' || e.deliveryStatus==='failed_quota' ||
+    (manualId===e.id && e.deliveryStatus==='failed' && e.retryable))
+    .sort((a,b)=>Number(b.type==='customer_booking_approved')-Number(a.type==='customer_booking_approved') ||
+      String(a.timestamp).localeCompare(String(b.timestamp)));
+  let budget=manualId?10:5;
+  for(const e of jobs){
+    const b=data.bookings.find(x=>x.id===e.bookingId);
+    const customer=e.type==='customer_booking_approved';
+    if(customer && !e.version){set(e,'uncertain','unconfirmed');continue;}
+    if(!b || b.sourceType!=='online' || (!customer && e.type!=='admin_new_booking') ||
+      e.dedupKey!==e.type+':'+b.id || protectedKeys.has(e.dedupKey) ||
+      (customer && (b.status!=='approved' || e.version!==mailVersion_(b)))){
+      e.retryable=false; set(e,'failed','superseded'); continue;
+    }
+    if(e.deliveryStatus==='failed_quota') set(e,'queued');
+    if((e.attempts||0)>=3){e.retryable=false;set(e,'failed','limit');continue;}
+    if(budget<=0 || safeEmailQuota_()<=0) break;
+    budget--;
+    e.attempts=(e.attempts||0)+1;
+    e.lastAttempt=localTime_(Date.now());
+    let message;
+    try {
+      const url=props.getProperty('VIH_PUBLIC_SITE_URL')||VIH_DEFAULT_SITE_URL;
+      const to=String(customer?b.email:props.getProperty('VIH_ADMIN_NOTIFY_EMAIL')||'').trim();
+      if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) throw Error();
+      const mail=customer?buildCustomerApprovedEmail_(b,data.settings,url):buildAdminNewBookingEmail_(b,data.settings,url);
+      Object.assign(e,{subject:mail.subject,body:mail.plainBody,to,recipient:to,recipientName:customer?fmtDisplayName_(b):'VIH'});
+      message={to,subject:mail.subject,body:mail.plainBody,htmlBody:mail.htmlBody,name:'VNUHCM Innovation Hub (VIH)'};
+    } catch (_) {
+      e.retryable=e.attempts<3;set(e,'failed','preflight');continue;
+    }
+    set(e,'sending');flush();
+    protectedKeys.add(e.dedupKey);
+    try {
+      MailApp.sendEmail(message);
+      e.sentAt=localTime_(Date.now());set(e,'sent');
+    } catch (_) { set(e,'uncertain','unconfirmed'); }
+    flush();
+  }
+  flush();
+  return rev;
+}
+function processVIHQueue(){
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(5000)) return;
+  try {
+    const props=PropertiesService.getScriptProperties();
+    const sheet=SpreadsheetApp.openById(props.getProperty('VIH_SHEET')).getSheetByName('Bookings_Readable');
+    const {data,rev}=read_(sheet);
+    drain_(sheet,data,rev,props);
+  } finally {lock.releaseLock();}
+}
+function installVIHQueue(){
+  const lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    const found=ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='processVIHQueue');
+    found.slice(1).forEach(t=>ScriptApp.deleteTrigger(t));
+    if(!found.length) ScriptApp.newTrigger('processVIHQueue').timeBased().everyMinutes(30).create();
+  }finally{lock.releaseLock();}
+}
 // One range write includes the revision. JSON is authoritative. Label columns are read-only projections.
 function save_(sheet,state,rev) {
   const rows = [['Loại','Mã đăng ký','Đoàn / Khách','Ngày','Giờ','Số khách','Trạng thái','Cập nhật',JSON.stringify({rev,settings:state.settings})]];
   const safe = value => value == null ? '' : /^[\s]*[=+@-]/.test(String(value)) ? "'"+value : String(value);
   for(const key of lists) for(const item of state[key]) {
-    const row = [key,item.reference||item.bookingReference,item.organizationName||item.fullName||item.recipient||item.to,item.visitDate||item.date,item.startTime||item.type,
+    const row = [key,item.reference||item.bookingReference,item.organizationName||item.fullName||item.recipient||item.to,item.visitDate||item.date,item.startTime ? item.startTime+'–'+item.endTime+(item.endTime==='00:00'?' (+1)':'') : item.type,
       item.visitorCountRaw||item.visitorCount||'',item.deliveryStatus||item.status,item.updatedAt||item.timestamp||item.sentAt].map(safe);
     rows.push(row.concat(JSON.stringify(item)));
   }
@@ -427,7 +450,7 @@ function read_(sheet) {
   const rows=sheet.getDataRange().getValues();
   const {rev,settings}=JSON.parse(rows[0][8]);
   if(!Number.isSafeInteger(rev)) throw Error();
-  const data={settings};
+  const data={settings:{...settings,...OFFICIAL}};
   for(const name of lists) data[name]=[];
   for(const row of rows.slice(1)) {
     if(!row[0] && !row[8]) continue;
@@ -441,26 +464,35 @@ function pick_(obj,keys) {
   for(const key of keys.split(' ')) if(obj[key]!==undefined) out[key]=obj[key];
   return out;
 }
-function blocked_(state,s) {
-  return state.bookings.some(b=>b.sourceType==='imported' &&
-    !['rejected','cancelled','archived'].includes(b.status) && !b.sharedCapacityEnabled &&
-    (b.intervals && b.intervals.length ? b.intervals : [b]).some(i=>!i.sharedCapacityEnabled &&
-      (i.date||i.visitDate)===s.date && i.startTime<s.endTime && s.startTime<i.endTime));
+// Owner-only maintenance. Update just the metadata cell, never recreate the workbook.
+function migrateVIHTitle(){
+  const lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    const sheet=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('VIH_SHEET')).getSheetByName('Bookings_Readable');
+    const cell=sheet.getRange(1,9);
+    const meta=JSON.parse(cell.getValue());
+    if(!Number.isSafeInteger(meta.rev)||!meta.settings)throw Error('Invalid metadata');
+    if(Object.keys(OFFICIAL).every(k=>meta.settings[k]===OFFICIAL[k]))return;
+    Object.assign(meta.settings,OFFICIAL);
+    meta.rev++;
+    cell.setValue(JSON.stringify(meta));
+    SpreadsheetApp.flush();
+  }finally{lock.releaseLock();}
 }
 function calendar_(state) {
   return {
-    slots:state.slots.map(s=>Object.assign(pick_(s,'id date startTime endTime duration'),
-      {status:blocked_(state,s)?'closed':s.status})),
+    slots:state.slots.filter(s=>s.status==='closed'||s.id.startsWith('hr_')).map(s=>pick_(s,'id date startTime endTime status')),
     holidays:state.holidays.map(h=>({date:h.date})),
     settings:pick_(state.settings,'exhibitionNameVi exhibitionNameEn contactPerson venueVi venueEn addressVi addressEn contactEmail contactPhone hoursVi hoursEn defaultSlotDuration defaultLanguage')
   };
 }
 function receipt_(b) {
-  return pick_(b,'id reference status visitorType visitDate startTime endTime visitorCount visitorCountMin visitorCountMax visitorCountRaw visitorLanguage visitorLanguageRaw updatedAt');
+  return pick_(b,'id reference status visitorType visitDate startTime endTime endDate visitorCount visitorCountMin visitorCountMax visitorCountRaw visitorLanguage visitorLanguageRaw updatedAt');
 }
 function register_(q,state) {
   const input=q.input;
-  if(!input || !/^[a-f0-9-]{36}$/.test(String(q.nonce))) return {error:'invalid'};
+  if(!input || typeof q.nonce!=='string' || !/^[a-f0-9-]{36}$/.test(q.nonce) || typeof input.selectedDate!=='string' || !['string','number'].includes(typeof input.visitorCount)) return {error:'invalid'};
   const group=input.visitorType==='group';
   const b={visitorType:input.visitorType,visitorCount:Number(input.visitorCount)};
   for(const key of ['fullName','organizationName','representativeName','email','phone','notes','purpose']) {
@@ -471,28 +503,28 @@ function register_(q,state) {
   else b.organizationName=b.representativeName=b.purpose='';
   b.email=b.email.toLowerCase();
   if(!['individual','group'].includes(b.visitorType)|| !b.fullName || (group && (!b.organizationName||!b.purpose)) ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)|| !/^[+\d\s().-]{8,20}$/.test(b.phone) ||
+    !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(b.email)|| !/^[+\d\s().-]{8,20}$/.test(b.phone) ||
     !/^\d{8,15}$/.test(b.phone.replace(/\D/g,'')) || !Number.isSafeInteger(b.visitorCount)|| b.visitorCount<1) return {error:'invalid'};
   const fingerprint=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
-    JSON.stringify([b,input.selectedSlotId,input.selectedDate])));
+    JSON.stringify([b,input.selectedSlotId,input.selectedDate,input.visitorLanguage])));
   const old=state.bookings.find(x=>x.nonce===q.nonce);
   if(old) return old.fingerprint===fingerprint ? {booking:receipt_(old)} : {error:'invalid'};
-  const slot=state.slots.find(s=>s.id===input.selectedSlotId && s.date===input.selectedDate);
+  const slot=hoursFor_(input.selectedDate,state.slots).find(s=>s.id===input.selectedSlotId);
   const now=localTime_(Date.now());
   if(!slot || slot.status!=='open' || slot.date+'T'+slot.startTime<=now.slice(0,16) ||
-    state.holidays.some(h=>h.date===slot.date) || blocked_(state,slot)) return {error:'slot'};
+    state.holidays.some(h=>h.date===slot.date)) return {error:'slot'};
   if(q.legacyRef && (!/^VIH-[0-9]{8}-[0-9]{4,14}$/.test(q.legacyRef) || state.bookings.some(x=>x.reference===q.legacyRef))) return {error:'invalid'};
   const language=q.lang==='en'?'en':'vi';
   const vLangRaw=String(input.visitorLanguage||'').trim().toUpperCase();
   const visitorLanguage=(vLangRaw==='EN'||vLangRaw==='VI')?vLangRaw:language.toUpperCase();
-  const interval=pick_(slot,'date startTime endTime');
+  const interval=pick_(slot,'date startTime endTime endDate');
   Object.assign(b,{id:'bk_'+Utilities.getUuid(),nonce:q.nonce,fingerprint,
     reference:q.legacyRef||'VIH-'+slot.date.replace(/-/g,'')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,20).toUpperCase(),
     status:'pending',sourceType:'online',createdAt:now,updatedAt:now,slotId:slot.id,visitDate:slot.date,
-    startTime:slot.startTime,endTime:slot.endTime,language,visitorLanguage,
+    startTime:slot.startTime,endTime:slot.endTime,endDate:slot.endDate,language,visitorLanguage,
     visitorLanguageRaw:visitorLanguage==='EN'?'English':'Tiếng Việt',visitorCountMin:b.visitorCount,visitorCountMax:b.visitorCount,
     visitorCountRaw:String(b.visitorCount),visitorCountUnknown:false,internalNotes:'',infoSource:'Online Booking Portal',
-    coordinatorLead:b.representativeName,intervals:[Object.assign(interval,{id:Utilities.getUuid(),sharedCapacityEnabled:true})]});
+    coordinatorLead:b.representativeName,intervals:[Object.assign(interval,{id:Utilities.getUuid()})]});
   state.bookings.unshift(b);
   state.history.push({id:Utilities.getUuid(),bookingId:b.id,fromStatus:null,toStatus:'pending',timestamp:now,actor:b.fullName,note:''});
   return {booking:receipt_(b),created:true,createdBooking:b};
@@ -504,13 +536,14 @@ function doGet(e) {
   const p=(e && e.parameter)||{};
   if(p.action==='public_state') return doPost({postData:{contents:'{"action":"calendar"}'}});
   if(p.action==='lookup_booking') return doPost({postData:{contents:JSON.stringify({action:'lookup',reference:p.reference,email:p.email})}});
-  return reply_({service:'vih-sync',version:'0.4.3'});
+  return reply_({service:'vih-sync',version:'0.5.0'});
 }
 function doPost(e) {
   const lock=LockService.getScriptLock();
   try {
-    if(e.postData.length>5000000) return reply_({error:'size'});
+    if(e.postData.contents.length>5000000) return reply_({error:'size'});
     const q=JSON.parse(e.postData.contents);
+    if(['register','create_booking','lookup','login'].includes(q.action) && e.postData.contents.length>24000)return reply_({error:'size'});
     delete q.legacyRef;
     if(q.action==='admin_login') Object.assign(q,{action:'login',user:q.username,key:q.password});
     if(q.action==='admin_pull') q.action='admin';
@@ -528,10 +561,25 @@ function doPost(e) {
     const key=props.getProperty('VIH_ADMIN_KEY');
     if(!key || key.length<32) return reply_({error:'setup'});
     if(!['calendar','register','lookup','login','logout','admin','save','retry_email'].includes(q.action)) return reply_({error:'invalid'});
-    if(q.action==='login' && (q.user!=='admin'||q.key!==key)) return reply_({error:'auth'});
+    if(q.action==='login'){
+      const count=Number(cache.get('bad-login')||0);
+      if(count>=15)return reply_({error:'busy'});
+      if(q.user!=='admin'||q.key!==key){
+        cache.put('bad-login',String(count+1),60);
+        return reply_({error:'auth'});
+      }
+    }
     if(['admin','save','logout','retry_email'].includes(q.action)) {
       if(typeof q.token!=='string'||q.token.length!==72||!cache.get('session-'+q.token)) return reply_({error:'auth'});
       if(q.action==='logout') {cache.remove('session-'+q.token);return reply_({ok:true});}
+    }
+    if(['lookup','register'].includes(q.action)){
+      const value=q.action==='lookup'?q.reference:q.input?.email;
+      const digest=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value).trim().toLowerCase()));
+      const bucket=q.action+digest+Math.floor(Date.now()/60000);
+      const n=Number(cache.get(bucket)||0);
+      if(n>=30)return reply_({error:'busy'});
+      cache.put(bucket,String(n+1),65);
     }
     if(!lock.tryLock(15000)) return reply_({error:'busy'});
     const sheet=SpreadsheetApp.openById(props.getProperty('VIH_SHEET')).getSheetByName('Bookings_Readable');
@@ -541,11 +589,9 @@ function doPost(e) {
       case 'register': {
         const result=register_(q,data);
         if(result.created) {
-          // 1. Save booking to Google Sheets FIRST (preserve booking even if MailApp fails)
+          enqueue_('admin_new_booking',result.createdBooking,data);
           save_(sheet,data,rev+1);
-          // 2. Workflow 1: Notify Admin ONLY after booking is saved (no customer email yet)
-          sendEmailOnce_('admin_new_booking', result.createdBooking, data, props);
-          save_(sheet,data,rev+1);
+          try {drain_(sheet,data,rev+1,props);} catch (_) { /* Already durable. */ }
         }
         return reply_({booking:result.booking,created:result.created,error:result.error});
       }
@@ -565,42 +611,39 @@ function doPost(e) {
       case 'save': {
         if((q.rev===undefined?Number(cache.get('revision-'+q.token)):q.rev)!==rev) return reply_({error:'conflict'});
         const next=q.data;
+        if(!Number.isSafeInteger(q.rev) && !cache.get('revision-'+q.token)) return reply_({error:'conflict'});
         if(!next || !next.settings || lists.some(k=>!Array.isArray(next[k]))) return reply_({error:'invalid'});
         const ids=new Set(next.bookings.map(b=>b.id));
         if(ids.size!==next.bookings.length || data.bookings.some(b=>!ids.has(b.id))) return reply_({error:'invalid'});
         // Detect online bookings transitioning strictly Pending -> Approved (never imported records)
-        const prevById={};
+        const prevById=Object.create(null);
         data.bookings.forEach(function(b){prevById[b.id]=b;});
+        for(const b of next.bookings){
+          const old=prevById[b.id];
+          if(!old || b.slotId===old.slotId || !String(b.slotId).startsWith('hr_')) continue;
+          const s=hoursFor_(b.visitDate,next.slots).find(s=>s.id===b.slotId);
+          if(!s || s.status!=='open' || next.holidays.some(h=>h.date===s.date) ||
+            s.date+'T'+s.startTime<=localTime_(Date.now()).slice(0,16) ||
+            s.startTime!==b.startTime || s.endTime!==b.endTime || s.endDate!==b.endDate) return reply_({error:'slot'});
+        }
         const newlyApproved=next.bookings.filter(function(b){
           return b.sourceType==='online' && b.status==='approved' && prevById[b.id] && prevById[b.id].status==='pending';
         });
-        // Preserve existing backend email logs even if client submitted stale emails list
-        const existingEmailIds=new Set(next.emails.map(function(e){return e.id;}));
-        data.emails.forEach(function(e){if(!existingEmailIds.has(e.id)) next.emails.push(e);});
-        // 1. Persist approval first
-        save_(sheet,next,rev+1);
-        // 2. Workflow 2: Send Customer Confirmation email for each newly approved online booking
-        let emailLogged=false;
-        newlyApproved.forEach(function(b){
-          const res=sendEmailOnce_('customer_booking_approved', b, next, props);
-          if(res && res.log && !res.duplicateSkipped) emailLogged=true;
-        });
-        if(emailLogged) save_(sheet,next,rev+1);
-        cache.put('revision-'+q.token,String(rev+1),3600);
-        return reply_({rev:rev+1,emails:next.emails,emailQuota:safeEmailQuota_()});
+        next.settings={...data.settings,...next.settings,...OFFICIAL};
+        next.emails=data.emails;
+        newlyApproved.forEach(b=>enqueue_('customer_booking_approved',b,next));
+        let version=rev+1;
+        save_(sheet,next,version);
+        try {version=drain_(sheet,next,version,props);} catch (_) {return reply_({rev:version,reload:true});}
+        cache.put('revision-'+q.token,String(version),3600);
+        return reply_({rev:version,emails:next.emails,emailQuota:safeEmailQuota_()});
       }
       case 'retry_email': {
-        const targetId=String(q.emailId||'');
-        const log=data.emails.find(function(e){return e && e.id===targetId;});
-        if(!log) return reply_({error:'invalid'});
-        const emailType=log.type||log.templateType;
-        if(emailType!=='admin_new_booking' && emailType!=='customer_booking_approved') return reply_({error:'invalid'});
-        const booking=data.bookings.find(function(b){return b.id===log.bookingId;});
-        if(!booking || booking.sourceType!=='online') return reply_({error:'invalid'});
-        const res=sendEmailOnce_(emailType, booking, data, props);
-        save_(sheet,data,rev+1);
-        cache.put('revision-'+q.token,String(rev+1),3600);
-        return reply_({rev:rev+1,data,emailLog:res.log,emailSent:Boolean(res.sent||res.duplicateSkipped),emailQuota:safeEmailQuota_()});
+        const log=data.emails.find(e=>e.id===q.emailId);
+        if(!log || !['queued','failed_quota','failed','sent'].includes(log.deliveryStatus) ||
+          (log.deliveryStatus==='failed' && !log.retryable)) return reply_({error:'invalid'});
+        const version=log.deliveryStatus==='sent'?rev:drain_(sheet,data,rev,props,log.id);
+        return reply_({rev:version,data,emailLog:log,emailSent:log.deliveryStatus==='sent',emailQuota:safeEmailQuota_()});
       }
     }
   } catch(err) {return reply_({error:'server'});}

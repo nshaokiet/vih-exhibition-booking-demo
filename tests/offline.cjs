@@ -22,16 +22,19 @@ const ctx=vm.createContext({
   }
 });
 vm.runInContext(fs.readFileSync("backend/Code.gs","utf8"),ctx);
-ctx.setup();
-assert.equal(props.VIH_ADMIN_NOTIFY_EMAIL,'nshk1109@gmail.com');
+Object.assign(props,{VIH_SHEET:'mock',VIH_ADMIN_KEY:crypto.randomUUID(),VIH_ADMIN_NOTIFY_EMAIL:'admin@example.org'});
+const day=ctx.localTime_(Date.now()+86400000).slice(0,10);
+ctx.save_(sheet,{settings:{},slots:[{id:'future',date:day,startTime:'08:30',endTime:'10:00',status:'open'}],bookings:[],history:[],activity_logs:[],holidays:[],emails:[]},1);
+assert.equal(props.VIH_ADMIN_NOTIFY_EMAIL,'admin@example.org');
 const post=body=>ctx.doPost({postData:{contents:JSON.stringify(body)}});
 assert.equal(post({action:"login",user:"admin",key:"123456"}).ok,false);
 assert.equal(post({action:"admin"}).ok,false);
 assert.equal(post({action:"retry_email",emailId:"eml_any"}).unauthorized,true);
+if (require.main!==module) {module.exports={post,props,day,ctx,sheet,rows,sentEmails};} else {
 const stale=post({action:"login",user:"admin",key:props.VIH_ADMIN_KEY});
-assert.equal(stale.data.slots.length,28);
+assert.equal(stale.data.slots.length,1);
 assert.equal(stale.emailQuota,100);
-console.log('PASS setup, demo login denied, anonymous admin & retry_email denied');
+console.log('PASS fixture, demo login denied, anonymous admin & retry_email denied');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 let lost=true;
 async function device(path){
@@ -54,9 +57,9 @@ async function device(path){
  const a=await device("index.html#admin"),p=await device("dangkythamquan.html");
  a.document.getElementById('adm-email').value='admin';a.document.getElementById('adm-password').value=props.VIH_ADMIN_KEY;
  await a.elements['admin-login-form'].submit({preventDefault(){}});
- const slot=p.api.CalendarService.getSlots()[0];
+ const slot=p.api.CalendarService.slotsFor(day)[23];
 
- // 1. New VI booking -> Admin receives notification at nshk1109@gmail.com; Customer does NOT receive email yet
+ // 1. New VI booking -> Admin receives notification at admin@example.org; Customer does NOT receive email yet
  const d={visitorType:'group',selectedSlotId:slot.id,selectedDate:slot.date,organizationName:'Khoa Khoa học Máy tính',
    representativeName:'Nguyễn Văn Kiểm Thử',email:'visitor.vi@example.org',phone:'0900000000',visitorCount:120,
    visitorLanguage:'VI',purpose:'Tham quan học tập',notes:'Cần hỗ trợ micro'};
@@ -65,14 +68,14 @@ async function device(path){
  assert(r.ok);
  assert.equal(rows.filter(row=>row[0]==='bookings').length,1);
  assert.equal(sentEmails.length,1);
- assert.equal(sentEmails[0].to,'nshk1109@gmail.com');
+ assert.equal(sentEmails[0].to,'admin@example.org');
  assert.equal(sentEmails[0].subject,'[VIH] Đăng ký tham quan triển lãm mới – Khoa Khoa học Máy tính');
  assert(sentEmails[0].htmlBody.includes('XEM VÀ PHÊ DUYỆT ĐĂNG KÝ'));
  assert(sentEmails[0].htmlBody.includes('assets/vih-logo.png'));
  assert(sentEmails[0].body.includes('Chờ phê duyệt') && sentEmails[0].body.includes('120') && sentEmails[0].body.includes('Tham quan học tập'));
  assert(!sentEmails.some(e=>e.to==='visitor.vi@example.org'));
  assert.equal(post({action:'save',rev:stale.rev,data:stale.data,token:stale.token}).error,'conflict');
- console.log("PASS lost response, retry deduplicated, admin notified at nshk1109@gmail.com, no premature customer email");
+ console.log("PASS lost response, retry deduplicated, admin notified at admin@example.org, no premature customer email");
 
  // 2. Admin approves VI booking -> Customer receives exact Vietnamese confirmation email; repeated save does NOT duplicate
  await a.api.refresh(true);
@@ -125,24 +128,28 @@ async function device(path){
  assert.equal(sentEmails.length,4);
  console.log("PASS historical imported record never triggers automatic emails");
 
- // 5. MailApp failure preserves booking, logs failure, and authenticated Admin retry succeeds!
- forceMailError='Temporary MailApp failure';
- const dFail={visitorType:'individual',selectedSlotId:slot.id,selectedDate:slot.date,fullName:'Trần Thị C',
-   email:'tranthic@example.org',phone:'0912345678',visitorCount:2,visitorLanguage:'VI',notes:'Failure test'};
- const rFail=await p.api.register(dFail);
- assert(rFail.ok); // booking preserved!
- await a.api.refresh(true);
- const failLog=a.api.EmailService.getAll().find(e=>e.bookingReference===rFail.booking.reference && e.deliveryStatus==='failed');
- assert(failLog && failLog.error.includes('Temporary MailApp failure'));
- forceMailError=null;
- const retryOut=await a.api.retryEmail(failLog.id);
- assert(retryOut.ok && retryOut.emailSent===true);
- assert.equal(sentEmails.length,5);
- // Re-retrying already sent email does NOT duplicate!
- const retryDup=await a.api.retryEmail(failLog.id);
- assert(retryDup.ok && sentEmails.length===5);
- console.log("PASS MailApp failure preserved booking, logged error, and authenticated admin retry succeeded without duplicate");
-
+ mailQuota=0;
+ const pending=await p.api.register({...d,email:'quota@example.org'});
+ assert(pending.ok);await a.api.refresh(true);
+ assert(a.api.BookingService.approveBooking(pending.booking.id,'VIH','vi').ok);await tick();
+ const queued=()=>ctx.read_(sheet).data.emails.filter(e=>e.deliveryStatus==='queued');
+ assert.equal(queued().length,2);
+ mailQuota=1;ctx.processVIHQueue();assert.equal(sentEmails.at(-1).to,'quota@example.org');
+ assert.equal(queued().length,1);
+ mailQuota=20;ctx.processVIHQueue();ctx.processVIHQueue();assert.equal(sentEmails.length,6);
+ forceMailError='ambiguous';
+ assert((await p.api.register({...d,email:'uncertain@example.org'})).ok);
+ forceMailError=null;ctx.processVIHQueue();assert.equal(sentEmails.length,6);
+ const uncertain=ctx.read_(sheet).data.emails.find(e=>e.status==='uncertain');
+ assert(uncertain && !(await a.api.retryEmail(uncertain.id)).ok);
+ const triggers=[];
+ ctx.ScriptApp={getProjectTriggers:()=>triggers, newTrigger:n=>({timeBased(){return this},everyMinutes(m){assert.equal(m,30);return this},create(){triggers.push({getHandlerFunction:()=>n})}})};
+ ctx.installVIHQueue();ctx.installVIHQueue();assert.equal(triggers.length,1);
+ mailQuota=0;const cancel=await p.api.register({...d,email:'cancel@example.org'});await a.api.refresh(true);
+ assert(a.api.BookingService.approveBooking(cancel.booking.id,'VIH','vi').ok);await tick();
+ assert(a.api.BookingService.cancelBooking(cancel.booking.id,'VIH','reason','vi').ok);await tick();
+ mailQuota=20;ctx.processVIHQueue();assert(!sentEmails.some(m=>m.to==='cancel@example.org'));
+ console.log("PASS quota zero, approval, persistent queue, customer priority, uncertainty, cancellation, trigger");
  // 6. Lookup, privacy, 8 admin tabs & logout
  const t=await device('index.html');
  t.document.getElementById('lookup-ref').value=r.booking.reference;
@@ -157,3 +164,5 @@ async function device(path){
  a.api.signOut();await tick();assert.equal(a.api.BookingService.getAll().length,0);
  console.log("PASS 3 clients, private lookup, 8 admin views, logout (remainingQuota="+mailQuota+")");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+}
