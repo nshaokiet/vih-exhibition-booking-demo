@@ -1,341 +1,206 @@
-/**
- * ============================================================================
- * VIH EXHIBITION BOOKING SYSTEM — SHARED DATABASE BACKEND (Google Apps Script)
- * Version: 0.4.0 | Cost: USD 0 | Private Google Sheets Backend
- *
- * SETUP (3 minutes):
- * 1. Create a PRIVATE Google Sheet (do NOT share publicly).
- * 2. Open Extensions -> Apps Script, replace Code.gs with this entire file, Save.
- * 3. (Recommended) Project Settings -> Script Properties -> add:
- *      ADMIN_USER   (e.g. admin)
- *      ADMIN_PASS   (set a strong password)
- *      TOKEN_SECRET (any long random string)
- * 4. Deploy -> New deployment -> Web app:
- *      - Execute as: Me
- *      - Who has access: Anyone
- * 5. Copy the Web App URL (https://script.google.com/macros/s/.../exec)
- *    and paste it into CLOUD_SYNC_API_URL in index.html (or Admin -> Settings).
- * ============================================================================
- */
-
-var SHEET_NAMES = {
-  STATE: "KV_State",
-  BOOKINGS: "Bookings_Readable",
-  SLOTS: "Slots_Readable"
-};
-
-function getConfig_() {
-  var props = PropertiesService.getScriptProperties();
-  var secret = props.getProperty("TOKEN_SECRET");
-  if (!secret) {
-    secret = Utilities.getUuid() + "-" + Utilities.getUuid();
-    props.setProperty("TOKEN_SECRET", secret);
-  }
-  return {
-    adminUser: (props.getProperty("ADMIN_USER") || "admin").trim().toLowerCase(),
-    adminPass: props.getProperty("ADMIN_PASS") || "123456",
-    tokenSecret: secret
-  };
-}
-
-function getSpreadsheet_() {
-  return SpreadsheetApp.getActiveSpreadsheet();
-}
-
-function getOrCreateSheet_(name) {
-  var ss = getSpreadsheet_();
-  var sh = ss.getSheetByName(name);
-  if (!sh) sh = ss.insertSheet(name);
-  return sh;
-}
-
-function readCollection_(key, fallback) {
-  var sh = getOrCreateSheet_(SHEET_NAMES.STATE);
-  var lastRow = sh.getLastRow();
-  if (lastRow < 1) return fallback;
-  var values = sh.getRange(1, 1, lastRow, 2).getValues();
-  for (var i = 0; i < values.length; i++) {
-    if (String(values[i][0]) === key) {
-      try {
-        return JSON.parse(String(values[i][1] || ""));
-      } catch (e) {
-        return fallback;
-      }
-    }
-  }
-  return fallback;
-}
-
-function writeCollection_(key, data) {
-  var sh = getOrCreateSheet_(SHEET_NAMES.STATE);
-  var json = JSON.stringify(data);
-  var lastRow = sh.getLastRow();
-  if (lastRow >= 1) {
-    var keys = sh.getRange(1, 1, lastRow, 1).getValues();
-    for (var i = 0; i < keys.length; i++) {
-      if (String(keys[i][0]) === key) {
-        sh.getRange(i + 1, 2, 1, 2).setValues([[json, new Date().toISOString()]]);
-        return;
-      }
-    }
-  }
-  sh.appendRow([key, json, new Date().toISOString()]);
-}
-
-/**
- * Mirrors bookings to a human-readable tab in the private Google Sheet for easy staff viewing
- */
-function syncReadableBookingsSheet_(bookings) {
-  var sh = getOrCreateSheet_(SHEET_NAMES.BOOKINGS);
-  sh.clearContents();
-  var headers = [
-    "Mã hồ sơ", "Nguồn", "Trạng thái", "Stt", "Ngày", "Giờ",
-    "Đoàn / đơn vị", "Số lượng", "Ngôn ngữ", "Khu vực",
-    "Đầu mối / Người đại diện", "PIC", "Thuyết minh", "Email", "SĐT",
-    "Mục đích / Ghi chú", "Ghi chú nội bộ", "Cập nhật lúc"
-  ];
-  var rows = [headers];
-  (bookings || []).forEach(function (b) {
-    var ints = (b.intervals && b.intervals.length)
-      ? b.intervals.map(function (i) { return i.startTime + "-" + i.endTime; }).join("\n")
-      : ((b.startTime || "") + "-" + (b.endTime || ""));
-    var countDisplay = b.visitorCountUnknown ? "Chưa rõ" : (b.visitorCountRaw || b.visitorCount || "");
-    rows.push([
-      b.reference || "",
-      b.sourceType || "online",
-      b.status || "",
-      b.sourceStt || "",
-      b.visitDate || "",
-      ints,
-      b.organizationName || b.fullName || "",
-      countDisplay,
-      b.visitorLanguageRaw || b.visitorLanguage || "",
-      b.visitArea || "",
-      b.coordinatorLead || b.representativeName || b.fullName || "",
-      b.pic || "",
-      b.exhibitionGuide || "",
-      b.email || "",
-      b.phone || "",
-      [b.purpose || "", b.notes || ""].filter(Boolean).join(" | "),
-      b.internalNotes || "",
-      b.updatedAt || b.createdAt || ""
-    ]);
-  });
-  sh.getRange(1, 1, rows.length, headers.length).setValues(rows);
-}
-
-/* ---------------- HMAC Token Auth (Admin Endpoints) ---------------- */
-function signToken_(username) {
-  var cfg = getConfig_();
-  var exp = Date.now() + 12 * 60 * 60 * 1000; // 12 hours
-  var payload = username + "|" + exp;
-  var sigBytes = Utilities.computeHmacSha256Signature(payload, cfg.tokenSecret);
-  var sig = Utilities.base64EncodeWebSafe(sigBytes);
-  return Utilities.base64EncodeWebSafe(payload) + "." + sig;
-}
-
-function verifyToken_(token) {
-  if (!token || typeof token !== "string" || token.indexOf(".") === -1) return null;
-  var cfg = getConfig_();
-  var parts = token.split(".");
+// VIH booking API. Run setup once as the owner. Never publish script properties.
+const lists = ['bookings','slots','holidays','history','activity_logs','emails'];
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
   try {
-    var payload = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString();
-    var expectedSig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(payload, cfg.tokenSecret));
-    if (parts[1] !== expectedSig) return null;
-    var segs = payload.split("|");
-    if (Date.now() > Number(segs[1])) return null;
-    return segs[0];
-  } catch (e) {
-    return null;
-  }
+    if (props.getProperty('VIH_SHEET')) return;
+    const book = SpreadsheetApp.create('VIH – Lịch và đăng ký tham quan');
+    const sheet = book.getSheets()[0].setName('Bookings_Readable');
+    const state = {settings:{
+            exhibitionNameVi: "Triển lãm Đổi mới Sáng tạo VIH – ĐHQG-HCM",
+            exhibitionNameEn: "VNUHCM Innovation Hub Exhibition",
+            contactPerson: "ThS. Phạm Thị Luyến",
+            venueVi: "Trung tâm Đổi mới sáng tạo ĐHQG-HCM",
+            venueEn: "VNUHCM Innovation Hub (VNU-HCM)",
+            addressVi: "Khu Đô thị ĐHQG-HCM, Phường Linh Xuân, TP. Hồ Chí Minh",
+            addressEn: "VNU-HCM Urban Area, Linh Xuan Ward, Ho Chi Minh City",
+            contactEmail: "ptluyen.vih@vnuhcm.edu.vn",
+            contactPhone: "0917.393.363",
+            hoursVi: "Thứ 2 – Thứ 6: 08:30 – 17:00 (UTC+7)",
+            hoursEn: "Mon – Fri: 08:30 – 17:00 (UTC+7)",
+            defaultSlotDuration: 90,
+            defaultCapacity: null,
+            defaultLanguage: "vi"
+          }, bookings:[],slots:[],holidays:[],history:[],activity_logs:[],emails:[]};
+    for (let day=1; day<=7; day++) {
+      const date = localTime_(Date.now()+day*86400000).slice(0,10);
+      ['08:30','10:30','13:30','15:30'].forEach((startTime,i)=>{
+        state.slots.push({id:'sl_'+date+'_'+i,date,startTime,endTime:['10:00','12:00','15:00','17:00'][i],
+          duration:90,maxCapacity:null,status:'open'});
+      });
+    }
+    save_(sheet,state,1);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1,1,1,8).setBackground('#12385a').setFontColor('#ffffff').setFontWeight('bold');
+    sheet.setColumnWidths(1,8,160);
+    sheet.setColumnWidth(3,280);
+    sheet.hideColumns(9);
+    SpreadsheetApp.flush();
+    props.setProperties({VIH_SHEET:book.getId(),VIH_ADMIN_KEY:Utilities.getUuid()+Utilities.getUuid()});
+  } finally {lock.releaseLock();}
 }
-
-/* ---------------- Sanitized Public State (ZERO Private Leaks) ---------------- */
-function buildPublicState_() {
-  var settings = readCollection_("settings", null);
-  var slots = readCollection_("slots", []);
-  var holidays = readCollection_("holidays", []);
-  var bookings = readCollection_("bookings", []);
-
-  // Only expose blocked time ranges (date + startTime + endTime) for imported internal schedules — NEVER names/staff/notes!
-  var blockedRanges = [];
-  bookings.forEach(function (b) {
-    if (b.sourceType !== "imported") return;
-    if (b.status === "rejected" || b.status === "cancelled" || b.status === "archived") return;
-    var ints = (b.intervals && b.intervals.length) ? b.intervals : [{ date: b.visitDate, startTime: b.startTime, endTime: b.endTime, sharedCapacityEnabled: b.sharedCapacityEnabled }];
-    ints.forEach(function (intv) {
-      if (!intv.sharedCapacityEnabled && !b.sharedCapacityEnabled) {
-        blockedRanges.push({ date: intv.date, startTime: intv.startTime, endTime: intv.endTime });
-      }
-    });
-  });
-
+function localTime_(t) {
+  return new Date(t+7*3600000).toISOString().slice(0,19)+'+07:00';
+}
+// One range write includes the revision. JSON is authoritative. Label columns are read-only projections.
+function save_(sheet,state,rev) {
+  const rows = [['Loại','Mã đăng ký','Đoàn / Khách','Ngày','Giờ','Số khách','Trạng thái','Cập nhật',JSON.stringify({rev,settings:state.settings})]];
+  const safe = value => value == null ? '' : /^[\s]*[=+@-]/.test(String(value)) ? "'"+value : String(value);
+  for(const key of lists) for(const item of state[key]) {
+    const row = [key,item.reference,item.organizationName||item.fullName,item.visitDate||item.date,item.startTime,
+      item.visitorCountRaw||item.visitorCount,item.status,item.updatedAt||item.timestamp].map(safe);
+    rows.push(row.concat(JSON.stringify(item)));
+  }
+  const n = Math.max(sheet.getLastRow(),rows.length);
+  if(n>sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(),n-sheet.getMaxRows());
+  while(rows.length<n) rows.push(Array(9).fill(''));
+  sheet.getRange(1,1,n,9).setValues(rows);
+  SpreadsheetApp.flush();
+}
+function read_(sheet) {
+  const rows=sheet.getDataRange().getValues();
+  const {rev,settings}=JSON.parse(rows[0][8]);
+  if(!Number.isSafeInteger(rev)) throw Error();
+  const data={settings};
+  for(const name of lists) data[name]=[];
+  for(const row of rows.slice(1)) {
+    if(!row[0] && !row[8]) continue;
+    if(!lists.includes(row[0])) throw Error();
+    data[row[0]].push(JSON.parse(row[8]));
+  }
+  return {rev,data};
+}
+function pick_(obj,keys) {
+  const out={};
+  for(const key of keys.split(' ')) if(obj[key]!==undefined) out[key]=obj[key];
+  return out;
+}
+function blocked_(state,s) {
+  return state.bookings.some(b=>b.sourceType==='imported' &&
+    !['rejected','cancelled','archived'].includes(b.status) && !b.sharedCapacityEnabled &&
+    (b.intervals && b.intervals.length ? b.intervals : [b]).some(i=>!i.sharedCapacityEnabled &&
+      (i.date||i.visitDate)===s.date && i.startTime<s.endTime && s.startTime<i.endTime));
+}
+function calendar_(state) {
   return {
-    ok: true,
-    serverTime: new Date().toISOString(),
-    settings: settings,
-    slots: slots,
-    holidays: holidays,
-    blockedRanges: blockedRanges
+    slots:state.slots.map(s=>Object.assign(pick_(s,'id date startTime endTime duration'),
+      {status:blocked_(state,s)?'closed':s.status})),
+    holidays:state.holidays.map(h=>({date:h.date})),
+    settings:pick_(state.settings,'exhibitionNameVi exhibitionNameEn contactPerson venueVi venueEn addressVi addressEn contactEmail contactPhone hoursVi hoursEn defaultSlotDuration defaultLanguage')
   };
 }
-
-function jsonResponse_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+function receipt_(b) {
+  return pick_(b,'id reference status visitorType visitDate startTime endTime visitorCount visitorCountMin visitorCountMax visitorCountRaw updatedAt');
 }
-
-/* ---------------- HTTP Entrypoints ---------------- */
+function register_(q,state) {
+  const input=q.input;
+  if(!input || !/^[a-f0-9-]{36}$/.test(String(q.nonce))) return {error:'invalid'};
+  const group=input.visitorType==='group';
+  const b={visitorType:input.visitorType,visitorCount:Number(input.visitorCount)};
+  for(const key of ['fullName','organizationName','representativeName','email','phone','notes','purpose']) {
+    b[key]=String(input[key]||'').trim();
+    if(b[key].length>(['notes','purpose'].includes(key)?2000:254)) return {error:'invalid'};
+  }
+  if(group) b.fullName=b.representativeName;
+  else b.organizationName=b.representativeName=b.purpose='';
+  b.email=b.email.toLowerCase();
+  if(!['individual','group'].includes(b.visitorType)|| !b.fullName || (group && (!b.organizationName||!b.purpose)) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)|| !/^[+\d\s().-]{8,20}$/.test(b.phone) ||
+    !/^\d{8,15}$/.test(b.phone.replace(/\D/g,'')) || !Number.isSafeInteger(b.visitorCount)|| b.visitorCount<1) return {error:'invalid'};
+  const fingerprint=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    JSON.stringify([b,input.selectedSlotId,input.selectedDate])));
+  const old=state.bookings.find(x=>x.nonce===q.nonce);
+  if(old) return old.fingerprint===fingerprint ? {booking:receipt_(old)} : {error:'invalid'};
+  const slot=state.slots.find(s=>s.id===input.selectedSlotId && s.date===input.selectedDate);
+  const now=localTime_(Date.now());
+  if(!slot || slot.status!=='open' || slot.date+'T'+slot.startTime<=now.slice(0,16) ||
+    state.holidays.some(h=>h.date===slot.date) || blocked_(state,slot)) return {error:'slot'};
+  if(q.legacyRef && (!/^VIH-[0-9]{8}-[0-9]{4,14}$/.test(q.legacyRef) || state.bookings.some(x=>x.reference===q.legacyRef))) return {error:'invalid'};
+  const language=q.lang==='en'?'en':'vi';
+  const interval=pick_(slot,'date startTime endTime');
+  Object.assign(b,{id:'bk_'+Utilities.getUuid(),nonce:q.nonce,fingerprint,
+    reference:q.legacyRef||'VIH-'+slot.date.replace(/-/g,'')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,20).toUpperCase(),
+    status:'pending',sourceType:'online',createdAt:now,updatedAt:now,slotId:slot.id,visitDate:slot.date,
+    startTime:slot.startTime,endTime:slot.endTime,language,visitorLanguage:language.toUpperCase(),
+    visitorLanguageRaw:language==='vi'?'Tiếng Việt':'English',visitorCountMin:b.visitorCount,visitorCountMax:b.visitorCount,
+    visitorCountRaw:String(b.visitorCount),visitorCountUnknown:false,internalNotes:'',infoSource:'Online Booking Portal',
+    coordinatorLead:b.representativeName,intervals:[Object.assign(interval,{id:Utilities.getUuid(),sharedCapacityEnabled:true})]});
+  state.bookings.unshift(b);
+  state.history.push({id:Utilities.getUuid(),bookingId:b.id,fromStatus:null,toStatus:'pending',timestamp:now,actor:b.fullName,note:''});
+  return {booking:receipt_(b),created:true};
+}
+function reply_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(Object.assign({ok:!obj.error, unauthorized:obj.error==='auth'},obj))).setMimeType(ContentService.MimeType.JSON);
+}
 function doGet(e) {
-  var params = (e && e.parameter) || {};
-  var action = params.action || "ping";
-
-  if (action === "ping") {
-    return jsonResponse_({ ok: true, service: "VIH Exhibition Booking Sync API", version: "0.4.0", serverTime: new Date().toISOString() });
-  }
-
-  if (action === "public_state") {
-    return jsonResponse_(buildPublicState_());
-  }
-
-  if (action === "lookup_booking") {
-    var ref = String(params.reference || "").trim().toUpperCase();
-    var email = String(params.email || "").trim().toLowerCase();
-    if (!ref || !email) return jsonResponse_({ ok: true, booking: null, history: [], emails: [] });
-    var bookings = readCollection_("bookings", []);
-    var found = null;
-    for (var i = 0; i < bookings.length; i++) {
-      var b = bookings[i];
-      if (b.sourceType !== "imported" && String(b.reference || "").toUpperCase() === ref && String(b.email || "").toLowerCase() === email) {
-        found = b;
-        break;
-      }
-    }
-    if (!found) return jsonResponse_({ ok: true, booking: null, history: [], emails: [] });
-    var history = readCollection_("history", []).filter(function (h) { return h.bookingId === found.id; });
-    var emails = readCollection_("emails", []).filter(function (em) { return em.bookingId === found.id; });
-    // Strip internal staff notes before returning to public visitor
-    var publicCopy = JSON.parse(JSON.stringify(found));
-    publicCopy.internalNotes = "";
-    publicCopy.pic = "";
-    publicCopy.exhibitionGuide = "";
-    return jsonResponse_({ ok: true, booking: publicCopy, history: history, emails: emails });
-  }
-
-  return jsonResponse_({ ok: false, error: "Unknown GET action: " + action });
+  const p=(e && e.parameter)||{};
+  if(p.action==='public_state') return doPost({postData:{contents:'{"action":"calendar"}'}});
+  if(p.action==='lookup_booking') return doPost({postData:{contents:JSON.stringify({action:'lookup',reference:p.reference,email:p.email})}});
+  return reply_({service:'vih-sync',version:'0.4.2'});
 }
-
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(15000)) {
-    return jsonResponse_({ ok: false, error: "Server busy, please retry in a moment." });
-  }
+  const lock=LockService.getScriptLock();
   try {
-    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-    var body = JSON.parse(raw);
-    var action = body.action || "";
-
-    /* 1. Public online registration submission (atomic append) */
-    if (action === "create_booking") {
-      var booking = body.booking;
-      if (!booking || !booking.reference || !booking.visitDate || !booking.email) {
-        return jsonResponse_({ ok: false, error: "Invalid booking payload." });
-      }
-      var bookings = readCollection_("bookings", []);
-      // Guard duplicate submission by id or reference
-      for (var i = 0; i < bookings.length; i++) {
-        if (bookings[i].id === booking.id || bookings[i].reference === booking.reference) {
-          return jsonResponse_({ ok: true, duplicate: true, booking: bookings[i] });
-        }
-      }
-      booking.sourceType = "online";
-      booking.status = "pending";
-      bookings.unshift(booking);
-      writeCollection_("bookings", bookings);
-      syncReadableBookingsSheet_(bookings);
-
-      if (body.historyEntry) {
-        var hist = readCollection_("history", []);
-        hist.push(body.historyEntry);
-        writeCollection_("history", hist);
-      }
-      if (body.emailRecord) {
-        var emails = readCollection_("emails", []);
-        emails.unshift(body.emailRecord);
-        writeCollection_("emails", emails);
-      }
-      return jsonResponse_({ ok: true, booking: booking, serverTime: new Date().toISOString() });
+    if(e.postData.length>5000000) return reply_({error:'size'});
+    const q=JSON.parse(e.postData.contents);
+    delete q.legacyRef;
+    if(q.action==='admin_login') Object.assign(q,{action:'login',user:q.username,key:q.password});
+    if(q.action==='admin_pull') q.action='admin';
+    if(q.action==='admin_push') q.action='save';
+    if(q.action==='create_booking') {
+      const b=q.booking;
+      q.input=Object.assign({},b,{selectedSlotId:b.slotId,selectedDate:b.visitDate});
+      q.action='register';
+      q.lang=b.language;
+      q.nonce=q.nonce||Utilities.getUuid();
+      if(/^VIH-[0-9]{8}-[0-9]{4,14}$/.test(b.reference)) q.legacyRef=b.reference;
     }
-
-    /* 2. Admin server-side login */
-    if (action === "admin_login") {
-      var cfg = getConfig_();
-      var u = String(body.username || "").trim().toLowerCase();
-      var p = String(body.password || "");
-      if (u !== cfg.adminUser || p !== cfg.adminPass) {
-        return jsonResponse_({ ok: false, error: "Invalid credentials." });
+    const props=PropertiesService.getScriptProperties();
+    const cache=CacheService.getScriptCache();
+    const key=props.getProperty('VIH_ADMIN_KEY');
+    if(!key || key.length<32) return reply_({error:'setup'});
+    if(!['calendar','register','lookup','login','logout','admin','save'].includes(q.action)) return reply_({error:'invalid'});
+    if(q.action==='login' && (q.user!=='admin'||q.key!==key)) return reply_({error:'auth'});
+    if(['admin','save','logout'].includes(q.action)) {
+      if(typeof q.token!=='string'||q.token.length!==72||!cache.get('session-'+q.token)) return reply_({error:'auth'});
+      if(q.action==='logout') {cache.remove('session-'+q.token);return reply_({ok:true});}
+    }
+    if(!lock.tryLock(15000)) return reply_({error:'busy'});
+    const sheet=SpreadsheetApp.openById(props.getProperty('VIH_SHEET')).getSheetByName('Bookings_Readable');
+    const {rev,data}=read_(sheet);
+    switch(q.action) {
+      case 'calendar': return reply_(q.rev===rev?{rev}:Object.assign({rev},calendar_(data)));
+      case 'register': {
+        const result=register_(q,data);
+        if(result.created) save_(sheet,data,rev+1);
+        return reply_(result);
       }
-      var token = signToken_(u);
-      return jsonResponse_({
-        ok: true,
-        token: token,
-        session: { id: "adm_cloud", name: "Quản trị viên VIH", username: u, email: u, role: "VIH Exhibition Administrator" }
-      });
-    }
-
-    /* 3. Authenticated admin state pull */
-    if (action === "admin_pull") {
-      var actor = verifyToken_(body.token);
-      if (!actor) return jsonResponse_({ ok: false, unauthorized: true, error: "Unauthorized or expired session." });
-      return jsonResponse_({
-        ok: true,
-        serverTime: new Date().toISOString(),
-        data: {
-          settings: readCollection_("settings", null),
-          slots: readCollection_("slots", []),
-          holidays: readCollection_("holidays", []),
-          bookings: readCollection_("bookings", []),
-          history: readCollection_("history", []),
-          emails: readCollection_("emails", []),
-          activity_logs: readCollection_("activity_logs", [])
-        }
-      });
-    }
-
-    /* 4. Authenticated admin state push (saves changes & updates readable Google Sheet) */
-    if (action === "admin_push") {
-      var actorPush = verifyToken_(body.token);
-      if (!actorPush) return jsonResponse_({ ok: false, unauthorized: true, error: "Unauthorized or expired session." });
-      var d = body.data || {};
-      if (d.settings !== undefined) writeCollection_("settings", d.settings);
-      if (d.slots !== undefined) writeCollection_("slots", d.slots);
-      if (d.holidays !== undefined) writeCollection_("holidays", d.holidays);
-      if (d.bookings !== undefined) {
-        // Merge in any online bookings created concurrently on another device since admin's last pull
-        var existingBookings = readCollection_("bookings", []);
-        var incomingIds = {};
-        d.bookings.forEach(function (b) { incomingIds[b.id] = true; });
-        var merged = d.bookings.slice();
-        var clientSyncTime = body.lastPulledAt || "";
-        existingBookings.forEach(function (eb) {
-          if (!incomingIds[eb.id] && eb.sourceType === "online" && eb.createdAt && clientSyncTime && eb.createdAt > clientSyncTime) {
-            merged.unshift(eb);
-          }
-        });
-        writeCollection_("bookings", merged);
-        syncReadableBookingsSheet_(merged);
+      case 'lookup': {
+        const b=data.bookings.find(x=>x.sourceType==='online' && x.reference===String(q.reference).trim().toUpperCase() &&
+          x.email && x.email===String(q.email).trim().toLowerCase());
+        return reply_({booking:b?receipt_(b):null});
       }
-      if (d.history !== undefined) writeCollection_("history", d.history);
-      if (d.emails !== undefined) writeCollection_("emails", d.emails);
-      if (d.activity_logs !== undefined) writeCollection_("activity_logs", d.activity_logs);
-      return jsonResponse_({ ok: true, serverTime: new Date().toISOString() });
+      case 'login': {
+        const token=Utilities.getUuid()+Utilities.getUuid();
+        cache.put('session-'+token,'1',3600);
+        return reply_({token,rev,data,session:{id:'adm_cloud',name:'Quản trị viên VIH',username:'admin',role:'VIH Administrator'}});
+      }
+      case 'admin':
+        cache.put('revision-'+q.token,String(rev),3600);
+        return reply_(q.rev===rev?{rev}:{rev,data});
+      case 'save': {
+        if((q.rev===undefined?Number(cache.get('revision-'+q.token)):q.rev)!==rev) return reply_({error:'conflict'});
+        const next=q.data;
+        if(!next || !next.settings || lists.some(k=>!Array.isArray(next[k]))) return reply_({error:'invalid'});
+        const ids=new Set(next.bookings.map(b=>b.id));
+        if(ids.size!==next.bookings.length || data.bookings.some(b=>!ids.has(b.id))) return reply_({error:'invalid'});
+        save_(sheet,next,rev+1);
+        cache.put('revision-'+q.token,String(rev+1),3600);
+        return reply_({rev:rev+1});
+      }
     }
-
-    return jsonResponse_({ ok: false, error: "Unknown POST action: " + action });
-  } catch (err) {
-    return jsonResponse_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
-  }
+  } catch(err) {return reply_({error:'server'});}
+  finally {if(lock.hasLock()) lock.releaseLock();}
 }
