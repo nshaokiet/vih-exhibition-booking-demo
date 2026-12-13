@@ -4857,9 +4857,7 @@
               <div class="admin-month-cell ${summary.holiday ? "holiday" : ""} ${isSel ? "selected" : ""}" data-adm-cal-date="${ymd}" tabindex="0" role="button">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                   <strong style="font-size:0.86rem;color:var(--navy-900);">${d}</strong>
-                  ${summary.holiday
-                    ? `<span class="badge badge-cancelled" style="padding:1px 6px;font-size:0.65rem;">${escapeHtml(tr.adminSlotStatusHoliday)}</span>`
-                    : (summary.stats.length > 0 ? `<span style="font-size:0.68rem;color:var(--text-muted);">${summary.openSlotCount}/${summary.stats.length} ${escapeHtml(tr.unitSlots)}</span>` : "")}
+                  ${summary.holiday ? `<span class="badge badge-cancelled" style="padding:1px 6px;font-size:0.65rem;">${escapeHtml(tr.adminSlotStatusHoliday)}</span>` : ""}
                 </div>
                 ${dayVisits.map(({ b, intv }) => {
                   const st = getCalendarEventStyle(b, tr);
@@ -4891,7 +4889,6 @@
           const cols = [];
           for (let i = 0; i < 7; i++) {
             const ymd = addDaysYMD(start, i);
-            const daySlots = slots.filter((s) => s.date === ymd);
             const dayVisits = getDayVisits(ymd);
             cols.push(`
               <div class="week-col">
@@ -4910,10 +4907,6 @@
                       </button>
                     `;
                   }).join("")}
-                  ${daySlots.map((sl) => {
-                    const st = CapacityService.computeSlotStats(sl, bookings, holidayMap);
-                    return `<button type="button" class="week-slot-pill" data-adm-cal-date="${ymd}" style="opacity:0.86;"><div style="font-weight:700;color:var(--navy-900);">${escapeHtml(sl.startTime)}–${escapeHtml(sl.endTime)}</div><div style="color:var(--text-secondary);">${st.blockedByImported ? escapeHtml(tr.adminSlotStatusReservedConflict) : (sl.status === "closed" ? escapeHtml(tr.adminSlotStatusClosed) : `${st.activeBookingCount} ĐK • ${st.totalVisitorsInfo} ${escapeHtml(tr.peopleUnit)}`)}</div></button>`;
-                  }).join("")}
                 </div>
               </div>
             `);
@@ -4928,7 +4921,7 @@
             <div class="week-grid">${cols.join("")}</div>
           `;
         } else if (AppState.adminCalView === "daily") {
-          const items = CalendarService.getDailyTimelineItems(AppState.adminSelectedDate);
+          const items = CalendarService.getDailyTimelineItems(AppState.adminSelectedDate).filter((it) => it.kind === "visit");
           viewHtml = `
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
               <label class="form-label" for="daily-tl-date">${escapeHtml(tr.colDate)}:</label>
@@ -4936,27 +4929,17 @@
             </div>
             ${statusLegendHtml}
             ${items.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noDailyItems)}</p>` : `
-              <div class="daily-timeline-list">${items.map((it) => it.kind === "visit"
-                ? (() => {
-                    const evSt = getCalendarEventStyle(it.booking, tr);
-                    return `<div class="dt-row ${evSt.cls}">
-                     <strong>${escapeHtml(it.startTime)} – ${escapeHtml(it.endTime)}</strong>
-                     <div>
-                       <div style="font-weight:700;">${escapeHtml(it.booking.organizationName || it.booking.fullName)} <span class="badge badge-neutral">${escapeHtml(it.booking.visitorLanguage || "—")}</span></div>
-                       <div style="font-size:0.8rem;opacity:0.9;">${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))} • PIC: ${escapeHtml(it.booking.pic || "—")} • Guide: ${escapeHtml(it.booking.exhibitionGuide || "—")} • ${escapeHtml(it.booking.visitArea || "—")}</div>
-                     </div>
-                     <div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div>
-                   </div>`;
-                  })()
-                : `<div class="dt-row dt-slot">
-                     <strong>${escapeHtml(it.startTime)} – ${escapeHtml(it.endTime)}</strong>
-                     <div>
-                       <div style="font-weight:700;color:var(--navy-800);">Slot (${it.slot.duration} ${escapeHtml(tr.unitMin)})</div>
-                       <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(tr.colSlotBookingsInfo)}: ${it.stats.approvedBookingCount} / ${it.stats.pendingBookingCount} • ${escapeHtml(tr.colSlotVisitorsInfo)}: <strong>${it.stats.totalVisitorsInfo}</strong> ${escapeHtml(tr.peopleUnit)}</div>
-                     </div>
-                     <div>${renderSlotAvailabilityBadge(it.stats.availability, true)}</div>
-                   </div>`
-              ).join("")}</div>`}
+              <div class="daily-timeline-list">${items.map((it) => {
+                const evSt = getCalendarEventStyle(it.booking, tr);
+                return `<div class="dt-row ${evSt.cls}">
+                 <strong>${escapeHtml(it.startTime)} – ${escapeHtml(it.endTime)}</strong>
+                 <div>
+                   <div style="font-weight:700;">${escapeHtml(it.booking.organizationName || it.booking.fullName)} <span class="badge badge-neutral">${escapeHtml(it.booking.visitorLanguage || "—")}</span></div>
+                   <div style="font-size:0.8rem;opacity:0.9;">${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))} • PIC: ${escapeHtml(it.booking.pic || "—")} • Guide: ${escapeHtml(it.booking.exhibitionGuide || "—")} • ${escapeHtml(it.booking.visitArea || "—")}</div>
+                 </div>
+                 <div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div>
+               </div>`;
+              }).join("")}</div>`}
           `;
         } else if (AppState.adminCalView === "upcoming") {
           const list = bookings
@@ -4996,7 +4979,7 @@
         }
 
         const selDate = AppState.adminSelectedDate;
-        const selItems = CalendarService.getDailyTimelineItems(selDate);
+        const selItems = CalendarService.getDailyTimelineItems(selDate).filter((it) => it.kind === "visit");
 
         return `
           <div class="alert ${conflicts.length ? "alert-danger" : "alert-success"}">${ICONS.info}<span>${escapeHtml(conflicts.length ? tr.calConflictWarn + " (" + conflicts.length + ")" : tr.calConflictOk)}</span></div>
@@ -5016,14 +4999,14 @@
             <div class="card">
               <div class="card-header">
                 <h3 class="card-title">${escapeHtml(tr.calDayDetailTitle)}: ${escapeHtml(formatDisplayDate(selDate, AppState.lang))}</h3>
-                <button type="button" class="btn btn-accent btn-sm" id="btn-cal-add-slot-day">+ ${escapeHtml(tr.btnAddSlot)}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-cal-add-record-day">+ ${escapeHtml(tr.btnAddManualRecord)}</button>
               </div>
               <div class="card-body">
                 ${selItems.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noDailyItems)}</p>` : `
-                  <div class="daily-timeline-list">${selItems.map((it) => it.kind === "visit"
-                    ? (() => { const evSt = getCalendarEventStyle(it.booking, tr); return `<div class="dt-row ${evSt.cls}"><strong>${escapeHtml(it.startTime)}–${escapeHtml(it.endTime)}</strong><div><strong>${escapeHtml(it.booking.organizationName || it.booking.fullName)}</strong> (${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))})</div><div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div></div>`; })()
-                    : `<div class="dt-row dt-slot"><strong>${escapeHtml(it.startTime)}–${escapeHtml(it.endTime)}</strong><div>Slot • ${it.stats.activeBookingCount} ĐK (${it.stats.totalVisitorsInfo} ${escapeHtml(tr.peopleUnit)})</div>${renderSlotAvailabilityBadge(it.stats.availability, true)}</div>`
-                  ).join("")}</div>`}
+                  <div class="daily-timeline-list">${selItems.map((it) => {
+                    const evSt = getCalendarEventStyle(it.booking, tr);
+                    return `<div class="dt-row ${evSt.cls}"><strong>${escapeHtml(it.startTime)}–${escapeHtml(it.endTime)}</strong><div><strong>${escapeHtml(it.booking.organizationName || it.booking.fullName)}</strong> (${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))})</div><div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div></div>`;
+                  }).join("")}</div>`}
               </div>
             </div>
           ` : ""}
@@ -5723,7 +5706,7 @@
         document.getElementById("adm-cal-next")?.addEventListener("click", () => { if (AppState.adminCalMonth === 11) { AppState.adminCalMonth = 0; AppState.adminCalYear += 1; } else AppState.adminCalMonth += 1; render(); });
         document.getElementById("adm-week-prev")?.addEventListener("click", () => { AppState.adminWeekStart = addDaysYMD(AppState.adminWeekStart, -7); render(); });
         document.getElementById("adm-week-next")?.addEventListener("click", () => { AppState.adminWeekStart = addDaysYMD(AppState.adminWeekStart, 7); render(); });
-        document.getElementById("btn-cal-add-slot-day")?.addEventListener("click", () => openSlotEditorModal(null, AppState.adminSelectedDate));
+        document.getElementById("btn-cal-add-record-day")?.addEventListener("click", () => openFullRecordEditorModal(null));
 
         // Slot & Holiday controls
         document.getElementById("btn-open-create-slot")?.addEventListener("click", () => openSlotEditorModal(null, AppState.slotFilterDate || addDaysYMD(getTodayVN(), 1)));
