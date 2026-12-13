@@ -451,32 +451,83 @@
     .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding: 14px 20px; background: var(--bg-muted); border-bottom: 1px solid var(--border-light); }
     .filter-bar .form-group { min-width: 145px; flex: 1; }
 
-    .admin-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .admin-month-grid { display: grid; grid-template-columns: repeat(7, minmax(125px, 1fr)); gap: 6px; overflow-x: auto; }
     .admin-month-cell {
-      min-height: 98px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
-      padding: 8px; background: var(--bg-surface); display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+      min-height: 124px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      padding: 7px; background: var(--bg-surface); display: flex; flex-direction: column; gap: 5px; cursor: pointer;
+      min-width: 0;
     }
-    .admin-month-cell:hover { border-color: var(--teal-600); }
-    .admin-month-cell.selected { border: 2px solid var(--navy-900); background: var(--navy-100); }
+    .admin-month-cell:hover { border-color: var(--sky-500); }
+    .admin-month-cell.selected { border: 2px solid var(--navy-800); background: #F7FBFF; }
     .admin-month-cell.holiday { background: #F1F5F9; }
-    .admin-month-cell.full-day { background: #FEF2F2; border-color: #FECACA; }
     .admin-month-cell.empty { background: transparent; border-color: transparent; cursor: default; }
 
-    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(135px, 1fr)); gap: 10px; overflow-x: auto; }
-    .week-col { border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-surface); display: flex; flex-direction: column; min-height: 240px; }
+    .month-event-pill {
+      width: 100%; text-align: left; border-radius: 5px; padding: 4px 6px;
+      font-size: 0.72rem; line-height: 1.3; cursor: pointer;
+      border: 1px solid transparent; display: flex; flex-direction: column; gap: 1px;
+      transition: filter var(--transition), transform var(--transition);
+    }
+    .month-event-pill:hover { filter: brightness(0.96); }
+    .month-event-time { font-weight: 700; font-size: 0.69rem; white-space: nowrap; }
+    .month-event-title {
+      font-weight: 600; overflow: hidden; display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word;
+    }
+
+    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(148px, 1fr)); gap: 10px; overflow-x: auto; }
+    .week-col { border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-surface); display: flex; flex-direction: column; min-height: 260px; }
     .week-col-header { padding: 10px; background: var(--bg-muted); border-bottom: 1px solid var(--border-light); font-size: 0.81rem; font-weight: 700; text-align: center; }
     .week-col-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-    .week-slot-pill { padding: 7px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: var(--bg-canvas); font-size: 0.77rem; cursor: pointer; text-align: left; }
-    .week-slot-pill.imported-pill { border-color: #C4B5FD; background: #F5F3FF; }
-    .week-slot-pill.full { border-color: #FECACA; background: #FEF2F2; }
+    .week-slot-pill {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border-light);
+      background: var(--bg-canvas); font-size: 0.77rem; line-height: 1.35; cursor: pointer; text-align: left;
+      word-break: break-word;
+    }
+    .week-slot-pill:hover { filter: brightness(0.97); }
+    .week-ev-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 3px; flex-wrap: wrap; }
+    .week-ev-tag { font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+
+    /* Shared Approval-Status Color System for Calendar Events */
+    .ev-approved {
+      background: #E6F7F0 !important;
+      border: 1px solid #86DFB8 !important;
+      border-left: 3.5px solid #059669 !important;
+      color: #065F46 !important;
+    }
+    .ev-approved .month-event-time, .ev-approved .week-ev-time { color: #047857; }
+    .ev-approved .week-ev-tag { background: #059669; color: #FFFFFF; }
+
+    .ev-pending {
+      background: #FFF4EC !important;
+      border: 1px solid #F7C09E !important;
+      border-left: 3.5px solid #F06020 !important;
+      color: #9A3412 !important;
+    }
+    .ev-pending .month-event-time, .ev-pending .week-ev-time { color: #C4430E; }
+    .ev-pending .week-ev-tag { background: #F06020; color: #FFFFFF; }
+
+    .ev-completed {
+      background: #E6F5FC !important;
+      border: 1px solid #9BD4F2 !important;
+      border-left: 3.5px solid #0050A0 !important;
+      color: #003875 !important;
+    }
+    .ev-completed .month-event-time, .ev-completed .week-ev-time { color: #0050A0; }
+    .ev-completed .week-ev-tag { background: #0050A0; color: #FFFFFF; }
+
+    .cal-status-legend {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      margin-bottom: 14px; padding: 9px 14px; background: var(--bg-muted);
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.79rem; color: var(--text-secondary);
+    }
 
     .daily-timeline-list { display: flex; flex-direction: column; gap: 10px; }
     .dt-row {
       display: grid; grid-template-columns: 120px 1fr auto; gap: 14px; align-items: center;
       padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: var(--bg-surface);
     }
-    .dt-row.dt-imported { border-left: 4px solid #7C3AED; background: #FAF8FF; }
-    .dt-row.dt-slot { border-left: 4px solid var(--teal-600); }
+    .dt-row.dt-slot { border-left: 4px solid var(--sky-500); }
 
     .dropzone {
       border: 2px dashed var(--border-strong); border-radius: var(--radius-md); padding: 26px;
@@ -1172,6 +1223,9 @@
           calDailyView: "Dòng thời gian ngày",
           calUpcomingView: "Lịch sắp tới",
           calHistoryView: "Lịch sử đã qua",
+          calEvApproved: "Đã duyệt",
+          calEvUnapproved: "Chưa duyệt",
+          calEvCompleted: "Đã hoàn thành",
           calConflictOk: "Kiểm tra khung giờ mở: Không phát hiện khung giờ cấu hình trùng lặp trên cùng một ngày.",
           calConflictWarn: "Cảnh báo: Phát hiện khung giờ cấu hình trùng lặp!",
           calDayDetailTitle: "Chi tiết ngày",
@@ -1616,6 +1670,9 @@
           calDailyView: "Daily Timeline",
           calUpcomingView: "Upcoming List",
           calHistoryView: "Historical List",
+          calEvApproved: "Approved",
+          calEvUnapproved: "Pending Approval",
+          calEvCompleted: "Completed",
           calConflictOk: "Configured Slot Check: No overlapping administrative slots detected on any date.",
           calConflictWarn: "Warning: Overlapping configured slots detected!",
           calDayDetailTitle: "Day Overview",
@@ -4751,6 +4808,12 @@
       }
 
       /* ---------------- Module 5: Calendar Management (5 Views) ---------------- */
+      function getCalendarEventStyle(booking, tr) {
+        if (booking.status === "approved") return { cls: "ev-approved", tag: tr.calEvApproved };
+        if (booking.status === "completed") return { cls: "ev-completed", tag: tr.calEvCompleted };
+        return { cls: "ev-pending", tag: tr.calEvUnapproved };
+      }
+
       function renderAdminCalendarTab() {
         const tr = I18N[AppState.lang];
         const slots = CalendarService.getSlots();
@@ -4758,6 +4821,24 @@
         const holidayMap = Object.fromEntries(CalendarService.getHolidays().map((h) => [h.date, h]));
         const conflicts = CalendarService.findScheduleConflicts();
         const today = getTodayVN();
+
+        const getDayVisits = (ymd) =>
+          bookings
+            .filter((b) => !["archived", "rejected", "cancelled"].includes(b.status))
+            .flatMap((b) =>
+              getBookingIntervals(b)
+                .filter((intv) => intv.date === ymd)
+                .map((intv) => ({ b, intv }))
+            )
+            .sort((a, b) => a.intv.startTime.localeCompare(b.intv.startTime));
+
+        const statusLegendHtml = `
+          <div class="cal-status-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#E6F7F0;border-color:#059669;"></span><strong>${escapeHtml(tr.calEvApproved)}</strong></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#FFF4EC;border-color:#F06020;"></span><strong>${escapeHtml(tr.calEvUnapproved)}</strong></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#E6F5FC;border-color:#0050A0;"></span><strong>${escapeHtml(tr.calEvCompleted)}</strong></span>
+          </div>
+        `;
 
         let viewHtml = "";
         if (AppState.adminCalView === "month") {
@@ -4771,26 +4852,39 @@
             const ymd = `${year}-${pad2(month + 1)}-${pad2(d)}`;
             const summary = CapacityService.getDaySummary(ymd, slots, bookings, holidayMap);
             const isSel = AppState.adminSelectedDate === ymd;
-            const impCount = summary.importedRecords.length;
+            const dayVisits = getDayVisits(ymd);
             cells += `
               <div class="admin-month-cell ${summary.holiday ? "holiday" : ""} ${isSel ? "selected" : ""}" data-adm-cal-date="${ymd}" tabindex="0" role="button">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:0.86rem;">${d}</strong>
-                  ${summary.holiday ? `<span class="badge badge-cancelled" style="padding:1px 6px;font-size:0.67rem;">${escapeHtml(tr.adminSlotStatusHoliday)}</span>` : ""}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <strong style="font-size:0.86rem;color:var(--navy-900);">${d}</strong>
+                  ${summary.holiday
+                    ? `<span class="badge badge-cancelled" style="padding:1px 6px;font-size:0.65rem;">${escapeHtml(tr.adminSlotStatusHoliday)}</span>`
+                    : (summary.stats.length > 0 ? `<span style="font-size:0.68rem;color:var(--text-muted);">${summary.openSlotCount}/${summary.stats.length} ${escapeHtml(tr.unitSlots)}</span>` : "")}
                 </div>
-                ${summary.stats.length > 0 && !summary.holiday ? `<div style="font-size:0.72rem;color:var(--text-secondary);">${summary.openSlotCount}/${summary.stats.length} ${escapeHtml(tr.unitSlots)}</div>` : ""}
-                ${impCount > 0 ? `<div style="font-size:0.72rem;font-weight:700;color:#5B21B6;">${impCount} imported</div>` : ""}
+                ${dayVisits.map(({ b, intv }) => {
+                  const st = getCalendarEventStyle(b, tr);
+                  const title = b.organizationName || b.fullName || b.reference;
+                  return `
+                    <button type="button" class="month-event-pill ${st.cls}" data-open-booking="${escapeHtml(b.id)}" title="${escapeHtml(`${intv.startTime}–${intv.endTime} • ${title} (${st.tag})`)}">
+                      <span class="month-event-time">${escapeHtml(intv.startTime)}–${escapeHtml(intv.endTime)}</span>
+                      <span class="month-event-title">${escapeHtml(title)}</span>
+                    </button>
+                  `;
+                }).join("")}
               </div>
             `;
           }
           viewHtml = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
               <button type="button" class="btn btn-secondary btn-sm" id="adm-cal-prev">← ${escapeHtml(tr.prevMonth)}</button>
               <strong style="font-size:1.05rem;color:var(--navy-900);">${escapeHtml(tr.monthsFull[month])} ${year}</strong>
               <button type="button" class="btn btn-secondary btn-sm" id="adm-cal-next">${escapeHtml(tr.nextMonth)} →</button>
             </div>
-            <div class="cal-weekdays" style="margin-bottom:6px;">${tr.weekdaysShort.map((w) => `<div>${escapeHtml(w)}</div>`).join("")}</div>
-            <div class="admin-month-grid">${cells}</div>
+            ${statusLegendHtml}
+            <div class="table-wrap">
+              <div class="cal-weekdays" style="margin-bottom:6px;min-width:910px;">${tr.weekdaysShort.map((w) => `<div>${escapeHtml(w)}</div>`).join("")}</div>
+              <div class="admin-month-grid" style="min-width:910px;">${cells}</div>
+            </div>
           `;
         } else if (AppState.adminCalView === "week") {
           const start = AppState.adminWeekStart;
@@ -4798,27 +4892,39 @@
           for (let i = 0; i < 7; i++) {
             const ymd = addDaysYMD(start, i);
             const daySlots = slots.filter((s) => s.date === ymd);
-            const dayVisits = bookings.filter((b) => b.sourceType === "imported" && !["archived", "rejected", "cancelled"].includes(b.status))
-              .flatMap((b) => getBookingIntervals(b).filter((intv) => intv.date === ymd).map((intv) => ({ b, intv })));
+            const dayVisits = getDayVisits(ymd);
             cols.push(`
               <div class="week-col">
-                <div class="week-col-header" style="cursor:pointer;${AppState.adminSelectedDate === ymd ? "background:var(--navy-900);color:#fff;" : ""}" data-adm-cal-date="${ymd}">${escapeHtml(formatDisplayDate(ymd, AppState.lang))}</div>
+                <div class="week-col-header" style="cursor:pointer;${AppState.adminSelectedDate === ymd ? "background:var(--navy-800);color:#fff;" : ""}" data-adm-cal-date="${ymd}">${escapeHtml(formatDisplayDate(ymd, AppState.lang))}</div>
                 <div class="week-col-body">
-                  ${dayVisits.map(({ b, intv }) => `<button type="button" class="week-slot-pill imported-pill" data-open-booking="${escapeHtml(b.id)}"><div style="font-weight:700;color:#5B21B6;">${escapeHtml(intv.startTime)}–${escapeHtml(intv.endTime)}</div><div>${escapeHtml((b.organizationName || "").slice(0, 26))}</div></button>`).join("")}
+                  ${dayVisits.map(({ b, intv }) => {
+                    const st = getCalendarEventStyle(b, tr);
+                    const title = b.organizationName || b.fullName || b.reference;
+                    return `
+                      <button type="button" class="week-slot-pill ${st.cls}" data-open-booking="${escapeHtml(b.id)}">
+                        <div class="week-ev-top">
+                          <strong class="week-ev-time">${escapeHtml(intv.startTime)}–${escapeHtml(intv.endTime)}</strong>
+                          <span class="week-ev-tag">${escapeHtml(st.tag)}</span>
+                        </div>
+                        <div style="font-weight:600;">${escapeHtml(title)}</div>
+                      </button>
+                    `;
+                  }).join("")}
                   ${daySlots.map((sl) => {
                     const st = CapacityService.computeSlotStats(sl, bookings, holidayMap);
-                    return `<button type="button" class="week-slot-pill" data-adm-cal-date="${ymd}"><div style="font-weight:700;color:var(--navy-900);">${escapeHtml(sl.startTime)}–${escapeHtml(sl.endTime)}</div><div>${st.blockedByImported ? escapeHtml(tr.adminSlotStatusReservedConflict) : (sl.status === "closed" ? escapeHtml(tr.adminSlotStatusClosed) : `${st.activeBookingCount} ĐK • ${st.totalVisitorsInfo} ${escapeHtml(tr.peopleUnit)}`)}</div></button>`;
+                    return `<button type="button" class="week-slot-pill" data-adm-cal-date="${ymd}" style="opacity:0.86;"><div style="font-weight:700;color:var(--navy-900);">${escapeHtml(sl.startTime)}–${escapeHtml(sl.endTime)}</div><div style="color:var(--text-secondary);">${st.blockedByImported ? escapeHtml(tr.adminSlotStatusReservedConflict) : (sl.status === "closed" ? escapeHtml(tr.adminSlotStatusClosed) : `${st.activeBookingCount} ĐK • ${st.totalVisitorsInfo} ${escapeHtml(tr.peopleUnit)}`)}</div></button>`;
                   }).join("")}
                 </div>
               </div>
             `);
           }
           viewHtml = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
               <button type="button" class="btn btn-secondary btn-sm" id="adm-week-prev">← ${escapeHtml(tr.prevWeek)}</button>
               <strong>${escapeHtml(formatDisplayDate(start, AppState.lang))} – ${escapeHtml(formatDisplayDate(addDaysYMD(start, 6), AppState.lang))}</strong>
               <button type="button" class="btn btn-secondary btn-sm" id="adm-week-next">${escapeHtml(tr.nextWeek)} →</button>
             </div>
+            ${statusLegendHtml}
             <div class="week-grid">${cols.join("")}</div>
           `;
         } else if (AppState.adminCalView === "daily") {
@@ -4828,20 +4934,24 @@
               <label class="form-label" for="daily-tl-date">${escapeHtml(tr.colDate)}:</label>
               <input id="daily-tl-date" type="date" class="form-control" style="max-width:200px;" value="${escapeHtml(AppState.adminSelectedDate)}" />
             </div>
+            ${statusLegendHtml}
             ${items.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noDailyItems)}</p>` : `
               <div class="daily-timeline-list">${items.map((it) => it.kind === "visit"
-                ? `<div class="dt-row dt-imported">
+                ? (() => {
+                    const evSt = getCalendarEventStyle(it.booking, tr);
+                    return `<div class="dt-row ${evSt.cls}">
                      <strong>${escapeHtml(it.startTime)} – ${escapeHtml(it.endTime)}</strong>
                      <div>
-                       <div style="font-weight:700;color:var(--navy-900);">${escapeHtml(it.booking.organizationName || it.booking.fullName)} <span class="badge badge-neutral">${escapeHtml(it.booking.visitorLanguage || "—")}</span></div>
-                       <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))} • PIC: ${escapeHtml(it.booking.pic || "—")} • Guide: ${escapeHtml(it.booking.exhibitionGuide || "—")} • ${escapeHtml(it.booking.visitArea || "—")}</div>
+                       <div style="font-weight:700;">${escapeHtml(it.booking.organizationName || it.booking.fullName)} <span class="badge badge-neutral">${escapeHtml(it.booking.visitorLanguage || "—")}</span></div>
+                       <div style="font-size:0.8rem;opacity:0.9;">${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))} • PIC: ${escapeHtml(it.booking.pic || "—")} • Guide: ${escapeHtml(it.booking.exhibitionGuide || "—")} • ${escapeHtml(it.booking.visitArea || "—")}</div>
                      </div>
                      <div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div>
-                   </div>`
+                   </div>`;
+                  })()
                 : `<div class="dt-row dt-slot">
                      <strong>${escapeHtml(it.startTime)} – ${escapeHtml(it.endTime)}</strong>
                      <div>
-                       <div style="font-weight:700;color:var(--teal-700);">Slot (${it.slot.duration} ${escapeHtml(tr.unitMin)})</div>
+                       <div style="font-weight:700;color:var(--navy-800);">Slot (${it.slot.duration} ${escapeHtml(tr.unitMin)})</div>
                        <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(tr.colSlotBookingsInfo)}: ${it.stats.approvedBookingCount} / ${it.stats.pendingBookingCount} • ${escapeHtml(tr.colSlotVisitorsInfo)}: <strong>${it.stats.totalVisitorsInfo}</strong> ${escapeHtml(tr.peopleUnit)}</div>
                      </div>
                      <div>${renderSlotAvailabilityBadge(it.stats.availability, true)}</div>
@@ -4911,7 +5021,7 @@
               <div class="card-body">
                 ${selItems.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noDailyItems)}</p>` : `
                   <div class="daily-timeline-list">${selItems.map((it) => it.kind === "visit"
-                    ? `<div class="dt-row dt-imported"><strong>${escapeHtml(it.startTime)}–${escapeHtml(it.endTime)}</strong><div><strong>${escapeHtml(it.booking.organizationName || it.booking.fullName)}</strong> (${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))})</div><button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div>`
+                    ? (() => { const evSt = getCalendarEventStyle(it.booking, tr); return `<div class="dt-row ${evSt.cls}"><strong>${escapeHtml(it.startTime)}–${escapeHtml(it.endTime)}</strong><div><strong>${escapeHtml(it.booking.organizationName || it.booking.fullName)}</strong> (${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))})</div><div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div></div>`; })()
                     : `<div class="dt-row dt-slot"><strong>${escapeHtml(it.startTime)}–${escapeHtml(it.endTime)}</strong><div>Slot • ${it.stats.activeBookingCount} ĐK (${it.stats.totalVisitorsInfo} ${escapeHtml(tr.peopleUnit)})</div>${renderSlotAvailabilityBadge(it.stats.availability, true)}</div>`
                   ).join("")}</div>`}
               </div>
@@ -5539,7 +5649,7 @@
         document.getElementById("btn-admin-to-public")?.addEventListener("click", () => { AppState.mode = "public"; window.location.hash = ""; render(); });
         document.getElementById("btn-admin-logout")?.addEventListener("click", () => { AuthenticationService.logout(); AppState.adminSession = null; render(); });
         document.querySelectorAll("[data-chart-gran]").forEach((btn) => btn.addEventListener("click", () => { AppState.chartGranularity = btn.getAttribute("data-chart-gran"); render(); }));
-        document.querySelectorAll("[data-open-booking]").forEach((el) => el.addEventListener("click", () => openBookingDetailModal(el.getAttribute("data-open-booking"))));
+        document.querySelectorAll("[data-open-booking]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); openBookingDetailModal(el.getAttribute("data-open-booking")); }));
         document.querySelectorAll("[data-edit-record]").forEach((el) => el.addEventListener("click", () => openFullRecordEditorModal(el.getAttribute("data-edit-record"))));
 
         // Bookings & Operations controls
