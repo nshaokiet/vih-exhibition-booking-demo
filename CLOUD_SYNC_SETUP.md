@@ -1,34 +1,21 @@
-# Hướng dẫn Kích hoạt Đồng bộ Dữ liệu Giữa Các Thiết bị (Miễn phí — Google Sheets + Apps Script)
+# Đồng bộ lịch tham quan VIH • 0.4.2
 
-Để mọi khách đăng ký từ điện thoại/máy tính khác nhau và quản trị viên VIH dùng chung **một cơ sở dữ liệu duy nhất** (miễn phí 0 đồng, dữ liệu nằm trong Google Sheet riêng tư của VIH), hãy làm đúng 5 bước sau (~3 phút):
+Hai trang HTML trỏ tới cùng Web App qua CLOUD_SYNC_API_URL. Không cần thiết lập trên từng trình duyệt. Chỉ dùng đường dẫn HTTPS chính thức của VIH. Khi nhận được mã hồ sơ, khách có thể tra cứu trên máy khác bằng mã và email. Không có email thật được gửi.
 
-## Bước 1: Tạo Google Sheet riêng tư
-1. Mở Google Drive bằng tài khoản Google của VIH / quản trị viên.
-2. Tạo một bảng tính Google Sheets mới (ví dụ: `VIH_Exhibition_Booking_DB`).
-3. **Giữ chế độ Riêng tư (Restricted)** — không cần chia sẻ công khai tệp này.
+## Vận hành
 
-## Bước 2: Dán mã Backend (`Code.gs`)
-1. Trong Google Sheet vừa tạo, chọn **Tiện ích mở rộng → Apps Script** (`Extensions → Apps Script`).
-2. Xóa đoạn code mặc định trong `Code.gs`, dán toàn bộ nội dung tệp [`backend/Code.gs`](backend/Code.gs) vào và nhấn **Lưu (Ctrl+S)**.
+- Mở trang với #admin. Tên đăng nhập là admin. Chủ dự án lấy khóa riêng tại Apps Script → Cài đặt dự án → Thuộc tính tập lệnh → VIH_ADMIN_KEY. Không đưa khóa lên GitHub hoặc gửi vào chat. Phiên sử dụng bộ nhớ của trang và hết hạn sau tối đa một giờ. Tải lại trang cần đăng nhập lại.
+- Xem lịch tại trang quản trị. Các thay đổi được lưu vào bảng tính riêng, trong trang Bookings_Readable. Tránh sửa, sắp xếp hay xóa trực tiếp các hàng. Cột ẩn chứa dữ liệu gốc. Chỉ chia sẻ với người được phép xem dữ liệu cá nhân.
+- Trang tự kiểm tra mỗi 30 giây khi đang hiển thị và không nhập liệu. Có thể dùng nút Đồng bộ ngay. Nếu máy khác đã cập nhật trước, kiểm tra phiên bản mới rồi thao tác lại. Khi mất mạng trong lúc gửi đơn, thử lại ngay trên cùng trang, giữ nguyên nội dung.
+- Trên từng trình duyệt cũ được phép quản lý, có thể vào Cài đặt → Chuyển đơn cũ từ máy này. Chỉ chuyển các hồ sơ chưa trùng ID, mã đăng ký hay mã nguồn. Không xóa dữ liệu gốc. Cấu hình cá nhân, lịch sử cũ và email mô phỏng không được chuyển. Không tự động thu thập dữ liệu của khách đã đăng ký trên máy khác.
+- Ban đầu tạo 4 khung giờ mỗi ngày trong 7 ngày kế tiếp. Quản trị viên cần bổ sung khung giờ tiếp theo. Không giới hạn số khách. Hệ thống từ chối giờ đã qua, ngày nghỉ và lịch trùng đoàn nội bộ chưa cho phép dùng chung.
+- Bản này dành cho lưu lượng nhỏ. Không có cơ chế chống thư rác nâng cao. Theo dõi hạn mức Apps Script, kiểm tra định kỳ quyền chia sẻ và chính sách lưu trữ dữ liệu của đơn vị.
 
-## Bước 3: (Khuyến nghị) Đặt mật khẩu quản trị riêng
-1. Trong Apps Script, mở **Cài đặt dự án (Project Settings)** → kéo xuống **Thuộc tính tập lệnh (Script Properties)** → chọn **Thêm thuộc tính**.
-2. Thêm 2 khóa:
-   - `ADMIN_USER`: tên tài khoản quản trị mong muốn (mặc định nếu chưa đặt là `admin`).
-   - `ADMIN_PASS`: mật khẩu bảo mật mạnh (mặc định nếu chưa đặt là `123456`).
+## Cài mới hoặc cập nhật
 
-## Bước 4: Triển khai Web App (HTTPS)
-1. Nhấn **Triển khai (Deploy) → Tùy chọn triển khai mới (New deployment)**.
-2. Chọn loại: **Ứng dụng web (Web app)**.
-   - **Thực thi dưới dạng (Execute as):** Tôi (`Me`).
-   - **Người có quyền truy cập (Who has access):** Bất kỳ ai (`Anyone`) *(chỉ mở API nhận đăng ký công khai và trả lịch trống đã ẩn dữ liệu nội bộ; mọi thao tác quản trị đều phải xác thực mật khẩu + token ký HMAC)*.
-3. Nhấn **Triển khai (Deploy)** → cấp quyền cho tài khoản Google → sao chép **URL Ứng dụng web** (dạng `https://script.google.com/macros/s/.../exec`).
+Không chạy lại quy trình tạo dự án nếu đã có máy chủ đang hoạt động. Khi cập nhật, dùng đúng dự án và triển khai hiện có để giữ nguyên địa chỉ và dữ liệu.
 
-## Bước 5: Gắn URL vào Website
-Bạn có 2 cách:
-- **Cách 1 (Khuyên dùng — áp dụng tự động cho MỌI điện thoại và máy tính):** Mở `index.html` (và `dangkythamquan.html`), dán URL vừa sao chép vào dòng `const CLOUD_SYNC_API_URL = "";` → push lên GitHub Pages (hoặc gửi URL đó cho trợ lý để gắn giúp và đẩy lên ngay).
-- **Cách 2 (Kiểm thử nhanh trên trình duyệt hiện tại):** Vào trang Quản trị (`#admin`) → **Cài đặt** → dán URL vào mục **Đồng bộ dữ liệu đám mây** → nhấn **Lưu & Đồng bộ ngay**.
-
-Khi kết nối thành công:
-- Dữ liệu đăng ký trên điện thoại khách sẽ lưu ngay vào tab `Bookings_Readable` trong Google Sheet riêng tư.
-- Quản trị viên mở `#admin` trên bất kỳ máy nào sẽ thấy ngay đơn đăng ký mới; khi phê duyệt/từ chối/đổi lịch, khách tra cứu bằng mã đăng ký từ thiết bị khác sẽ thấy trạng thái cập nhật ngay lập tức.
+1. Trong dự án Apps Script riêng của người phụ trách, dùng nội dung backend/Code.gs. Chạy setup một lần. Hàm tự tạo bảng riêng, khóa và thuộc tính VIH_SHEET. Không nhập mật khẩu mặc định.
+2. Triển khai ứng dụng web chạy với tư cách chủ sở hữu. Cho phép khách truy cập Web App, giữ bảng tính và mã nguồn Apps Script riêng tư. Không công khai các thuộc tính tập lệnh.
+3. Dùng địa chỉ kết thúc bằng /exec trong cả hai trang HTML. Không để thông tin cá nhân, khóa quản trị hay dữ liệu lịch trong kho mã.
+4. Kiểm thử với dữ liệu giả trên bản thử. Không nhập dữ liệu thử vào danh sách thật khi chưa có kế hoạch dọn dẹp. Kiểm tra đăng ký, duyệt và tra cứu ở các trình duyệt tách biệt.
