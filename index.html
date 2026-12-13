@@ -632,8 +632,8 @@
     .visit .langs [aria-pressed=true]{font-weight:750;color:var(--blue);box-shadow:inset 0 -3px #f06020}
     .visit #menu{display:none}
     .visit .cover{text-align:center;padding:clamp(40px,4.2vw,76px) 5% 0}
-    .visit h1{font-size:clamp(18px,1.95vw,30px);font-weight:520;letter-spacing:-.02em}
-    .visit h1 strong{display:block;font-size:clamp(27px,7.65vw,100px);letter-spacing:-.055em;line-height:1.15;margin:10px 0;font-weight:720}
+    .visit h1{font-size:clamp(30px,4.45vw,66px);font-weight:720;letter-spacing:-.04em;max-width:1080px;margin:auto}
+    .visit h1 strong{display:block;font-size:clamp(21px,2.4vw,34px);letter-spacing:-.025em;line-height:1.2;margin:16px 0;font-weight:550;color:#0050a0}
     .visit .cover p{margin:18px auto 24px;max-width:57ch}
     .visit .cover .row{justify-content:center;gap:8px 26px;margin-bottom:36px}
     .visit .pill{border-radius:34px;padding:12px 24px;background:var(--blue);color:white;font-weight:550;text-decoration:none}
@@ -699,6 +699,26 @@
       .visit dd{margin-bottom:10px}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visit *{transition:none!important}}
+    #overview{scroll-margin-top:66px}
+    .admin-login-wrap,.admin-main{background:#f5f5f7;color:#1d1d1f}
+    .admin-login-card,.admin-shell .card,.admin-shell .kpi-card{border:1px solid #e5e5ea;border-radius:20px;box-shadow:0 3px 12px #16162504}
+    .admin-shell,.admin-login-wrap{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;--navy-900:#1d1d1f;--text-primary:#1d1d1f;--text-secondary:#55555b;--border-light:#e5e5ea}
+    .admin-shell .admin-sidebar{background:white;border-color:#e5e5ea;color:#1d1d1f}
+    .admin-sidebar-header{padding:24px;border-bottom:1px solid #e5e5ea}
+    .admin-nav{padding:18px 12px;gap:6px}
+    .admin-nav-btn{color:#333337;min-height:46px;border-radius:14px;font-weight:550}
+    .admin-nav-btn:hover{background:#f5f5f7;color:#0050a0}
+    .admin-nav-btn.active{background:#0050a0}
+    .admin-nav-btn:not(.active) .nav-count{background:#edf4ff;color:#0050a0}
+    .admin-sidebar-footer{border-color:#e5e5ea}
+    .admin-sidebar-footer div{color:#45454a!important}
+    .admin-sidebar-footer #btn-admin-logout{color:#a02020!important;border-color:#ebc7c7!important}
+    .admin-topbar{background:white;box-shadow:none;border-bottom:1px solid #e5e5ea}
+    .admin-shell .btn,.admin-login-card .btn{border-radius:24px}
+    .admin-shell .btn-primary,.admin-shell .btn-accent,.admin-login-card .btn-cta{background:#0050a0;color:#fff}
+    .admin-shell .kpi-card{padding:20px}
+    .admin-shell .kpi-value{letter-spacing:-.04em;color:#0050a0}
+    @media(max-width:960px){.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}.admin-nav-btn{font-size:13px;padding:8px}.admin-nav-left{gap:5px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:12px 16px}}
   </style>
 </head>
 <body>
@@ -3108,20 +3128,12 @@
             <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="${say('Điều hướng','Navigation')}">☰</button>
           </div></div>
           <main>
-            <div class="cover">
-              <h1>${esc(titleText()).replace(esc('"Made by VNUHCM"'),'<strong>"Made by VNUHCM"</strong>')}</h1>
+            <div class="cover" id="overview">
+              <h1>${esc(titleText()).replace("Khoa học công nghệ","<span style='display:inline-block'>Khoa học công nghệ</span>").replace(esc('"Made by VNUHCM"'),'<strong>"Made by VNUHCM"</strong>')}</h1>
               <p>${say("Khám phá các công trình nghiên cứu, sản phẩm công nghệ và ý tưởng đổi mới sáng tạo của ĐHQG-HCM.","Explore research, technology and innovation from Vietnam National University Ho Chi Minh City.")}</p>
               <div class="row"><a class="pill" href="#booking">${book}</a><a href="#lookup">${track} ›</a></div>
             </div>
             <img class="ceremony" fetchpriority="high" width="1366" height="911" src="assets/hero-ceremony.webp" alt="${say('Lễ cắt băng khai mạc triển lãm','Exhibition opening ceremony')}">
-            <section id="overview" class="wrap split">
-              <h2>${say('Chuyến tham quan','Your visit')}</h2>
-              <div><h3>${durationLabel()} · ${say('Cá nhân và đoàn','Individuals and groups')}</h3>
-                <p>${say("Tìm hiểu các kết quả nghiên cứu của ĐHQG-HCM qua sản phẩm trưng bày và trình diễn công nghệ. Hành trình đi qua toàn bộ tuyến tham quan được bố trí trong tòa nhà, với thuyết minh bằng tiếng Việt hoặc tiếng Anh.","Discover VNU-HCM research through exhibits and technology demonstrations. The visit covers the entire designated route through the building, with guidance in Vietnamese or English.")}</p>
-                <p>${say("VIH nhận yêu cầu cho mọi khung giờ, cả tuần. Tòa nhà không mặc định mở cửa hoặc có nhân sự trực 24/7.","You can request any hour, seven days a week. This does not imply round-the-clock opening or staffing.")} ${approvalNotice()}</p>
-                <a href="#booking">${book} ›</a>
-              </div>
-            </section>
             <section id="spaces" class="paper"><div class="wrap"><h2>${spaces}</h2>
               <p>${say("Từ khu trưng bày đến những buổi trải nghiệm cùng nhóm nghiên cứu.","From the exhibition galleries to hands-on demonstrations with researchers.")}</p>
               <div class="photos">
