@@ -536,9 +536,20 @@
     .modal-body { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
     .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border-light); background: var(--bg-muted); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
-    .email-frame { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); overflow: hidden; }
-    .email-meta { padding: 13px 18px; background: var(--bg-muted); border-bottom: 1px solid var(--border-light); font-size: 0.83rem; display: grid; gap: 4px; }
-    .email-body { padding: 18px; white-space: pre-wrap; font-size: 0.89rem; line-height: 1.65; color: var(--text-primary); }
+    .modal-dialog:has(.email-reader) { max-width: 940px; max-height: min(94dvh, calc(100dvh - 40px)); }
+    .modal-body.email-reader { display: block; min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; padding: clamp(12px, 2vw, 24px); }
+    .email-reader:focus-visible { outline: 2px solid #0050a0; outline-offset: -2px; }
+    .email-frame { border: 1px solid var(--border-default); border-radius: 12px; background: white; }
+    .email-meta { padding: 16px 20px; background: #f5f7fa; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--border-light); font-size: 1rem; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .email-meta code { white-space: normal; overflow-wrap: anywhere; }
+    .email-body { padding: 22px; white-space: pre-wrap; font-size: 1.125rem; line-height: 1.65; color: #1d1d1f; }
+    @media(max-width:640px),(max-height:520px){
+      .modal-backdrop:has(.email-reader){padding:0}
+      .modal-dialog:has(.email-reader){height:100dvh;max-height:100dvh;border-radius:0}
+      .modal-dialog:has(.email-reader) :is(.modal-header,.modal-footer){padding:8px 14px}
+      .modal-body.email-reader{padding:0}
+      .email-body,.email-meta{padding:14px;font-size:1rem}
+    }
 
     .toast-region { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; max-width: 390px; }
     .toast {
@@ -3013,7 +3024,7 @@
             </div>
             <button type="button" class="btn btn-ghost btn-sm" data-close-modal aria-label="${escapeHtml(tr.btnClose)}">×</button>
           </div>
-          <div class="modal-body">
+          <div class="modal-body email-reader" role="region" tabindex="0" aria-label="${escapeHtml(typeTitle)}">
             ${emailRecord.error ? `<div class="alert alert-danger" style="margin-bottom:12px;">${escapeHtml(emailRecord.error)}</div>` : ""}
             <div class="email-frame">
               <div class="email-meta">
