@@ -3612,8 +3612,8 @@
             contactPerson: "ThS. Phạm Thị Luyến",
             venueVi: "Trung tâm Đổi mới sáng tạo ĐHQG-HCM",
             venueEn: "VNUHCM Innovation Hub (VNU-HCM)",
-            addressVi: "Khu Đô thị ĐHQG-HCM, TP. Thủ Đức, TP. Hồ Chí Minh",
-            addressEn: "VNU-HCM Urban Area, Thu Duc City, Ho Chi Minh City",
+            addressVi: "Khu Đô thị ĐHQG-HCM, Phường Linh Xuân, TP. Hồ Chí Minh",
+            addressEn: "VNU-HCM Urban Area, Linh Xuan Ward, Ho Chi Minh City",
             contactEmail: "ptluyen.vih@vnuhcm.edu.vn",
             contactPhone: "0917.393.363",
             hoursVi: "Thứ 2 – Thứ 6: 08:30 – 17:00 (UTC+7)",
@@ -3676,6 +3676,7 @@
             StorageService.set("ui_prefs", { language: "vi", adminSession: null });
           }
           storageSetRaw("clean_v030", "true");
+          storageSetRaw("addr_v041", "true");
           StorageService.markInitialized();
         },
 
@@ -3718,6 +3719,16 @@
               hoursEn: official.hoursEn
             });
             storageSetRaw("clean_v030", "true");
+          }
+          if (storageGetRaw("addr_v041") !== "true") {
+            const curSettings = StorageService.get("settings", {});
+            const official = this.getOfficialDefaultSettings();
+            StorageService.set("settings", {
+              ...curSettings,
+              addressVi: official.addressVi,
+              addressEn: official.addressEn
+            });
+            storageSetRaw("addr_v041", "true");
           }
 
           const admins = StorageService.get("admins", []);
