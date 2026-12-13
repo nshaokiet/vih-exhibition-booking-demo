@@ -113,21 +113,6 @@
     .hidden { display: none !important; }
     .container { width: 100%; max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
 
-    /* ---------------- Demo Sync Banner ---------------- */
-    .demo-sync-bar {
-      background: var(--orange-100);
-      color: #8A320C;
-      border-bottom: 1px solid #F7C7AF;
-      font-size: 0.81rem;
-      font-weight: 600;
-      padding: 6px 16px;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .demo-sync-bar svg { flex-shrink: 0; color: var(--orange-600); }
 
     /* ---------------- Buttons ---------------- */
     .btn {
@@ -408,9 +393,9 @@
     /* =========================================================================
        ADMINISTRATION DASHBOARD STYLES
        ========================================================================= */
-    .admin-login-wrap { min-height: calc(100vh - 36px); display: flex; align-items: center; justify-content: center; padding: 28px 16px; background: var(--navy-900); }
+    .admin-login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px 16px; background: var(--navy-900); }
     .admin-login-card { width: 100%; max-width: 470px; background: var(--bg-surface); border-radius: var(--radius-lg); padding: 30px; box-shadow: var(--shadow-lg); }
-    .admin-shell { min-height: calc(100vh - 36px); display: grid; grid-template-columns: 265px minmax(0, 1fr); }
+    .admin-shell { min-height: 100vh; display: grid; grid-template-columns: 265px minmax(0, 1fr); }
     .admin-sidebar { background: var(--navy-900); color: #DCEBFB; display: flex; flex-direction: column; border-right: 1px solid rgba(255, 255, 255, 0.10); }
     .admin-sidebar-header { padding: 16px 18px; background: #FFFFFF; border-bottom: 3px solid var(--orange-500); }
     .admin-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
@@ -1648,10 +1633,6 @@
         retryEmail: (emailId) => retryEmail(emailId)
       };
       const syncState = CloudSyncService.state;
-      function updateBanner() {
-        document.querySelector(".demo-sync-bar")?.replaceWith(
-          document.createRange().createContextualFragment(renderDemoSyncBar()));
-      }
       async function request(action, payload = {}) {
         const controller = new AbortController();
         const timer = setTimeout(()=>controller.abort(), 30000);
@@ -1670,7 +1651,7 @@
         } catch {
           syncState.connected = false;
           return {ok:false,error:"network"};
-        } finally { clearTimeout(timer); updateBanner(); }
+        } finally { clearTimeout(timer); }
       }
       function busy(active) {
         document.getElementById("app").inert = active;
@@ -1711,7 +1692,7 @@
         return result;
       }
       async function commitChanges() {
-        busy(true); updateBanner();
+        busy(true);
         const res=await request("save",{rev:revision,data:dataset,token});
         pending=false; busy(false);
         if (res.ok) {
@@ -1719,7 +1700,7 @@
           revision=res.rev;
           if (Array.isArray(res.emails)) dataset.emails = res.emails;
           if (typeof res.emailQuota === "number") syncState.emailQuota = res.emailQuota;
-          updateBanner(); render();
+          render();
           showToast(savedMessage || say("Đã đồng bộ.","Saved."),"success");
         } else {
           if(res.unauthorized) signOut();
@@ -3076,17 +3057,6 @@
         return `<span class="badge ${item.cls}">${escapeHtml(item.text)}</span>`;
       }
 
-      function renderDemoSyncBar() {
-        if (pending) return '<div class="demo-sync-bar" role="status">'+say('Đang lưu…','Saving…')+'</div>';
-        if (CloudSyncService.isConfigured() && CloudSyncService.state.connected) {
-          const timeStr = CloudSyncService.state.lastSyncedAt ? CloudSyncService.state.lastSyncedAt.slice(11, 16) : "";
-          const msg = AppState.lang === "en"
-            ? `Cloud sync active across devices${timeStr ? " • Updated at " + timeStr + " (UTC+7)" : ""}`
-            : `Đã đồng bộ dữ liệu trực tuyến giữa các thiết bị${timeStr ? " • Cập nhật lúc " + timeStr + " (UTC+7)" : ""}`;
-          return `<div class="demo-sync-bar" style="background:#E6F7F0;color:#065F46;border-bottom-color:#86DFB8;" role="status">${ICONS.check}<span>${escapeHtml(msg)}</span></div>`;
-        }
-        return `<div class="demo-sync-bar" role="status">${ICONS.info}<span>${escapeHtml(I18N[AppState.lang].demoSyncNotice)}</span></div>`;
-      }
 
       /* =======================================================================
          13. PUBLIC BOOKING PORTAL RENDERER (PRIVACY-SAFE)
@@ -3232,7 +3202,6 @@
       function renderAdminLogin() {
         const tr = I18N[AppState.lang];
         return `
-          ${renderDemoSyncBar()}
           <div class="admin-login-wrap">
             <div class="admin-login-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
@@ -3297,7 +3266,6 @@
         const currentNav = navItems.find((n) => n.id === AppState.adminTab) || navItems[0];
 
         return `
-          ${renderDemoSyncBar()}
           <div class="admin-shell">
             <aside class="admin-sidebar" aria-label="${say('Quản trị','Administration')}">
               <div class="admin-sidebar-header">
