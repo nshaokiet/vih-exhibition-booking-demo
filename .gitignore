@@ -1,0 +1,6 @@
+# Never commit private schedules or local environment files
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
