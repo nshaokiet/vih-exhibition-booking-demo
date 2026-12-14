@@ -964,27 +964,47 @@
       .visit dialog .viewer-bar{padding:8px 12px}
       .visit dialog .viewer-title{display:none}
     }
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visit *{transition:none!important;transform:none!important;animation:none!important}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visit *,.admin-shell *{transition:none!important;transform:none!important;animation:none!important}}
     #overview{scroll-margin-top:68px}
-    .admin-login-wrap,.admin-main{background:#f5f5f7;color:#1d1d1f}
-    .admin-login-card,.admin-shell .card,.admin-shell .kpi-card{border:1px solid #e5e5ea;border-radius:20px;box-shadow:0 3px 12px #16162504}
+    @keyframes adminPanelIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
+    @keyframes adminCardRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    .admin-login-wrap,.admin-main,.admin-shell{background:#f5f5f7;color:#1d1d1f}
+    .admin-shell{grid-template-columns:278px minmax(0,1fr)}
+    .admin-login-card{border:1px solid rgba(0,0,0,.06);border-radius:26px;box-shadow:0 8px 28px rgba(0,25,60,.06)}
     .admin-shell,.admin-login-wrap{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;--navy-900:#1d1d1f;--text-primary:#1d1d1f;--text-secondary:#55555b;--border-light:#e5e5ea}
-    .admin-shell .admin-sidebar{background:white;border-color:#e5e5ea;color:#1d1d1f}
-    .admin-sidebar-header{padding:24px;border-bottom:1px solid #e5e5ea;text-align:center}
-    .admin-nav{padding:18px 12px;gap:6px}
-    .admin-nav-btn{color:#333337;min-height:46px;border-radius:14px;font-weight:550}
-    .admin-nav-btn:hover{background:#f5f5f7;color:#0050a0}
-    .admin-nav-btn.active{background:#0050a0}
+    .admin-shell .admin-sidebar{background:transparent;border-right:none;color:#1d1d1f;padding:14px 12px 16px;gap:10px}
+    .admin-sidebar-header{padding:20px 16px;border:1px solid rgba(0,0,0,.055);border-radius:22px;background:#fff;box-shadow:0 4px 16px rgba(0,25,60,.045);text-align:center}
+    .admin-nav{padding:6px 0;gap:10px}
+    .admin-nav-btn{background:#fff;color:#1d1d1f;min-height:50px;padding:12px 16px;border-radius:18px;font-size:.92rem;font-weight:580;border:1px solid rgba(0,0,0,.055);box-shadow:0 2px 8px rgba(0,25,60,.045);transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+    .admin-nav-btn:hover{background:#fff;color:#0050a0;border-color:rgba(0,80,160,.22);transform:translateY(-2px) translateX(3px);box-shadow:0 8px 20px rgba(0,80,160,.10)}
+    .admin-nav-btn.active{background:linear-gradient(135deg,#0050a0,#0c68c4);color:#fff!important;border-color:transparent;transform:translateY(-1px) translateX(4px);box-shadow:0 10px 24px rgba(0,80,160,.26)}
+    .admin-nav-btn.active .nav-count{background:rgba(255,255,255,.22);color:#fff}
     .admin-nav-btn:not(.active) .nav-count{background:#edf4ff;color:#0050a0}
-    .admin-sidebar-footer{border-color:#e5e5ea}
+    .admin-sidebar-footer{padding:14px 16px;border:1px solid rgba(0,0,0,.055);border-radius:20px;background:#fff;box-shadow:0 4px 16px rgba(0,25,60,.04)}
     .admin-sidebar-footer div{color:#45454a!important}
     .admin-sidebar-footer #btn-admin-logout{color:#a02020!important;border-color:#ebc7c7!important}
-    .admin-topbar{background:white;box-shadow:none;border-bottom:1px solid #e5e5ea}
+    .admin-topbar{margin:14px 26px 0;border-radius:22px;padding:18px 26px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid rgba(0,0,0,.055);box-shadow:0 4px 18px rgba(0,25,60,.045)}
+    .admin-shell .admin-content{padding:20px 26px 44px;gap:24px;animation:adminPanelIn .38s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .admin-content>*{animation:adminCardRise .44s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .admin-content>*:nth-child(2){animation-delay:.05s}
+    .admin-shell .admin-content>*:nth-child(3){animation-delay:.10s}
+    .admin-shell .admin-content>*:nth-child(4){animation-delay:.15s}
     .admin-shell .btn,.admin-login-card .btn{border-radius:24px}
     .admin-shell .btn-primary,.admin-shell .btn-accent,.admin-login-card .btn-cta{background:#0050a0;color:#fff}
-    .admin-shell .kpi-card{padding:20px}
-    .admin-shell .kpi-value{letter-spacing:-.04em;color:#0050a0}
-    @media(max-width:960px){.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}.admin-nav-btn{font-size:13px;padding:8px}.admin-nav-left{gap:5px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:12px 16px}}
+    .admin-shell .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .admin-shell .kpi-card{padding:24px 26px;border-radius:24px;min-height:142px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:1px solid rgba(0,0,0,.055);box-shadow:0 6px 22px rgba(0,25,60,.045);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;animation:adminCardRise .42s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .kpi-card:nth-child(2){animation-delay:.03s}.admin-shell .kpi-card:nth-child(3){animation-delay:.06s}.admin-shell .kpi-card:nth-child(4){animation-delay:.09s}.admin-shell .kpi-card:nth-child(5){animation-delay:.12s}.admin-shell .kpi-card:nth-child(6){animation-delay:.15s}.admin-shell .kpi-card:nth-child(7){animation-delay:.18s}.admin-shell .kpi-card:nth-child(8){animation-delay:.21s}
+    .admin-shell .kpi-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,40,90,.09)}
+    .admin-shell .kpi-label{font-size:.78rem;font-weight:660;letter-spacing:.04em;color:#6e6e73}
+    .admin-shell .kpi-value{font-size:clamp(2rem,2.5vw,2.45rem);font-weight:760;letter-spacing:-.04em;color:#0050a0;margin:10px 0 6px;line-height:1.05}
+    .admin-shell .kpi-sub{font-size:.82rem;color:#6e6e73}
+    .admin-shell .card{background:#fff;border:1px solid rgba(0,0,0,.055);border-radius:26px;box-shadow:0 6px 24px rgba(0,25,60,.045);overflow:hidden}
+    .admin-shell .card-header{padding:20px 26px}
+    .admin-shell .card-body{padding:24px 26px}
+    .admin-shell .card-title{font-size:1.12rem;font-weight:700;letter-spacing:-.018em}
+    .admin-shell .dashboard-grid{gap:24px}
+    @media(max-width:1240px){.admin-shell .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:960px){.admin-shell{grid-template-columns:1fr}.admin-shell .admin-sidebar{padding:12px}.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;gap:8px}.admin-nav-btn{font-size:13px;padding:10px 12px;min-height:44px}.admin-nav-left{gap:6px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:14px 16px}.admin-topbar{margin:8px 16px 0;padding:14px 18px}.admin-shell .admin-content{padding:16px}}
   </style>
 </head>
 <body>
