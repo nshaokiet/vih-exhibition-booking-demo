@@ -969,10 +969,12 @@
     @keyframes adminPanelIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
     @keyframes adminCardRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
     .admin-login-wrap,.admin-main,.admin-shell{background:#f5f5f7;color:#1d1d1f}
-    .admin-shell{grid-template-columns:278px minmax(0,1fr)}
+    .admin-shell{grid-template-columns:278px minmax(0,1fr);transition:grid-template-columns .32s cubic-bezier(.22,1,.36,1)}
+    .admin-shell.is-collapsed{grid-template-columns:0px minmax(0,1fr)}
     .admin-login-card{border:1px solid rgba(0,0,0,.06);border-radius:26px;box-shadow:0 8px 28px rgba(0,25,60,.06)}
     .admin-shell,.admin-login-wrap{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;--navy-900:#1d1d1f;--text-primary:#1d1d1f;--text-secondary:#55555b;--border-light:#e5e5ea}
-    .admin-shell .admin-sidebar{background:transparent;border-right:none;color:#1d1d1f;padding:14px 12px 16px;gap:10px}
+    .admin-shell .admin-sidebar{background:transparent;border-right:none;color:#1d1d1f;padding:14px 12px 16px;gap:10px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;transition:opacity .24s ease,transform .28s cubic-bezier(.22,1,.36,1),padding .28s ease}
+    .admin-shell.is-collapsed .admin-sidebar{opacity:0;pointer-events:none;transform:translateX(-24px);padding-left:0;padding-right:0}
     .admin-sidebar-header{padding:20px 16px;border:1px solid rgba(0,0,0,.055);border-radius:22px;background:#fff;box-shadow:0 4px 16px rgba(0,25,60,.045);text-align:center}
     .admin-nav{padding:6px 0;gap:10px}
     .admin-nav-btn{background:#fff;color:#1d1d1f;min-height:50px;padding:12px 16px;border-radius:18px;font-size:.92rem;font-weight:580;border:1px solid rgba(0,0,0,.055);box-shadow:0 2px 8px rgba(0,25,60,.045);transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
@@ -983,7 +985,11 @@
     .admin-sidebar-footer{padding:14px 16px;border:1px solid rgba(0,0,0,.055);border-radius:20px;background:#fff;box-shadow:0 4px 16px rgba(0,25,60,.04)}
     .admin-sidebar-footer div{color:#45454a!important}
     .admin-sidebar-footer #btn-admin-logout{color:#a02020!important;border-color:#ebc7c7!important}
-    .admin-topbar{margin:14px 26px 0;border-radius:22px;padding:18px 26px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid rgba(0,0,0,.055);box-shadow:0 4px 18px rgba(0,25,60,.045)}
+    .admin-topbar{position:sticky;top:12px;z-index:30;margin:14px 26px 0;border-radius:22px;padding:16px 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 28px rgba(0,25,60,.07)}
+    .admin-topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
+    .admin-sidebar-toggle{width:42px;height:42px;border-radius:14px;border:1px solid rgba(0,0,0,.08);background:#f5f5f7;color:#1d1d1f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s cubic-bezier(.22,1,.36,1)}
+    .admin-sidebar-toggle:hover{background:#edf5fd;color:#0050a0;border-color:rgba(0,80,160,.22);transform:scale(1.04)}
+    .admin-sidebar-toggle:active{transform:scale(.96)}
     .admin-shell .admin-content{padding:20px 26px 44px;gap:24px;animation:adminPanelIn .38s cubic-bezier(.22,1,.36,1) both}
     .admin-shell .admin-content>*{animation:adminCardRise .44s cubic-bezier(.22,1,.36,1) both}
     .admin-shell .admin-content>*:nth-child(2){animation-delay:.05s}
@@ -1004,7 +1010,7 @@
     .admin-shell .card-title{font-size:1.12rem;font-weight:700;letter-spacing:-.018em}
     .admin-shell .dashboard-grid{gap:24px}
     @media(max-width:1240px){.admin-shell .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:960px){.admin-shell{grid-template-columns:1fr}.admin-shell .admin-sidebar{padding:12px}.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;gap:8px}.admin-nav-btn{font-size:13px;padding:10px 12px;min-height:44px}.admin-nav-left{gap:6px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:14px 16px}.admin-topbar{margin:8px 16px 0;padding:14px 18px}.admin-shell .admin-content{padding:16px}}
+    @media(max-width:960px){.admin-shell{grid-template-columns:1fr}.admin-shell .admin-sidebar{position:static;height:auto;padding:12px}.admin-shell.is-collapsed .admin-sidebar{display:none}.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;gap:8px}.admin-nav-btn{font-size:13px;padding:10px 12px;min-height:44px}.admin-nav-left{gap:6px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:14px 16px}.admin-topbar{top:8px;margin:8px 16px 0;padding:12px 16px}.admin-shell .admin-content{padding:16px}}
   </style>
 </head>
 <body>
@@ -3201,6 +3207,7 @@
         lookupResult: undefined,
 
         adminTab: "dashboard", // dashboard | bookings | operations | import | calendar | slots | emails | settings
+        adminSidebarCollapsed: false,
         opsSubTab: "table", // table | staff
         chartGranularity: "daily",
         bookingFilters: {
@@ -3866,7 +3873,7 @@
         const currentNav = navItems.find((n) => n.id === AppState.adminTab) || navItems[0];
 
         return `
-          <div class="admin-shell">
+          <div class="admin-shell${AppState.adminSidebarCollapsed ? " is-collapsed" : ""}">
             <aside class="admin-sidebar" aria-label="${say('Quản trị','Administration')}">
               <div class="admin-sidebar-header">
                 <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;">
@@ -3893,9 +3900,14 @@
             </aside>
             <div class="admin-main">
               <header class="admin-topbar">
-                <div>
-                  <h1 style="margin:0;font-size:1.22rem;color:var(--navy-900);">${escapeHtml(currentNav.label)}</h1>
-                  <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(tr.adminTitle)} • v${APP_VERSION} • Asia/Ho_Chi_Minh (UTC+7)</div>
+                <div class="admin-topbar-left">
+                  <button type="button" class="admin-sidebar-toggle" id="btn-admin-toggle-sidebar" aria-expanded="${!AppState.adminSidebarCollapsed}" aria-label="${say('Ẩn/hiện thanh chức năng','Toggle sidebar')}" title="${say('Ẩn/hiện thanh chức năng','Toggle sidebar')}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+                  </button>
+                  <div>
+                    <h1 style="margin:0;font-size:1.22rem;color:var(--navy-900);">${escapeHtml(currentNav.label)}</h1>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(tr.adminTitle)} • v${APP_VERSION} • Asia/Ho_Chi_Minh (UTC+7)</div>
+                  </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                   ${CloudSyncService.isConfigured() ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-admin-sync-now">${ICONS.check} ${AppState.lang === "en" ? "Sync Now" : "Đồng bộ ngay"}</button>` : ""}
@@ -5313,6 +5325,13 @@
         }
 
         document.querySelectorAll("[data-admin-tab]").forEach((btn) => btn.addEventListener("click", () => { AppState.adminTab = btn.getAttribute("data-admin-tab"); writeTabSession(token, AppState.adminSession, AppState.adminTab); render(); }));
+        document.getElementById("btn-admin-toggle-sidebar")?.addEventListener("click", () => {
+          AppState.adminSidebarCollapsed = !AppState.adminSidebarCollapsed;
+          const shell = document.querySelector(".admin-shell");
+          if (shell) shell.classList.toggle("is-collapsed", AppState.adminSidebarCollapsed);
+          const btn = document.getElementById("btn-admin-toggle-sidebar");
+          if (btn) btn.setAttribute("aria-expanded", String(!AppState.adminSidebarCollapsed));
+        });
         document.getElementById("btn-admin-to-public")?.addEventListener("click", () => { AppState.mode = "public"; window.location.hash = ""; signOut(); });
         document.getElementById("btn-admin-logout")?.addEventListener("click", signOut);
         document.querySelectorAll("[data-chart-gran]").forEach((btn) => btn.addEventListener("click", () => { AppState.chartGranularity = btn.getAttribute("data-chart-gran"); render(); }));
