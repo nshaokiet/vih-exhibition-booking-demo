@@ -968,6 +968,7 @@
     #overview{scroll-margin-top:68px}
     @keyframes adminPanelIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
     @keyframes adminCardRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes chartBarGrow{from{transform:scaleY(0);opacity:.25}to{transform:scaleY(1);opacity:1}}
     @keyframes navPop{from{transform:scale(.96) translateX(0);opacity:.85}to{transform:scale(1.025) translateX(6px);opacity:1}}
     @keyframes navRecede{from{transform:scale(1) translateX(0);opacity:1}to{transform:scale(.95) translateX(-4px);opacity:.72}}
     .admin-login-wrap,.admin-main,.admin-shell{background:#f5f5f7;color:#1d1d1f}
@@ -1006,13 +1007,23 @@
     .admin-shell .admin-content>*:nth-child(4){animation-delay:.15s}
     .admin-shell .btn,.admin-login-card .btn{border-radius:24px}
     .admin-shell .btn-primary,.admin-shell .btn-accent,.admin-login-card .btn-cta{background:#0050a0;color:#fff}
-    .admin-shell .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-    .admin-shell .kpi-card{padding:24px 26px;border-radius:24px;min-height:142px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:1px solid rgba(0,0,0,.055);box-shadow:0 6px 22px rgba(0,25,60,.045);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;animation:adminCardRise .42s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .admin-shell .kpi-card{padding:14px 16px;border-radius:18px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:1px solid rgba(0,0,0,.055);box-shadow:0 4px 16px rgba(0,25,60,.04);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;animation:adminCardRise .42s cubic-bezier(.22,1,.36,1) both}
     .admin-shell .kpi-card:nth-child(2){animation-delay:.03s}.admin-shell .kpi-card:nth-child(3){animation-delay:.06s}.admin-shell .kpi-card:nth-child(4){animation-delay:.09s}.admin-shell .kpi-card:nth-child(5){animation-delay:.12s}.admin-shell .kpi-card:nth-child(6){animation-delay:.15s}.admin-shell .kpi-card:nth-child(7){animation-delay:.18s}.admin-shell .kpi-card:nth-child(8){animation-delay:.21s}
-    .admin-shell .kpi-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,40,90,.09)}
-    .admin-shell .kpi-label{font-size:.78rem;font-weight:660;letter-spacing:.04em;color:#6e6e73}
-    .admin-shell .kpi-value{font-size:clamp(2rem,2.5vw,2.45rem);font-weight:760;letter-spacing:-.04em;color:#0050a0;margin:10px 0 6px;line-height:1.05}
-    .admin-shell .kpi-sub{font-size:.82rem;color:#6e6e73}
+    .admin-shell .kpi-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,40,90,.08)}
+    .admin-shell .kpi-label{font-size:.7rem;font-weight:660;letter-spacing:.04em;color:#6e6e73}
+    .admin-shell .kpi-value{font-size:clamp(1.42rem,1.8vw,1.72rem);font-weight:760;letter-spacing:-.035em;color:#0050a0;margin:5px 0 3px;line-height:1.08;font-variant-numeric:tabular-nums}
+    .admin-shell .kpi-sub{font-size:.73rem;color:#6e6e73}
+    .admin-shell .chart-stack{transform-origin:bottom center;animation:chartBarGrow .68s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .chart-col:nth-child(1) .chart-stack{animation-delay:.04s}
+    .admin-shell .chart-col:nth-child(2) .chart-stack{animation-delay:.09s}
+    .admin-shell .chart-col:nth-child(3) .chart-stack{animation-delay:.14s}
+    .admin-shell .chart-col:nth-child(4) .chart-stack{animation-delay:.19s}
+    .admin-shell .chart-col:nth-child(5) .chart-stack{animation-delay:.24s}
+    .admin-shell .chart-col:nth-child(6) .chart-stack{animation-delay:.29s}
+    .admin-shell .chart-col:nth-child(7) .chart-stack{animation-delay:.34s}
+    .admin-shell .chart-col:nth-child(8) .chart-stack{animation-delay:.39s}
+    .admin-shell .chart-val{font-variant-numeric:tabular-nums}
     .admin-shell .card{background:#fff;border:1px solid rgba(0,0,0,.055);border-radius:26px;box-shadow:0 6px 24px rgba(0,25,60,.045);overflow:hidden}
     .admin-shell .card-header{padding:20px 26px}
     .admin-shell .card-body{padding:24px 26px}
@@ -4008,14 +4019,14 @@
 
         return `
           <section class="kpi-grid" aria-label="Key Performance Indicators">
-            <div class="kpi-card"><div class="kpi-label">${escapeHtml(tr.kpiTotalBookings)}</div><div class="kpi-value">${kpis.totalBookings}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubAll)}</div></div>
-            <div class="kpi-card teal"><div class="kpi-label">${escapeHtml(tr.kpiTotalVisitors)}</div><div class="kpi-value">${kpis.totalRegisteredVisitors}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubActive)}</div></div>
-            <div class="kpi-card amber"><div class="kpi-label">${escapeHtml(tr.kpiPending)}</div><div class="kpi-value">${kpis.pendingApprovals}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubNeedReview)}</div></div>
-            <div class="kpi-card green"><div class="kpi-label">${escapeHtml(tr.kpiApproved)}</div><div class="kpi-value">${kpis.approvedBookings}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubConfirmed)}</div></div>
-            <div class="kpi-card purple"><div class="kpi-label">${escapeHtml(tr.kpiImported)}</div><div class="kpi-value">${kpis.importedReserved}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubImported)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">${escapeHtml(tr.kpiUpcoming)}</div><div class="kpi-value">${kpis.upcomingVisits}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubFromToday)}</div></div>
-            <div class="kpi-card teal"><div class="kpi-label">${escapeHtml(tr.kpiOpenSlots)}</div><div class="kpi-value">${kpis.openSlotsCount}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubOpenSlots)}</div></div>
-            <div class="kpi-card blue"><div class="kpi-label">${escapeHtml(tr.kpiCompleted)}</div><div class="kpi-value">${kpis.completedVisits}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubVisited)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">${escapeHtml(tr.kpiTotalBookings)}</div><div class="kpi-value" data-count-up="${kpis.totalBookings}">${kpis.totalBookings}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubAll)}</div></div>
+            <div class="kpi-card teal"><div class="kpi-label">${escapeHtml(tr.kpiTotalVisitors)}</div><div class="kpi-value" data-count-up="${kpis.totalRegisteredVisitors}">${kpis.totalRegisteredVisitors}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubActive)}</div></div>
+            <div class="kpi-card amber"><div class="kpi-label">${escapeHtml(tr.kpiPending)}</div><div class="kpi-value" data-count-up="${kpis.pendingApprovals}">${kpis.pendingApprovals}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubNeedReview)}</div></div>
+            <div class="kpi-card green"><div class="kpi-label">${escapeHtml(tr.kpiApproved)}</div><div class="kpi-value" data-count-up="${kpis.approvedBookings}">${kpis.approvedBookings}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubConfirmed)}</div></div>
+            <div class="kpi-card purple"><div class="kpi-label">${escapeHtml(tr.kpiImported)}</div><div class="kpi-value" data-count-up="${kpis.importedReserved}">${kpis.importedReserved}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubImported)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">${escapeHtml(tr.kpiUpcoming)}</div><div class="kpi-value" data-count-up="${kpis.upcomingVisits}">${kpis.upcomingVisits}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubFromToday)}</div></div>
+            <div class="kpi-card teal"><div class="kpi-label">${escapeHtml(tr.kpiOpenSlots)}</div><div class="kpi-value" data-count-up="${kpis.openSlotsCount}">${kpis.openSlotsCount}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubOpenSlots)}</div></div>
+            <div class="kpi-card blue"><div class="kpi-label">${escapeHtml(tr.kpiCompleted)}</div><div class="kpi-value" data-count-up="${kpis.completedVisits}">${kpis.completedVisits}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubVisited)}</div></div>
           </section>
 
           <div class="dashboard-grid">
@@ -4033,7 +4044,7 @@
                     const totalH = Math.round((item.total / maxChartVal) * 145);
                     const apprH = item.total > 0 ? Math.round((item.appr / item.total) * totalH) : 0;
                     const pendH = Math.max(0, totalH - apprH);
-                    return `<div class="chart-col"><div class="chart-val">${item.total}</div><div class="chart-stack" style="height:${Math.max(4, totalH)}px;"><div style="height:${pendH}px;background:#F59E0B;"></div><div style="height:${apprH}px;background:var(--teal-600);"></div></div><div class="chart-lbl">${escapeHtml(item.label)}</div></div>`;
+                    return `<div class="chart-col"><div class="chart-val" data-count-up="${item.total}">${item.total}</div><div class="chart-stack" style="height:${Math.max(4, totalH)}px;"><div style="height:${pendH}px;background:#F59E0B;"></div><div style="height:${apprH}px;background:var(--teal-600);"></div></div><div class="chart-lbl">${escapeHtml(item.label)}</div></div>`;
                   }).join("")}
                 </div>
               </div>
@@ -5374,6 +5385,22 @@
         }
 
         document.querySelectorAll("[data-admin-tab]").forEach((btn) => btn.addEventListener("click", () => { AppState.adminTab = btn.getAttribute("data-admin-tab"); writeTabSession(token, AppState.adminSession, AppState.adminTab); render(); }));
+        if (AppState.adminTab === "dashboard" && typeof requestAnimationFrame === "function" && !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+          const targets = Array.from(document.querySelectorAll("[data-count-up]"));
+          const startTs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+          const dur = 680;
+          const step = (nowTs) => {
+            const elapsed = (nowTs || Date.now()) - startTs;
+            const p = Math.min(1, Math.max(0, elapsed / dur));
+            const ease = 1 - Math.pow(1 - p, 3);
+            targets.forEach((el) => {
+              const goal = Number(el.getAttribute("data-count-up")) || 0;
+              el.textContent = String(p >= 1 ? goal : Math.round(goal * ease));
+            });
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
         document.getElementById("btn-admin-toggle-sidebar")?.addEventListener("click", () => {
           AppState.adminSidebarCollapsed = !AppState.adminSidebarCollapsed;
           const shell = document.querySelector(".admin-shell");
