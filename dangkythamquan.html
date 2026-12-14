@@ -4293,7 +4293,7 @@
                     const safeUrl = sanitizeHttpUrl(b.mediaLink);
                     return `
                       <tr>
-                        <td><span class="ops-stt">${escapeHtml(b.sourceStt || String(idx + 1))}</span></td>
+                        <td><span class="ops-stt">${String(idx + 1)}</span></td>
                         <td style="white-space:nowrap;"><span class="ops-date">${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</span></td>
                         <td style="white-space:nowrap;">${ints.map((i) => `<div><span class="ops-time">${timeLabel(i)}</span></div>`).join("")}</td>
                         <td><div class="ops-org">${escapeHtml(b.organizationName || b.fullName)}</div><div style="font-size:0.73rem;color:var(--text-muted);">${ints.length > 1 ? `${ints.length} intervals` : ""}</div></td>
