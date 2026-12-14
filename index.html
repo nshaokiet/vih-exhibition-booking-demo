@@ -673,6 +673,19 @@
     .visit .office button{height:100%}
     .visit .office img{height:100%;aspect-ratio:4/3;object-fit:cover}
 
+    /* Visited Organizations Section */
+    .visit .visited-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+    .visit .visited-grid.is-single{grid-template-columns:minmax(0,680px)}
+    .visit .visited-grid.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .visit .visited-card{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:20px;overflow:hidden;background:#dce4ef;cursor:pointer;text-align:left;box-shadow:0 4px 16px rgba(0,38,82,.08);transition:transform .28s ease,box-shadow .28s ease}
+    .visit .visited-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,38,82,.16)}
+    .visit .visited-card img{width:100%;height:100%;object-fit:cover;transition:transform .48s cubic-bezier(.2,.7,.2,1)}
+    .visit .visited-card:hover img{transform:scale(1.03)}
+    .visit .visited-badge{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--blue);font-size:12.5px;font-weight:650;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+    .visit .visited-overlay{position:absolute;inset:auto 0 0 0;z-index:2;padding:44px 18px 16px;background:linear-gradient(to top,rgba(0,22,48,.88) 0%,rgba(0,22,48,.52) 55%,rgba(0,22,48,0) 100%);display:flex;flex-direction:column;gap:4px}
+    .visit .visited-name{color:#fff;font-size:clamp(16px,1.45vw,19px);font-weight:700;line-height:1.28;letter-spacing:-.015em;text-shadow:0 1px 6px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .visit .visited-meta{color:rgba(255,255,255,.86);font-size:13px;font-weight:520;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
     /* Interactive Floor Map & 20-Location Legend */
     .visit .map{border:1px solid var(--hairline);background:#fff}
     .visit .map-card{background:#fff;border:1px solid var(--hairline);border-radius:20px;margin-top:20px;overflow:hidden}
@@ -698,16 +711,22 @@
 
     /* Fullscreen Lightbox Viewer */
     .visit dialog{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:rgba(245,245,247,.97);backdrop-filter:blur(16px);margin:0}
-    .visit dialog .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 18px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--hairline)}
+    .visit dialog[open]{display:flex;flex-direction:column}
+    .visit dialog .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 18px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--hairline);flex-shrink:0}
     .visit dialog .viewer-title{font-size:14.5px;font-weight:620;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .visit dialog .viewer-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
     .visit dialog button{background:#fff;border:1px solid #d9d9df;color:var(--ink);min-height:38px;min-width:40px;border-radius:999px;padding:0 13px;font-size:14px;font-weight:600}
     .visit dialog button:hover:not(:disabled){background:var(--surface);border-color:#b8b8c2}
     .visit dialog #dismiss{background:var(--ink);color:#fff;border-color:var(--ink);padding:0 16px}
     .visit dialog #dismiss:hover{background:#333338}
-    .visit #canvas{overflow:auto;height:calc(100% - 64px);display:flex;overscroll-behavior:contain;cursor:grab;padding:16px}
+    .visit #canvas{overflow:auto;flex:1;min-height:0;display:flex;overscroll-behavior:contain;cursor:grab;padding:16px}
     .visit #canvas.dragging{cursor:grabbing}
     .visit #canvas img{max-width:none;margin:auto;flex:none;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
+    .visit .viewer-thumbs{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;background:rgba(255,255,255,.94);border-top:1px solid var(--hairline);overflow-x:auto;flex-shrink:0}
+    .visit .viewer-thumb{width:76px;height:52px;min-height:52px;min-width:76px;padding:0;border-radius:10px;overflow:hidden;border:2.5px solid transparent;opacity:.62;flex-shrink:0;transition:opacity .16s ease,border-color .16s ease,transform .16s ease}
+    .visit .viewer-thumb:hover{opacity:.9;transform:translateY(-1px)}
+    .visit .viewer-thumb.is-active{border-color:var(--blue);opacity:1}
+    .visit .viewer-thumb img{width:100%;height:100%;object-fit:cover}
 
     /* 3-Step Booking Sheet */
     .visit #booking{background:var(--surface)}
@@ -833,9 +852,10 @@
       .visit .ceremony{height:auto;border-radius:0}
       .visit .ceremony-wrap{padding:0}
       .visit .legend{grid-template-columns:1fr}
+      .visit .visited-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
     @media(max-width:620px){
-      .visit .photos,.visit .inputs{grid-template-columns:minmax(0,1fr)}
+      .visit .photos,.visit .inputs,.visit .visited-grid,.visit .visited-grid.is-two,.visit .visited-grid.is-single{grid-template-columns:minmax(0,1fr)}
       .visit .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
       .visit .times button{font-size:clamp(11px,3.1vw,13.5px);min-height:46px}
       .visit .office{grid-template-columns:1fr}
@@ -1859,7 +1879,7 @@
         if (id!==generation || pending || AppState.isSubmitting || (!force && editing())) return {ok:false};
         if (result.unauthorized && token) { signOut(); return result; }
         if (result.ok && result.rev!==revision) {
-          dataset = token ? result.data : {settings:result.settings,slots:result.slots,holidays:result.holidays};
+          dataset = token ? result.data : {settings:result.settings,slots:result.slots,holidays:result.holidays,visitedOrgs:Array.isArray(result.visitedOrgs)?result.visitedOrgs:null};
           revision = result.rev;
           if (typeof result.emailQuota === "number") syncState.emailQuota = result.emailQuota;
           render();
@@ -3261,10 +3281,48 @@
       const durationLabel = () => say("60 phút","60 minutes");
       const timeLabel = s => esc(s.startTime+"–"+s.endTime+(s.endTime==="00:00"?" (+1)":""));
       const approvalNotice = () => say("Chọn giờ để gửi yêu cầu. Lịch chỉ được xác nhận sau khi VIH duyệt.","Choosing a time submits a request. Your visit is confirmed only after VIH approval.");
+      const VISITED_COVER = "assets/visited-cover.webp";
+      const VISITED_ALBUM = [
+        { src: "assets/visited-photo-1.webp", vi: "Đoàn khách chụp ảnh lưu niệm tại khu triển lãm", en: "Delegation group photo at the exhibition" },
+        { src: "assets/visited-photo-2.webp", vi: "Đoàn tham quan tiến vào không gian trưng bày", en: "Delegation entering the exhibition hall" },
+        { src: "assets/visited-photo-3.webp", vi: "Tham quan các gian trưng bày công nghệ", en: "Exploring technology exhibition booths" },
+        { src: "assets/visited-photo-4.webp", vi: "Trải nghiệm trình diễn robot cùng nhóm nghiên cứu", en: "Hands-on robot demonstration with researchers" }
+      ];
+      function getVisitedOrganizations() {
+        const out = [], seen = new Set();
+        let src = null;
+        if (Array.isArray(dataset.bookings)) {
+          src = dataset.bookings
+            .filter(b => b && b.status === "completed" && String(b.organizationName || "").trim())
+            .sort((a, b) => String(b.visitDate || "").localeCompare(String(a.visitDate || "")) || String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+        } else if (Array.isArray(dataset.visitedOrgs)) {
+          src = dataset.visitedOrgs;
+        }
+        if (src) {
+          for (const b of src) {
+            const org = String(b.organizationName || "").trim();
+            if (!org) continue;
+            const key = org.toLowerCase() + "|" + (b.visitDate || "");
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push({ id: b.id || key, organizationName: org, visitDate: b.visitDate || "" });
+          }
+        }
+        if (!out.length) {
+          out.push({
+            id: "featured_eureka_xxviii",
+            organizationName: say("Đoàn thí sinh & giảng viên Vòng chung kết Euréka lần XXVIII", "Euréka XXVIII Finalists & Faculty Delegation"),
+            visitDate: ""
+          });
+        }
+        return out;
+      }
       function renderPublicPortal(){
         const s=CalendarService.getSettings(), vi=AppState.lang==="vi";
         const book=say("Đăng ký tham quan","Book a Visit"), track=say("Tra cứu đăng ký","Check Booking Status");
         const spaces=say("Không gian triển lãm","Exhibition Space"), floor=say("Sơ đồ khu triển lãm","Exhibition Floor Map");
+        const visitedOrgs=getVisitedOrganizations();
+        const visitedGridCls=visitedOrgs.length===1?"is-single":visitedOrgs.length===2?"is-two":"";
         const zoomLabel=say("Phóng to","Zoom");
         const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls||name.startsWith("workspace-")?"4/3":"3/2"}"><span class="photo-cap"><span>${esc(cap)}</span><span class="zoom-chip" aria-hidden="true">${cls?say("Mở sơ đồ ↗","Open map ↗"):zoomLabel+" ↗"}</span></span></button>`;
         const logo='<img class="brand" src="assets/vih-logo.png" alt="VNUHCM Innovation Hub">';
@@ -3278,7 +3336,7 @@
         return `<div class="visit" id="home">
           <div class="top"><div class="wrap">
             <a href="#home" aria-label="VNUHCM Innovation Hub">${logo}</a>
-            <nav id="sections" aria-label="${say("Điều hướng chính","Primary navigation")}">${[["overview","Giới thiệu","Overview"],["spaces","Không gian","Spaces"],["map","Sơ đồ","Floor Map"],["booking","Đăng ký","Book a Visit"],["lookup","Tra cứu","Booking Status"]].map(([id,v,e])=>`<a href="#${id}" data-nav-sec="${id}">${say(v,e)}</a>`).join("")}</nav>
+            <nav id="sections" aria-label="${say("Điều hướng chính","Primary navigation")}">${[["overview","Giới thiệu","Overview"],["spaces","Không gian","Spaces"],["visited","Đơn vị","Visitors"],["map","Sơ đồ","Floor Map"],["booking","Đăng ký","Book a Visit"],["lookup","Tra cứu","Booking Status"]].map(([id,v,e])=>`<a href="#${id}" data-nav-sec="${id}">${say(v,e)}</a>`).join("")}</nav>
             <div class="langs" role="group" aria-label="${say("Ngôn ngữ","Language")}"><button type="button" data-set-lang="vi" aria-pressed="${vi}">VI</button><button type="button" data-set-lang="en" aria-pressed="${!vi}">EN</button></div>
             <button type="button" id="menu" aria-controls="sections" aria-expanded="false" aria-label="${say('Điều hướng','Navigation')}">☰</button>
           </div></div>
@@ -3317,7 +3375,24 @@
                 ${picture("workspace-lounge",say("Khu trao đổi nhóm","Collaboration lounge"))}
               </div>
             </section>
-            <section class="paper" id="map"><div class="wrap">
+            <section id="visited" class="paper"><div class="wrap">
+              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Ghi nhận thực tế","Highlights")}</span></div>
+              <h2>${say("Các đơn vị đã tham quan","Visited Organizations")}</h2>
+              <p>${say("Các đoàn và đơn vị đã hoàn thành chuyến tham quan triển lãm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM. Nhấn vào từng ảnh để xem thêm hình ảnh hoạt động.","Delegations and organizations that have completed their visit to VNUHCM Innovation Hub. Select a card to view more photos from the visit.")}</p>
+              <div class="visited-grid ${visitedGridCls}">
+                ${visitedOrgs.map(org=>`
+                  <button type="button" class="visited-card" data-visited-org="${esc(org.organizationName)}" aria-label="${esc(org.organizationName)} · ${say("Xem thêm ảnh","View more photos")}">
+                    <img src="${VISITED_COVER}" alt="${esc(org.organizationName)}" loading="lazy" decoding="async">
+                    <span class="visited-badge" aria-hidden="true">${VISITED_ALBUM.length} ${say("ảnh","photos")} ↗</span>
+                    <span class="visited-overlay">
+                      <span class="visited-name">${esc(org.organizationName)}</span>
+                      <span class="visited-meta">${org.visitDate?`<span>${dateLabel(org.visitDate)}</span><span>·</span>`:""}<span>${say("Nhấn để xem thêm hình ảnh","Select to view visit gallery")}</span></span>
+                    </span>
+                  </button>
+                `).join("")}
+              </div>
+            </div></section>
+            <section id="map"><div class="wrap">
               <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Bản đồ tham quan","Wayfinding")}</span></div>
               <h2>${floor}</h2>
               <p>${say("Chạm sơ đồ để mở toàn màn hình. Dùng nút + để phóng to, sau đó kéo để xem từng vị trí.","Tap the map for full screen. Use + to zoom in, then drag to explore the 20 locations.")}</p>
@@ -3367,6 +3442,7 @@
               </div>
             </div>
             <div id="canvas" tabindex="0"><img id="enlarged" alt=""></div>
+            <div class="viewer-thumbs hidden" id="viewer-thumbs" role="group" aria-label="${say("Hình ảnh khác","More photos")}"></div>
           </dialog>
         </div>`;
       }
@@ -4736,12 +4812,12 @@
             const hit=entries.filter(e=>e.isIntersecting).sort((x,y)=>y.intersectionRatio-x.intersectionRatio)[0];
             if(hit)setActive(hit.target.id);
           },{rootMargin:"-20% 0px -60% 0px",threshold:[0.05,0.2,0.5]});
-          ["overview","spaces","map","booking","lookup"].forEach(id=>{const el=by(id);if(el)navObserver.observe(el);});
+          ["overview","spaces","visited","map","booking","lookup"].forEach(id=>{const el=by(id);if(el)navObserver.observe(el);});
         }
-        let zoom=1,drag=null,photoIdx=-1;
+        let zoom=1,drag=null,viewerSlides=[],viewerIdx=-1,viewerPrefix="",viewerShowThumbs=false;
         const allPhotos=[...document.querySelectorAll("[data-photo]")];
         const galleryPhotos=allPhotos.filter(el=>!el.classList.contains("map"));
-        const box=by("canvas"),img=by("enlarged"),viewer=by("viewer"),vTitle=by("viewer-title"),vZoom=by("viewer-zoom"),vPrev=by("viewer-prev"),vNext=by("viewer-next");
+        const box=by("canvas"),img=by("enlarged"),viewer=by("viewer"),vTitle=by("viewer-title"),vZoom=by("viewer-zoom"),vPrev=by("viewer-prev"),vNext=by("viewer-next"),vThumbs=by("viewer-thumbs");
         function resize(z){
           if(!box||!img||!img.naturalWidth)return;
           const ratio=z/zoom,x=(box.scrollLeft+box.clientWidth/2)*ratio,y=(box.scrollTop+box.clientHeight/2)*ratio;
@@ -4751,31 +4827,62 @@
           box.scrollTo(x-box.clientWidth/2,y-box.clientHeight/2);
           if(vZoom)vZoom.textContent=Math.round(zoom*100)+"%";
         }
+        function renderThumbs(){
+          if(!vThumbs)return;
+          if(!viewerShowThumbs||viewerSlides.length<2){vThumbs.classList.add("hidden");vThumbs.innerHTML="";return;}
+          vThumbs.classList.remove("hidden");
+          vThumbs.innerHTML=viewerSlides.map((s,i)=>`<button type="button" class="viewer-thumb ${i===viewerIdx?"is-active":""}" data-thumb-idx="${i}" aria-label="${say("Ảnh","Photo")} ${i+1}"><img src="${esc(s.src)}" alt="${esc(s.alt)}"></button>`).join("");
+          vThumbs.querySelectorAll("[data-thumb-idx]").forEach(btn=>btn.addEventListener("click",()=>showSlide(Number(btn.dataset.thumbIdx))));
+        }
+        function showSlide(idx){
+          if(!viewer||!img||!viewerSlides.length)return;
+          viewerIdx=(idx+viewerSlides.length)%viewerSlides.length;
+          const slide=viewerSlides[viewerIdx];
+          const multi=viewerSlides.length>1;
+          if(vPrev)vPrev.classList.toggle("hidden",!multi);
+          if(vNext)vNext.classList.toggle("hidden",!multi);
+          const countTxt=multi?`${viewerIdx+1}/${viewerSlides.length}`:"";
+          const parts=[viewerPrefix,countTxt,slide.caption].filter(Boolean);
+          if(vTitle)vTitle.textContent=parts.join(" · ");
+          renderThumbs();
+          if(!viewer.open)viewer.showModal();
+          img.alt=slide.alt||slide.caption||"";
+          img.onload=()=>{zoom=1;resize(1);};
+          img.src=slide.src;
+          if(img.complete&&img.naturalWidth){zoom=1;resize(1);}
+        }
         function openPhotoEl(el){
-          if(!viewer||!img||!el)return;
+          if(!el)return;
           const pic=el.querySelector("img");
           if(!pic)return;
           const isGallery=!el.classList.contains("map");
-          photoIdx=isGallery?galleryPhotos.indexOf(el):-1;
-          if(vPrev)vPrev.classList.toggle("hidden",!isGallery||galleryPhotos.length<2);
-          if(vNext)vNext.classList.toggle("hidden",!isGallery||galleryPhotos.length<2);
-          if(vTitle)vTitle.textContent=(isGallery&&photoIdx>=0?`${photoIdx+1}/${galleryPhotos.length} · `:"")+(el.dataset.caption||pic.alt||"");
-          if(!viewer.open)viewer.showModal();
-          img.alt=pic.alt;img.onload=()=>{zoom=1;resize(1);};img.src=pic.src;
-          if(img.complete&&img.naturalWidth){zoom=1;resize(1);}
-        }
-        function stepGallery(delta){
-          if(!galleryPhotos.length||photoIdx<0)return;
-          openPhotoEl(galleryPhotos[(photoIdx+delta+galleryPhotos.length)%galleryPhotos.length]);
+          viewerPrefix="";
+          viewerShowThumbs=false;
+          if(isGallery){
+            viewerSlides=galleryPhotos.map(node=>{
+              const p=node.querySelector("img");
+              return {src:p?.src||"",alt:p?.alt||"",caption:node.dataset.caption||p?.alt||""};
+            });
+            showSlide(Math.max(0,galleryPhotos.indexOf(el)));
+          }else{
+            viewerSlides=[{src:pic.src,alt:pic.alt,caption:el.dataset.caption||pic.alt||""}];
+            showSlide(0);
+          }
         }
         each("[data-photo]",el=>openPhotoEl(el));
-        on("viewer-prev","click",()=>stepGallery(-1));
-        on("viewer-next","click",()=>stepGallery(1));
+        each("[data-visited-org]",el=>{
+          viewerPrefix=el.dataset.visitedOrg||"";
+          viewerShowThumbs=true;
+          viewerSlides=VISITED_ALBUM.map(item=>({src:item.src,alt:say(item.vi,item.en),caption:say(item.vi,item.en)}));
+          showSlide(0);
+        });
+        on("viewer-prev","click",()=>{if(viewerSlides.length>1)showSlide(viewerIdx-1);});
+        on("viewer-next","click",()=>{if(viewerSlides.length>1)showSlide(viewerIdx+1);});
         each("[data-scale]",el=>resize(el.dataset.scale==="0"?1:Math.max(1,Math.min(8,zoom*1.5**Number(el.dataset.scale)))));
         on("dismiss","click",()=>viewer?.close?.());
         on("viewer","keydown",e=>{
-          if(e.key==="ArrowLeft"&&photoIdx>=0){e.preventDefault();stepGallery(-1);}
-          else if(e.key==="ArrowRight"&&photoIdx>=0){e.preventDefault();stepGallery(1);}
+          if(e.key==="ArrowLeft"&&viewerSlides.length>1){e.preventDefault();showSlide(viewerIdx-1);}
+          else if(e.key==="ArrowRight"&&viewerSlides.length>1){e.preventDefault();showSlide(viewerIdx+1);}
           else if(e.key==="+"||e.key==="="){e.preventDefault();resize(Math.min(8,zoom*1.5));}
           else if(e.key==="-"){e.preventDefault();resize(Math.max(1,zoom/1.5));}
           else if(e.key==="0"){e.preventDefault();resize(1);}

@@ -481,10 +481,23 @@ function migrateVIHTitle(){
   }finally{lock.releaseLock();}
 }
 function calendar_(state) {
+  const visitedOrgs=[];
+  const seen=new Set();
+  const completed=(state.bookings||[])
+    .filter(b=>b && b.status==='completed' && String(b.organizationName||'').trim())
+    .sort((a,b)=>String(b.visitDate||'').localeCompare(String(a.visitDate||''))||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  for(const b of completed){
+    const org=String(b.organizationName).trim();
+    const key=org.toLowerCase()+'|'+(b.visitDate||'');
+    if(seen.has(key))continue;
+    seen.add(key);
+    visitedOrgs.push({id:b.id,organizationName:org,visitDate:b.visitDate||''});
+  }
   return {
     slots:state.slots.filter(s=>s.status==='closed'||s.id.startsWith('hr_')).map(s=>pick_(s,'id date startTime endTime status')),
     holidays:state.holidays.map(h=>({date:h.date})),
-    settings:pick_(state.settings,'exhibitionNameVi exhibitionNameEn contactPerson venueVi venueEn addressVi addressEn contactEmail contactPhone hoursVi hoursEn defaultSlotDuration defaultLanguage')
+    settings:pick_(state.settings,'exhibitionNameVi exhibitionNameEn contactPerson venueVi venueEn addressVi addressEn contactEmail contactPhone hoursVi hoursEn defaultSlotDuration defaultLanguage'),
+    visitedOrgs
   };
 }
 function receipt_(b) {
