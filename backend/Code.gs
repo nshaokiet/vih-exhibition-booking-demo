@@ -422,27 +422,34 @@ function drain_(sheet,data,rev,props,manualId) {
     try {
       const url=props.getProperty('VIH_PUBLIC_SITE_URL')||VIH_DEFAULT_SITE_URL;
       const emailRe=/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
-      let to='';
+      const parseAdminEmails=(raw,strict)=>{
+        const parts=String(raw||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+        const dedup=[], seen=new Set();
+        for(const addr of parts){
+          if(!emailRe.test(addr)){if(strict)throw Error();continue;}
+          const low=addr.toLowerCase();
+          if(!seen.has(low)){seen.add(low);dedup.push(addr);}
+        }
+        return dedup;
+      };
+      let to='', bcc='';
       if(customer){
         to=String(b.email||'').trim();
         if(!emailRe.test(to)) throw Error();
+        const copies=parseAdminEmails(props.getProperty('VIH_ADMIN_NOTIFY_EMAIL'),false)
+          .filter(addr=>addr.toLowerCase()!==to.toLowerCase());
+        if(copies.length) bcc=copies.join(', ');
       }else{
-        const rawList=String(props.getProperty('VIH_ADMIN_NOTIFY_EMAIL')||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
-        const dedup=[];
-        const seenTo=new Set();
-        for(const addr of rawList){
-          if(!emailRe.test(addr)) throw Error();
-          const low=addr.toLowerCase();
-          if(!seenTo.has(low)){seenTo.add(low);dedup.push(addr);}
-        }
-        if(!dedup.length) throw Error();
-        to=dedup.join(', ');
+        const admins=parseAdminEmails(props.getProperty('VIH_ADMIN_NOTIFY_EMAIL'),true);
+        if(!admins.length) throw Error();
+        to=admins.join(', ');
       }
       const mail=customer?buildCustomerApprovedEmail_(b,data.settings,url):buildAdminNewBookingEmail_(b,data.settings,url);
-      Object.assign(e,{subject:mail.subject,body:mail.plainBody,to,recipient:to,recipientName:customer?fmtDisplayName_(b):'VIH'});
+      Object.assign(e,{subject:mail.subject,body:mail.plainBody,to,bcc,recipient:to,recipientName:customer?fmtDisplayName_(b):'VIH'});
       const senderName=String(props.getProperty('VIH_SENDER_NAME')||'VNUHCM Innovation Hub (VIH)').trim();
       const replyTo=String(data.settings?.contactEmail||'').trim();
       message={to,subject:mail.subject,body:mail.plainBody,htmlBody:mail.htmlBody,name:senderName};
+      if(bcc) message.bcc=bcc;
       if(emailRe.test(replyTo)) message.replyTo=replyTo;
     } catch (_) {
       e.retryable=e.attempts<3;set(e,'failed','preflight');continue;
