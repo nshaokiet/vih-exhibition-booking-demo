@@ -4,7 +4,7 @@
 
 **v0.5.0 RC · PARTIAL** · [Nghiệm thu và khôi phục](RELEASE.md) · [Nghiên cứu và thiết kế](RESEARCH.md)
 
-[Trang đang hoạt động](https://nshaokiet.github.io/vih-exhibition-booking-demo/dangkythamquan.html) · [Quản trị đang hoạt động](https://nshaokiet.github.io/vih-exhibition-booking-demo/dangkythamquan.html#admin)
+[Trang đang hoạt động](https://nshaokiet.github.io/vih-exhibition-booking-demo/#overview) · [Quản trị đang hoạt động](https://nshaokiet.github.io/vih-exhibition-booking-demo/index.html#admin)
 
 Nhánh RC chưa triển khai. Hai tệp HTML trong kho dùng URL Web App hiện hữu. Chỉ dùng tệp VIH-Preview.html được bàn giao riêng để thử thủ công ngoại tuyến. Bản thử xóa dữ liệu khi tải lại.
 

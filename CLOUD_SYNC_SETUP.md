@@ -13,7 +13,7 @@ Hai trang HTML trỏ tới cùng Web App qua `CLOUD_SYNC_API_URL`. Không cần 
 **Không tạo mới triển khai** (giữ nguyên URL `/exec` và `VIH_SHEET` hiện tại):
 
 1. Mở dự án Google Apps Script hiện tại của bạn, cập nhật toàn bộ nội dung `Code.gs` bằng tệp `backend/Code.gs` mới nhất và nhấn **Lưu**.
-2. Kiểm tra **Cài đặt dự án → Thuộc tính tập lệnh (Script Properties)**: giữ nguyên `VIH_SHEET` và `VIH_ADMIN_KEY`; bảo đảm có `VIH_ADMIN_NOTIFY_EMAIL = nshk1109@gmail.com` và `VIH_PUBLIC_SITE_URL = https://nshaokiet.github.io/vih-exhibition-booking-demo/dangkythamquan.html`.
+2. Kiểm tra **Cài đặt dự án → Thuộc tính tập lệnh (Script Properties)**: giữ nguyên `VIH_SHEET` và `VIH_ADMIN_KEY`; bảo đảm có `VIH_ADMIN_NOTIFY_EMAIL = nshk1109@gmail.com` và `VIH_PUBLIC_SITE_URL = https://nshaokiet.github.io/vih-exhibition-booking-demo/index.html`.
 3. Trong trình chỉnh sửa Apps Script, chọn hàm **`authorizeEmailNotifications`** và nhấn **Chạy (Run)** → chấp thuận quyền **Gửi email thay mặt bạn (`MailApp`)** khi Google hỏi.
 4. Vào **Triển khai (Deploy) → Quản lý các bản triển khai (Manage deployments)** → bấm biểu tượng cây bút (Chỉnh sửa) trên bản Web App hiện tại → chọn **Phiên bản mới (New version)** → nhấn **Triển khai (Deploy)** để cập nhật trực tiếp lên đúng URL `/exec` hiện có.
 

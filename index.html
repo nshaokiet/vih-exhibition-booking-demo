@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Triển lãm Khoa học công nghệ và Đổi mới sáng tạo "Made by VNUHCM"</title>
   <meta name="description" content='Triển lãm Khoa học công nghệ và Đổi mới sáng tạo "Made by VNUHCM"' />
+  <link rel="icon" href="assets/vih-logo.png" type="image/png" />
   <link rel="preload" href="assets/hero-ceremony.webp" as="image" />
   <style>
     /* =========================================================================
@@ -603,99 +604,265 @@
       .admin-topbar { padding: 12px 16px; }
     }
 
-    /* Public visitor experience */
-    .visit{background:#fff;color:#1d1d1f;font:16px/1.52 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere;--blue:#0050a0}
-    .visit :is(h1,h2,h3,p,dl,dd){margin:0}
-    .visit :is(h1,h2,h3){color:inherit;line-height:1.15;letter-spacing:-.037em;text-wrap:balance}
-    .visit h2{font-size:clamp(32px,4vw,56px);font-weight:650}
-    .visit h3{font-size:clamp(24px,3vw,34px)}
-    .visit p{max-width:68ch;color:#55555b;font-size:clamp(16px,1.5vw,20px);margin:16px 0 30px;text-wrap:pretty}
-    .visit :is(a,button,summary){cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--blue);transition:background .2s}
+    /* Public visitor experience — Refined Minimalist VIH Edition */
+    .visit{background:#fff;color:#1d1d1f;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere;--blue:#0050a0;--blue-deep:#003875;--sky:#1090d0;--orange:#f06020;--ink:#1d1d1f;--muted:#55555b;--hairline:rgba(0,0,0,.08);--surface:#f5f5f7;--soft-blue:#f0f6fc;--soft-blue-bd:#c8def5}
+    .visit :is(h1,h2,h3,p,dl,dd,figure){margin:0}
+    .visit :is(h1,h2,h3){color:inherit;line-height:1.14;letter-spacing:-.035em;text-wrap:balance}
+    .visit h2{font-size:clamp(30px,3.8vw,50px);font-weight:680}
+    .visit h3{font-size:clamp(22px,2.7vw,30px);font-weight:660}
+    .visit p{max-width:66ch;color:var(--muted);font-size:clamp(16px,1.45vw,19px);margin:14px 0 28px;text-wrap:pretty}
+    .visit :is(a,button,summary){cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--blue);transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
     .visit button{border:none;padding:0;background:none}
-    .visit :disabled{cursor:default;opacity:.52}
-    .visit :focus-visible{outline:3px solid #1090d0;outline-offset:2px}
-    .visit :is(section,footer){padding:clamp(48px,7vw,108px) 0;scroll-margin-top:66px}
+    .visit :disabled{cursor:not-allowed;opacity:.48}
+    .visit :focus-visible{outline:2.5px solid var(--sky);outline-offset:2px}
+    .visit section[tabindex="-1"]:focus,.visit section[tabindex="-1"]:focus-visible{outline:none}
+    .visit :is(section,footer){padding:clamp(52px,6.8vw,100px) 0;scroll-margin-top:68px}
     .visit .wrap{width:min(1120px,90%);margin:auto}
-    .visit .paper{background:#f5f5f7}
+    .visit .paper{background:var(--surface)}
     .visit .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .visit .top{position:sticky;top:0;z-index:20;background:#fffe;backdrop-filter:blur(18px);border-bottom:1px solid #0001}
+    .visit .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-bottom:28px}
+    .visit .section-head p{margin:10px 0 0}
+    .visit .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+    .visit .kicker-dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+    /* Sticky Frosted Header */
+    .visit .top{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hairline)}
     .visit .top>.wrap{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:16px;font-size:14px;font-weight:550}
-    .visit .brand{width:125px;height:auto}
-    .visit nav{display:flex;gap:clamp(16px,3vw,50px)}
-    .visit nav a{color:#1d1d1f}
-    .visit .langs{display:flex;align-items:center}
-    .visit .langs button{width:44px;color:#53535a}
-    .visit .langs [aria-pressed=true]{font-weight:750;color:var(--blue);box-shadow:inset 0 -3px #f06020}
-    .visit #menu{display:none}
-    .visit .cover{text-align:center;padding:clamp(40px,4.2vw,76px) 5% 0}
-    .visit h1{font-size:clamp(30px,4.45vw,66px);font-weight:720;letter-spacing:-.04em;max-width:1080px;margin:auto}
-    .visit h1 strong{display:block;font-size:clamp(21px,2.4vw,34px);letter-spacing:-.025em;line-height:1.2;margin:16px 0;font-weight:550;color:#0050a0}
-    .visit .cover p{margin:18px auto 24px;max-width:57ch}
-    .visit .cover .row{justify-content:center;gap:8px 26px;margin-bottom:36px}
-    .visit .pill{border-radius:34px;padding:12px 24px;background:var(--blue);color:white;font-weight:550;text-decoration:none}
-    .visit .pill:hover{background:#003875}
-    .visit .ceremony{width:100%;height:38vw;object-fit:cover;object-position:center 64%}
-    .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,2vw,28px)}
-    .visit .photos button,.visit .map{display:block;width:100%;cursor:zoom-in}
-    .visit .photos img,.visit .map img{border-radius:20px;width:100%;height:auto}
-    .visit .office{grid-template-columns:16fr 9fr;align-items:center}
-    .visit .split{display:grid;grid-template-columns:1fr 2fr;align-items:start;gap:36px}
-    .visit .legend{columns:2;column-gap:40px;list-style:decimal-leading-zero;padding-left:32px}
-    .visit li{break-inside:avoid;padding:5px 0 5px 6px}
-    .visit li::marker{color:#0050a0;font-weight:600}
-    .visit summary{margin-top:14px;font-weight:600}
-    .visit summary::after{content:"＋";margin-left:12px}
-    .visit details[open] summary::after{content:"−"}
-    .visit dialog{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#f5f5f7;margin:0}
-    .visit dialog .row{justify-content:center;height:64px}
-    .visit dialog button{background:white;min-width:46px;border-radius:26px;padding:0 12px}
-    .visit #canvas{overflow:auto;height:calc(100% - 64px);display:flex;overscroll-behavior:contain;cursor:grab}
-    .visit #canvas img{max-width:none;margin:auto;flex:none}
-    .visit #booking{background:#f5f5f7}
-    .visit .sheet{padding:clamp(18px,4vw,52px);background:white;border-radius:24px;margin:auto;max-width:940px}
-    .visit .sheet p,.visit footer p,.visit .bodycopy{font-size:16px;margin:10px 0 22px}
-    .visit .step{color:#0050a0;font-size:14px;font-weight:650;margin-bottom:12px}
-    .visit progress{accent-color:var(--blue);width:100%;height:8px;margin-bottom:18px}
-    .visit .times,.visit .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+    .visit .brand{width:124px;height:auto;transition:opacity .18s ease}
+    .visit .brand:hover{opacity:.86}
+    .visit nav{display:flex;align-items:center;gap:clamp(6px,2vw,28px)}
+    .visit nav a{color:var(--ink);padding:8px 12px;border-radius:999px;text-decoration:none;position:relative;font-weight:520}
+    .visit nav a:hover{background:rgba(0,80,160,.06);color:var(--blue);text-decoration:none}
+    .visit nav a.is-active{color:var(--blue);background:var(--soft-blue);font-weight:620}
+    .visit .langs{display:inline-flex;align-items:center;background:#efeff2;padding:3px;border-radius:999px;gap:2px}
+    .visit .langs button{min-height:34px;min-width:38px;padding:0 10px;border-radius:999px;color:#55555b;font-size:12.5px;font-weight:650}
+    .visit .langs button:hover{color:var(--ink)}
+    .visit .langs [aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.10)}
+    .visit #menu{display:none;border-radius:10px;color:var(--ink)}
+    .visit #menu:hover{background:var(--surface)}
+
+    /* Editorial Hero */
+    .visit .cover{text-align:center;padding:clamp(44px,4.8vw,78px) 5% 0}
+    .visit .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--hairline);font-size:13px;font-weight:600;color:#424247;margin-bottom:18px}
+    .visit h1{font-size:clamp(30px,4.35vw,62px);font-weight:730;letter-spacing:-.04em;max-width:1040px;margin:auto}
+    .visit h1 strong{display:block;font-size:clamp(21px,2.35vw,32px);letter-spacing:-.022em;line-height:1.22;margin:14px 0 0;font-weight:600;color:var(--blue)}
+    .visit .cover p{margin:18px auto 26px;max-width:56ch}
+    .visit .cover .row{justify-content:center;gap:10px 22px;margin-bottom:36px}
+    .visit .pill{border-radius:999px;padding:12px 26px;background:var(--blue);color:#fff;font-weight:580;text-decoration:none;box-shadow:0 2px 10px rgba(0,80,160,.18)}
+    .visit .pill:hover:not(:disabled){background:var(--blue-deep);text-decoration:none;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,80,160,.24)}
+    .visit .pill:active:not(:disabled){transform:translateY(0)}
+    .visit .pill-secondary{border-radius:999px;padding:11px 22px;background:#fff;color:var(--ink);border:1px solid #d2d2d7;font-weight:560;text-decoration:none}
+    .visit .pill-secondary:hover:not(:disabled){border-color:#9a9aa1;background:var(--surface);text-decoration:none}
+    .visit .link-arrow{gap:5px;padding:8px 14px;border-radius:999px;font-weight:580;text-decoration:none}
+    .visit .link-arrow:hover{background:var(--soft-blue);text-decoration:none}
+    .visit .link-arrow .arr{display:inline-block;transition:transform .18s ease}
+    .visit .link-arrow:hover .arr{transform:translateX(3px)}
+    .visit .ceremony-wrap{width:min(1360px,100%);margin:0 auto;padding:0 clamp(0px,2vw,24px)}
+    .visit .ceremony{width:100%;height:clamp(240px,38vw,540px);object-fit:cover;object-position:center 64%;border-radius:clamp(0px,1.5vw,24px);box-shadow:0 12px 36px rgba(0,0,0,.07)}
+
+    /* Photo Galleries */
+    .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,2.2vw,26px)}
+    .visit .photos button,.visit .map{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:20px;overflow:hidden;background:#e9e9ee;box-shadow:0 2px 10px rgba(0,0,0,.04);transition:transform .28s ease,box-shadow .28s ease}
+    .visit .photos button:hover,.visit .map:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,38,82,.10)}
+    .visit .photos img,.visit .map img{border-radius:20px;width:100%;height:auto;object-fit:cover;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+    .visit .photos button:hover img,.visit .map:hover img{transform:scale(1.022)}
+    .visit .photo-cap{position:absolute;inset:auto 12px 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 13px;border-radius:12px;background:rgba(255,255,255,.90);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font-size:13.5px;font-weight:560;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.08);opacity:.94;transition:opacity .2s ease,background-color .2s ease}
+    .visit .photos button:hover .photo-cap,.visit .map:hover .photo-cap{opacity:1;background:rgba(255,255,255,.97)}
+    .visit .zoom-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:620;color:var(--blue);white-space:nowrap;flex-shrink:0}
+    .visit .office{grid-template-columns:16fr 9fr;align-items:stretch}
+    .visit .office button{height:100%}
+    .visit .office img{height:100%;object-fit:cover}
+
+    /* Interactive Floor Map & 20-Location Legend */
+    .visit .map{border:1px solid var(--hairline);background:#fff}
+    .visit .map-card{background:#fff;border:1px solid var(--hairline);border-radius:20px;margin-top:20px;overflow:hidden}
+    .visit .map-card details{width:100%}
+    .visit .map-card summary{width:100%;justify-content:space-between;padding:16px 20px;margin-top:0;font-weight:620;font-size:15.5px;color:var(--ink);list-style:none}
+    .visit .map-card summary::-webkit-details-marker{display:none}
+    .visit .map-card summary:hover{background:#fafafc}
+    .visit .map-card summary::after{content:"＋";margin-left:12px;width:28px;height:28px;border-radius:999px;background:var(--surface);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;transition:background-color .18s ease}
+    .visit .map-card details[open] summary{border-bottom:1px solid var(--hairline)}
+    .visit .map-card details[open] summary::after{content:"−";background:var(--soft-blue)}
+    .visit .summary-left{display:inline-flex;align-items:center;gap:10px}
+    .visit .count-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 9px;border-radius:999px;background:var(--soft-blue);color:var(--blue);font-size:12.5px;font-weight:680}
+    .visit .legend-body{padding:16px 20px 20px}
+    .visit .legend-filter{position:relative;margin-bottom:14px;max-width:340px}
+    .visit .legend-filter input{margin:0;padding:8px 14px;min-height:40px;border-radius:999px;border-color:#d2d2d7;background:var(--surface);font-size:14px}
+    .visit .legend-filter input:focus{background:#fff}
+    .visit .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;list-style:none;padding:0;margin:0}
+    .visit .legend li{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-radius:10px;font-size:14.5px;line-height:1.4;color:#2c2c30;transition:background-color .15s ease}
+    .visit .legend li:hover{background:var(--surface)}
+    .visit .legend li.is-hidden{display:none}
+    .visit .legend-num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 6px;border-radius:6px;background:var(--soft-blue);color:var(--blue);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+    .visit .legend-empty{font-size:14px;color:var(--muted);padding:8px 4px;margin:0}
+
+    /* Fullscreen Lightbox Viewer */
+    .visit dialog{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:rgba(245,245,247,.97);backdrop-filter:blur(16px);margin:0}
+    .visit dialog .viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 18px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--hairline)}
+    .visit dialog .viewer-title{font-size:14.5px;font-weight:620;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .visit dialog .viewer-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .visit dialog button{background:#fff;border:1px solid #d9d9df;color:var(--ink);min-height:38px;min-width:40px;border-radius:999px;padding:0 13px;font-size:14px;font-weight:600}
+    .visit dialog button:hover:not(:disabled){background:var(--surface);border-color:#b8b8c2}
+    .visit dialog #dismiss{background:var(--ink);color:#fff;border-color:var(--ink);padding:0 16px}
+    .visit dialog #dismiss:hover{background:#333338}
+    .visit #canvas{overflow:auto;height:calc(100% - 64px);display:flex;overscroll-behavior:contain;cursor:grab;padding:16px}
+    .visit #canvas.dragging{cursor:grabbing}
+    .visit #canvas img{max-width:none;margin:auto;flex:none;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
+
+    /* 3-Step Booking Sheet */
+    .visit #booking{background:var(--surface)}
+    .visit .sheet{padding:clamp(22px,4vw,48px);background:#fff;border-radius:24px;border:1px solid var(--hairline);box-shadow:0 8px 32px rgba(0,38,82,.05);margin:auto;max-width:940px}
+    .visit .sheet p,.visit footer p,.visit .bodycopy{font-size:15.5px;margin:10px 0 20px}
+    .visit .booking-head{margin-bottom:22px}
+    .visit .booking-head .bodycopy{margin:6px 0 0;color:var(--muted)}
+
+    /* Interactive 3-Step Progress Stepper */
+    .visit .steps-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px;margin:0 0 24px;padding:0;list-style:none}
+    .visit .steps-nav li{display:flex}
+    .visit .step-pill{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid transparent;color:var(--muted);font-size:13.5px;font-weight:560;text-align:left;width:100%;height:100%;min-height:48px;justify-content:flex-start}
+    .visit .step-pill .step-num{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#e2e2e7;color:#4a4a50;flex-shrink:0}
+    .visit .step-pill.is-active{background:var(--soft-blue);border-color:var(--soft-blue-bd);color:var(--blue);font-weight:650}
+    .visit .step-pill.is-active .step-num{background:var(--blue);color:#fff}
+    .visit .step-pill.is-done{background:#fff;border-color:#d8e7df;color:#116448}
+    .visit .step-pill.is-done .step-num{background:#10b981;color:#fff}
+    .visit .step-pill.is-done:hover{background:#f4fbf8;border-color:#93d6b8}
+    .visit .step-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* Step 1: Date & Period-Grouped Time Slots */
+    .visit .date-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 18px;flex-wrap:wrap;padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--hairline);margin-bottom:18px}
+    .visit .date-picker-group{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+    .visit .date-picker-group label{margin:0}
+    .visit .date-picker-group input[type=date]{width:auto;min-width:176px;margin:6px 0 0;background:#fff}
+    .visit .quick-dates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .visit .quick-day{min-height:38px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid #d2d2d7;color:var(--ink);font-size:13px;font-weight:560}
+    .visit .quick-day:hover{border-color:var(--blue);color:var(--blue)}
+    .visit .quick-day[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+    .visit .slot-meta-badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:550}
+    .visit .open-dot{width:8px;height:8px;border-radius:50%;background:#10b981}
+    .visit .slot-hint{font-size:14px;color:var(--muted);margin:0 0 18px}
+
+    .visit .period-group{margin-bottom:14px}
+    .visit .period-group.is-night{margin-top:4px;padding-top:12px;border-top:1px dashed var(--hairline)}
+    .visit .period-label{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:680;text-transform:uppercase;letter-spacing:.05em;color:#636369;margin-bottom:8px}
+    .visit .times,.visit .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+    .visit .period-group .times{margin:0}
     .visit .times{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-    .visit .times button,.visit .choice{border:1px solid #c9c9cf;border-radius:12px;font-size:14px;font-weight:550}
-    .visit .choice{padding:6px 16px}
-    .visit :is(.times button,.choice)[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
-    .visit .times :disabled{background:#eee;color:#49494e;text-decoration:line-through}
-    .visit label{display:block;font-weight:550;font-size:15px}
-    .visit :is(input,select,textarea){display:block;width:100%;min-width:0;max-width:100%;padding:10px 12px;margin:5px 0;border:1px solid #949497;border-radius:10px;background:white;font-size:16px;min-height:46px;font-weight:400}
-    .visit .warn{color:#a22;font-size:15px}
-    .visit .facts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:24px 0}
-    .visit dt{color:#56565c}
-    .visit dd{font-weight:550;white-space:pre-wrap}
-    .visit .actions{margin-top:20px;justify-content:space-between}
-    .visit footer .wrap{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
-    .visit footer a{margin-right:18px}
+    .visit .times button,.visit .choice{border:1px solid #d2d2d7;border-radius:12px;font-size:13.5px;font-weight:560;background:#fff;color:var(--ink);min-height:44px}
+    .visit .times button:hover:not(:disabled){border-color:var(--blue);background:var(--soft-blue);color:var(--blue)}
+    .visit .choice{padding:8px 18px;border-radius:999px}
+    .visit .choice:hover:not([aria-pressed=true]){border-color:#9a9aa1;background:var(--surface)}
+    .visit :is(.times button,.choice)[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 8px rgba(0,80,160,.20)}
+    .visit .times :disabled{background:#f2f2f5;border-color:#e5e5ea;color:#8e8e93;text-decoration:line-through;opacity:1}
+
+    .visit .holiday-banner{padding:14px 16px;border-radius:12px;background:#fff6ed;border:1px solid #f7cfb2;color:#8a320c;font-size:14.5px;font-weight:560;margin-bottom:16px}
+    .visit .selected-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--hairline);font-size:14.5px;color:var(--muted);margin-top:6px}
+    .visit .selected-bar.has-slot{background:var(--soft-blue);border-color:var(--soft-blue-bd);color:var(--blue-deep)}
+    .visit .selected-bar strong{font-weight:650;color:inherit}
+    .visit .inline-link{font-size:13.5px;font-weight:620;min-height:32px;padding:4px 10px;border-radius:999px}
+    .visit .inline-link:hover{background:rgba(0,80,160,.08)}
+
+    /* Step 2: Forms */
+    .visit .type-toggle{display:inline-flex;gap:8px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--hairline);margin-bottom:6px}
+    .visit .type-toggle .choice{border-color:transparent;background:transparent;min-height:40px;padding:6px 18px}
+    .visit .type-toggle .choice[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .visit .inputs .full{grid-column:1 / -1}
+    .visit label{display:block;font-weight:580;font-size:14.5px;color:var(--ink)}
+    .visit :is(input,select,textarea){display:block;width:100%;min-width:0;max-width:100%;padding:10px 13px;margin:6px 0 2px;border:1px solid #c7c7cc;border-radius:11px;background:#fff;font-size:15.5px;min-height:46px;font-weight:400;color:var(--ink);transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+    .visit select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2355555b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:16px 16px}
+    .visit :is(input,select,textarea):hover{border-color:#9a9aa1}
+    .visit :is(input,select,textarea):focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3.5px rgba(0,80,160,.14)}
+    .visit [aria-invalid=true]{border-color:#c93232;background:#fffafa}
+    .visit [aria-invalid=true]:focus{box-shadow:0 0 0 3.5px rgba(201,50,50,.14)}
+    .visit .warn{display:block;color:#b42318;font-size:13.5px;font-weight:520;min-height:0}
+    .visit #notice:not(:empty){margin-top:12px;padding:11px 14px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca}
+
+    /* Step 3: Review & Confirmation */
+    .visit .review-card{border:1px solid var(--hairline);border-radius:16px;background:#fafafc;overflow:hidden;margin:18px 0}
+    .visit .review-slot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;background:var(--soft-blue);border-bottom:1px solid var(--soft-blue-bd);color:var(--blue-deep);font-weight:640;font-size:15px}
+    .visit .facts{display:grid;grid-template-columns:180px 1fr;gap:0;margin:0}
+    .visit .facts dt,.visit .facts dd{padding:11px 18px;border-bottom:1px solid var(--hairline);font-size:14.5px}
+    .visit .facts dt{color:var(--muted);font-weight:520}
+    .visit .facts dd{font-weight:580;white-space:pre-wrap;color:var(--ink)}
+    .visit .facts dt:last-of-type,.visit .facts dd:last-of-type{border-bottom:none}
+    .visit .approval-box{padding:13px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--hairline);font-size:14px;color:var(--muted);margin:0}
+    .visit .actions{margin-top:22px;justify-content:space-between}
+    .visit #back{padding:10px 18px;border-radius:999px;color:var(--ink);font-weight:560;border:1px solid #d2d2d7;background:#fff}
+    .visit #back:hover{background:var(--surface);border-color:#9a9aa1}
+
+    .visit .confirm-box{text-align:center;padding:8px 0}
+    .visit .confirm-icon{width:54px;height:54px;border-radius:50%;background:#e6f7f0;color:#067647;display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;margin-bottom:14px}
+    .visit .confirm-box p{margin-left:auto;margin-right:auto}
+    .visit .ref-card{display:inline-flex;flex-direction:column;align-items:center;gap:10px;padding:18px 26px;margin:14px 0 18px;border-radius:18px;background:var(--soft-blue);border:1px solid var(--soft-blue-bd);min-width:min(360px,100%)}
+    .visit .ref-label{font-size:12.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+    .visit #reference{font-family:var(--font-mono);font-size:clamp(20px,3vw,26px);letter-spacing:.03em;color:var(--blue-deep)}
+    .visit .ref-slot{font-size:14.5px;color:#333338;font-weight:550}
+    .visit .copy-btn{min-height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--soft-blue-bd);color:var(--blue);font-size:13px;font-weight:620;gap:6px}
+    .visit .copy-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .visit .confirm-box .row{justify-content:center;margin-top:8px}
+
+    /* Lookup Section */
+    .visit .split{display:grid;grid-template-columns:1fr 1.85fr;align-items:start;gap:36px}
+    .visit .lookup-card{background:var(--surface);border:1px solid var(--hairline);border-radius:20px;padding:clamp(20px,3vw,30px)}
+    .visit .lookup-card .inputs{margin:0 0 16px}
+    .visit .lookup-result{margin-top:18px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--hairline)}
+    .visit .lookup-result.is-miss{background:#fff8f6;border-color:#f5c2b8;color:#8a2c17}
+    .visit .lookup-result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    .visit .lookup-ref-code{font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--blue-deep)}
+    .visit .lookup-meta{font-size:14.5px;color:var(--muted);margin:0}
+
+    /* Footer */
+    .visit footer{border-top:1px solid var(--hairline)}
+    .visit footer .wrap{display:flex;justify-content:space-between;gap:28px 40px;flex-wrap:wrap}
+    .visit footer .footer-col{max-width:460px}
+    .visit footer a{margin-right:18px;font-weight:560}
+    .visit footer .footer-org{margin:14px 0 0;line-height:1.65;color:var(--muted);font-size:15.5px}
+    .visit footer .footer-contact{margin:10px 0 0;line-height:1.7;color:var(--muted);font-size:15.5px}
+    .visit footer .footer-contact a{display:inline;min-height:0;margin-right:0;color:var(--blue);text-decoration:none}
+    .visit footer .footer-contact a:hover{text-decoration:underline}
+    .visit footer .footer-links{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:8px}
+
     @media(max-width:850px){
       .visit .top>.wrap{gap:6px}
-      .visit #menu{display:flex;width:44px;font-size:24px}
+      .visit #menu{display:flex;width:44px;font-size:22px}
       .visit .langs{margin-left:auto}
-      .visit nav{display:none;position:absolute;inset:100% 0 auto;background:white;padding:12px 5% 24px;box-shadow:0 12px 18px #0001}
+      .visit nav{display:none;position:absolute;inset:100% 0 auto;background:rgba(255,255,255,.98);backdrop-filter:blur(18px);padding:12px 5% 22px;border-bottom:1px solid var(--hairline);box-shadow:0 16px 28px rgba(0,0,0,.08)}
       .visit nav.on{display:grid;gap:4px}
-      .visit nav a{justify-content:flex-start;font-size:17px}
+      .visit nav a{justify-content:flex-start;font-size:16.5px;border-radius:12px}
       .visit .times{grid-template-columns:repeat(4,minmax(0,1fr))}
-      .visit .split{grid-template-columns:1fr;gap:8px}
-      .visit .ceremony{height:auto}
+      .visit .split{grid-template-columns:1fr;gap:16px}
+      .visit .ceremony{height:auto;border-radius:0}
+      .visit .ceremony-wrap{padding:0}
+      .visit .legend{grid-template-columns:1fr}
     }
     @media(max-width:620px){
       .visit .photos,.visit .inputs{grid-template-columns:minmax(0,1fr)}
-      .visit .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-      .visit .times button{font-size:clamp(11px,3.1vw,14px);min-height:48px}
-      .visit .office button:last-child{width:82%;margin:8px auto 0}
-      .visit .legend{columns:1}
-      .visit .cover .row{flex-direction:column;gap:4px;margin-bottom:20px}
+      .visit .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+      .visit .times button{font-size:clamp(11px,3.1vw,13.5px);min-height:46px}
+      .visit .office{grid-template-columns:1fr}
+      .visit .office button:last-child{width:100%;margin:0}
+      .visit .office img{aspect-ratio:4/3!important;height:auto}
+      .visit .cover .row{flex-direction:column;gap:8px;margin-bottom:20px}
+      .visit .cover .pill{width:100%;max-width:320px}
       .visit .cover p{font-size:16px}
-      .visit .choice{padding:6px 10px}
-      .visit .facts{grid-template-columns:minmax(0,1fr);gap:2px}
-      .visit dd{margin-bottom:10px}
+      .visit .steps-nav{gap:6px}
+      .visit .step-pill{padding:8px 10px;font-size:12px;gap:6px;flex-direction:column;align-items:center;text-align:center}
+      .visit .step-label{white-space:normal;line-height:1.25}
+      .visit .date-bar{padding:14px}
+      .visit .date-picker-group{width:100%}
+      .visit .date-picker-group label{width:100%}
+      .visit .date-picker-group input[type=date]{width:100%;min-width:0}
+      .visit .ref-card{min-width:0;width:100%;padding:16px}
+      .visit .type-toggle{width:100%}
+      .visit .type-toggle .choice{flex:1;padding:6px 10px}
+      .visit .facts{grid-template-columns:minmax(0,1fr)}
+      .visit .facts dt{padding:10px 14px 2px;border-bottom:none;font-size:12.5px}
+      .visit .facts dd{padding:0 14px 10px}
+      .visit .photo-cap{font-size:12.5px;padding:7px 11px}
+      .visit dialog .viewer-bar{padding:8px 12px}
+      .visit dialog .viewer-title{display:none}
     }
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visit *{transition:none!important}}
-    #overview{scroll-margin-top:66px}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visit *{transition:none!important;transform:none!important}}
+    #overview{scroll-margin-top:68px}
     .admin-login-wrap,.admin-main{background:#f5f5f7;color:#1d1d1f}
     .admin-login-card,.admin-shell .card,.admin-shell .kpi-card{border:1px solid #e5e5ea;border-radius:20px;box-shadow:0 3px 12px #16162504}
     .admin-shell,.admin-login-wrap{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;--navy-900:#1d1d1f;--text-primary:#1d1d1f;--text-secondary:#55555b;--border-light:#e5e5ea}
@@ -3098,25 +3265,38 @@
         const s=CalendarService.getSettings(), vi=AppState.lang==="vi";
         const book=say("Đăng ký tham quan","Book a Visit"), track=say("Tra cứu đăng ký","Check Booking Status");
         const spaces=say("Không gian triển lãm","Exhibition Space"), floor=say("Sơ đồ khu triển lãm","Exhibition Floor Map");
-        const picture=(name,alt,cls="")=>`<button type="button" class="${cls}" data-photo aria-label="${say("Phóng to","Enlarge")} · ${alt}"><img src="assets/${name}.webp" alt="${alt}" loading="lazy" decoding="async" style="aspect-ratio:${cls?"4/3":name.endsWith("lounge")?"3/4":name.endsWith("office")?"4/3":"3/2"}"></button>`;
+        const zoomLabel=say("Phóng to","Zoom");
+        const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls?"4/3":name.endsWith("lounge")?"3/4":name.endsWith("office")?"4/3":"3/2"}"><span class="photo-cap"><span>${esc(cap)}</span><span class="zoom-chip" aria-hidden="true">${cls?say("Mở sơ đồ ↗","Open map ↗"):zoomLabel+" ↗"}</span></span></button>`;
         const logo='<img class="brand" src="assets/vih-logo.png" alt="VNUHCM Innovation Hub">';
         const result=AppState.lookupResult;
+        const phoneHref=String(s.contactPhone||"").replace(/[^+\d]/g,"");
+        const contactLines=[
+          s.contactPerson?esc(s.contactPerson):"",
+          s.contactPhone?`<a href="tel:${esc(phoneHref)}">${esc(s.contactPhone)}</a>`:"",
+          s.contactEmail?`<a href="mailto:${esc(s.contactEmail)}">${esc(s.contactEmail)}</a>`:""
+        ].filter(Boolean).join("<br>");
         return `<div class="visit" id="home">
           <div class="top"><div class="wrap">
-            <a href="#home">${logo}</a>
-            <nav id="sections">${[["overview","Giới thiệu","Overview"],["spaces","Không gian","Spaces"],["map","Sơ đồ","Floor Map"],["booking","Đăng ký","Book a Visit"],["lookup","Tra cứu","Booking Status"]].map(([id,v,e])=>`<a href="#${id}">${say(v,e)}</a>`).join("")}</nav>
-            <div class="langs"><button data-set-lang="vi" aria-pressed="${vi}">VI</button><button data-set-lang="en" aria-pressed="${!vi}">EN</button></div>
-            <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="${say('Điều hướng','Navigation')}">☰</button>
+            <a href="#home" aria-label="VNUHCM Innovation Hub">${logo}</a>
+            <nav id="sections" aria-label="${say("Điều hướng chính","Primary navigation")}">${[["overview","Giới thiệu","Overview"],["spaces","Không gian","Spaces"],["map","Sơ đồ","Floor Map"],["booking","Đăng ký","Book a Visit"],["lookup","Tra cứu","Booking Status"]].map(([id,v,e])=>`<a href="#${id}" data-nav-sec="${id}">${say(v,e)}</a>`).join("")}</nav>
+            <div class="langs" role="group" aria-label="${say("Ngôn ngữ","Language")}"><button type="button" data-set-lang="vi" aria-pressed="${vi}">VI</button><button type="button" data-set-lang="en" aria-pressed="${!vi}">EN</button></div>
+            <button type="button" id="menu" aria-controls="sections" aria-expanded="false" aria-label="${say('Điều hướng','Navigation')}">☰</button>
           </div></div>
           <main>
             <div class="cover" id="overview">
-              <h1>${esc(titleText()).replace("Khoa học công nghệ","<span style='display:inline-block'>Khoa học công nghệ</span>").replace(esc('"Made by VNUHCM"'),'<strong>"Made by VNUHCM"</strong>')}</h1>
+              <div class="hero-eyebrow"><span class="kicker-dot" aria-hidden="true"></span><span>${say('Trung tâm Đổi mới sáng tạo <span style="white-space:nowrap">ĐHQG-HCM</span>','VNUHCM Innovation Hub')}</span></div>
+              <h1>${vi
+                ? esc(titleText()).replace("Khoa học công nghệ","<span style='display:inline-block'>Khoa học công nghệ</span>").replace(esc('"Made by VNUHCM"'),'<strong>"Made by VNUHCM"</strong>')
+                : esc(titleText()).replace(esc('"Made by VNUHCM"')+" – ",'<strong>"Made by VNUHCM"</strong>').replace(esc('"Made by VNUHCM"')+" - ",'<strong>"Made by VNUHCM"</strong>')
+              }</h1>
               <p>${say("Khám phá các công trình nghiên cứu, sản phẩm công nghệ và ý tưởng đổi mới sáng tạo của ĐHQG-HCM.","Explore research, technology and innovation from Vietnam National University Ho Chi Minh City.")}</p>
-              <div class="row"><a class="pill" href="#booking">${book}</a><a href="#lookup">${track} ›</a></div>
+              <div class="row"><a class="pill" href="#booking">${book}</a><a class="link-arrow" href="#lookup"><span>${track}</span><span class="arr" aria-hidden="true">›</span></a></div>
             </div>
-            <img class="ceremony" fetchpriority="high" width="1366" height="911" src="assets/hero-ceremony.webp" alt="${say('Lễ cắt băng khai mạc triển lãm','Exhibition opening ceremony')}">
-            <section id="spaces" class="paper"><div class="wrap"><h2>${spaces}</h2>
-              <p>${say("Từ khu trưng bày đến những buổi trải nghiệm cùng nhóm nghiên cứu.","From the exhibition galleries to hands-on demonstrations with researchers.")}</p>
+            <div class="ceremony-wrap"><img class="ceremony" fetchpriority="high" width="1366" height="911" src="assets/hero-ceremony.webp" alt="${say('Lễ cắt băng khai mạc triển lãm','Exhibition opening ceremony')}"></div>
+            <section id="spaces" class="paper"><div class="wrap">
+              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Khu trưng bày","Galleries")}</span></div>
+              <h2>${spaces}</h2>
+              <p>${say("Từ khu trưng bày đến những buổi trải nghiệm cùng nhóm nghiên cứu. Nhấn vào từng ảnh để xem lớn.","From the exhibition galleries to hands-on demonstrations with researchers. Select any photo to enlarge.")}</p>
               <div class="photos">
                 ${picture("exhibition-entrance",say("Lối vào khu trưng bày","Gallery entrance"))}
                 ${picture("exhibition-technology",say("Các màn hình công nghệ","Technology displays"))}
@@ -3126,32 +3306,63 @@
                 ${picture("exhibition-demo",say("Giới thiệu sản phẩm tại màn hình lớn","Product presentation on a large display"))}
               </div>
             </div></section>
-            <section class="wrap"><h2>${say("Không gian làm việc","Working Space")}</h2>
+            <section class="wrap">
+              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Cộng tác & trao đổi","Collaboration")}</span></div>
+              <h2>${say("Không gian làm việc","Working Space")}</h2>
               <p>${say("Khu làm việc và trao đổi nhóm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Work and collaboration areas at VNUHCM Innovation Hub.")}</p>
               <div class="photos office">${picture("workspace-office",say("Khu bàn làm việc","Open office"))}${picture("workspace-lounge",say("Khu trao đổi nhóm","Collaboration lounge"))}</div>
             </section>
-            <section class="paper" id="map"><div class="wrap"><h2>${floor}</h2>
+            <section class="paper" id="map"><div class="wrap">
+              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Bản đồ tham quan","Wayfinding")}</span></div>
+              <h2>${floor}</h2>
               <p>${say("Chạm sơ đồ để mở toàn màn hình. Dùng nút + để phóng to, sau đó kéo để xem từng vị trí.","Tap the map for full screen. Use + to zoom in, then drag to explore the 20 locations.")}</p>
-              ${picture("floorplan-exhibition",floor+" · "+say("20 vị trí, danh sách bên dưới","20 locations listed below"),"map")}
-              <details><summary>${say("Chú giải 20 vị trí","All 20 locations")}</summary><ol class="legend">${legend.map(pair=>`<li>${say(...pair)}</li>`).join("")}</ol></details>
+              ${picture("floorplan-exhibition",floor+" · "+say("20 vị trí, danh sách bên dưới","20 locations listed below"),"map",say("Sơ đồ 20 vị trí trưng bày","Interactive map · 20 exhibition stations"))}
+              <div class="map-card"><details id="map-legend-details"><summary><span class="summary-left"><span>${say("Chú giải 20 vị trí","All 20 locations")}</span><span class="count-pill">20</span></span></summary>
+                <div class="legend-body">
+                  <div class="legend-filter"><input type="search" id="legend-search" placeholder="${say("Tìm nhanh khu trưng bày (VD: AI, Robot, Chip…)","Filter stations (e.g. AI, Robot, Chip…)")}" aria-label="${say("Tìm trong 20 vị trí","Filter 20 locations")}"></div>
+                  <ol class="legend" id="legend-list">${legend.map((pair,idx)=>`<li data-legend-item><span class="legend-num">${String(idx+1).padStart(2,"0")}</span><span>${say(...pair)}</span></li>`).join("")}</ol>
+                  <p class="legend-empty hidden" id="legend-empty">${say("Không tìm thấy vị trí phù hợp.","No matching stations found.")}</p>
+                </div>
+              </details></div>
             </div></section>
             <section id="booking" tabindex="-1"><div class="wrap"><div class="sheet">${bookingView()}</div></div></section>
-            <section id="lookup" tabindex="-1" class="wrap split"><h2>${track}</h2><div>
-              <p class="bodycopy">${esc(titleText())}</p>
-              <form id="lookup-form" novalidate>
-                <div class="inputs"><label>${say("Mã đăng ký","Booking reference")}<input id="lookup-ref" required value="${esc(AppState.lookupRef)}"></label>
-                <label>${say("Email đăng ký","Registered email")}<input id="lookup-email" required type="email" value="${esc(AppState.lookupEmail)}"></label></div>
-                <button class="pill">${say("Tra cứu","Check status")}</button>
-              </form>
-              <div role="status" id="result">${result?`<p>${renderStatusBadge(result.status)}<br>${esc(result.reference)}<br>${dateLabel(result.visitDate)} · ${timeLabel(result)} UTC+7 · ${esc(result.visitorCount)} ${say("khách","visitors")}</p>`:result===null?`<p>${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</p>`:""}</div>
-            </div></section>
+            <section id="lookup" tabindex="-1" class="wrap split">
+              <div>
+                <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Kiểm tra hồ sơ","Status")}</span></div>
+                <h2>${track}</h2>
+                <p class="bodycopy">${say("Nhập mã đăng ký và email bạn đã dùng để kiểm tra trạng thái phê duyệt.","Enter your booking reference and registered email to check your approval status.")}</p>
+              </div>
+              <div class="lookup-card">
+                <form id="lookup-form" novalidate>
+                  <div class="inputs"><label>${say("Mã đăng ký","Booking reference")}<input id="lookup-ref" placeholder="VIH-2026…" required value="${esc(AppState.lookupRef)}"></label>
+                  <label>${say("Email đăng ký","Registered email")}<input id="lookup-email" placeholder="name@example.com" required type="email" value="${esc(AppState.lookupEmail)}"></label></div>
+                  <button class="pill">${say("Tra cứu","Check status")}</button>
+                </form>
+                <div role="status" id="result">${result?`<div class="lookup-result"><div class="lookup-result-top"><span class="lookup-ref-code">${esc(result.reference)}</span>${renderStatusBadge(result.status)}</div><p class="lookup-meta">${dateLabel(result.visitDate)} · ${timeLabel(result)} UTC+7 · ${esc(result.visitorCount)} ${say("khách","visitors")}</p></div>`:result===null?`<div class="lookup-result is-miss">${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</div>`:""}</div>
+              </div>
+            </section>
           </main>
-          <footer class="paper"><div class="wrap"><div>${logo}<p>${esc(vi?s.venueVi:s.venueEn)}<br>${esc(vi?s.addressVi:s.addressEn)}<br>${esc([s.contactPerson,s.contactPhone,s.contactEmail].filter(Boolean).join(" · "))}</p></div>
-            <div><strong>${say("Hỗ trợ đăng ký","Booking help")}</strong>
-            <p>${say("Hãy giữ riêng mã đăng ký và email để tra cứu. VIH dùng thông tin liên hệ để xử lý yêu cầu và điều phối chuyến tham quan.","Keep your reference and email private. VIH uses your contact details to manage your request and coordinate your visit.")}</p>
-            <a href="#booking">${book}</a><a href="#admin">${say("Quản trị","Administration")}</a></div>
+          <footer class="paper"><div class="wrap">
+            <div class="footer-col">${logo}<p class="footer-org">${esc(vi?s.venueVi:s.venueEn)}<br>${esc(vi?s.addressVi:s.addressEn)}</p>${contactLines?`<p class="footer-contact">${contactLines}</p>`:""}</div>
+            <div class="footer-col"><strong>${say("Hỗ trợ đăng ký","Booking help")}</strong>
+              <p>${say("Hãy giữ riêng mã đăng ký và email để tra cứu. VIH dùng thông tin liên hệ để xử lý yêu cầu và điều phối chuyến tham quan.","Keep your reference and email private. VIH uses your contact details to manage your request and coordinate your visit.")}</p>
+              <div class="footer-links"><a href="#booking">${book}</a><a href="#lookup">${track}</a><a href="#admin">${say("Quản trị","Administration")}</a></div>
+            </div>
           </div></footer>
-          <dialog id="viewer" aria-label="${say("Xem ảnh","Image viewer")}"><div class="row"><button data-scale="-1" aria-label="${say('Thu nhỏ','Zoom out')}">−</button><button data-scale="0">100%</button><button data-scale="1" aria-label="${say('Phóng to','Zoom in')}">+</button><button id="dismiss">${say("Đóng","Close")}</button></div><div id="canvas" tabindex="0"><img id="enlarged" alt=""></div></dialog>
+          <dialog id="viewer" aria-label="${say("Xem ảnh","Image viewer")}">
+            <div class="viewer-bar">
+              <div class="viewer-title" id="viewer-title"></div>
+              <div class="viewer-controls">
+                <button type="button" id="viewer-prev" aria-label="${say('Ảnh trước','Previous image')}">‹</button>
+                <button type="button" id="viewer-next" aria-label="${say('Ảnh tiếp theo','Next image')}">›</button>
+                <button type="button" data-scale="-1" aria-label="${say('Thu nhỏ','Zoom out')}">−</button>
+                <button type="button" data-scale="0" id="viewer-zoom">100%</button>
+                <button type="button" data-scale="1" aria-label="${say('Phóng to','Zoom in')}">+</button>
+                <button type="button" id="dismiss">${say("Đóng","Close")}</button>
+              </div>
+            </div>
+            <div id="canvas" tabindex="0"><img id="enlarged" alt=""></div>
+          </dialog>
         </div>`;
       }
       function bookingView(){
@@ -3161,48 +3372,106 @@
         const name=`<p class="bodycopy">${esc(titleText())}</p>`;
         if(a.lastConfirmed){
           const b=a.lastConfirmed.booking;
-          return `<h2>${say("Đã nhận đăng ký","Request received")}</h2>${name}
-            ${renderStatusBadge(b.status)}<p>${say("Mã đăng ký","Booking reference")}<br><strong id="reference">${esc(b.reference)}</strong></p>
-            ${dateLabel(b.visitDate)} · ${timeLabel(b)} UTC+7
-            <p>${say("Hãy lưu mã này. VIH sẽ gửi thư xác nhận sau khi duyệt.","Keep this reference. VIH will email you after approval.")}</p>
-            <div class="row"><button class="pill" id="track">${say("Tra cứu đăng ký","Check Booking Status")}</button>
-            <button id="again">${say("Đăng ký khác","Book another visit")}</button></div>`;
+          return `<div class="confirm-box">
+            <div class="confirm-icon" aria-hidden="true">✓</div>
+            <h2>${say("Đã nhận đăng ký","Request received")}</h2>${name}
+            <div>${renderStatusBadge(b.status)}</div>
+            <div class="ref-card">
+              <span class="ref-label">${say("Mã đăng ký của bạn","Your booking reference")}</span>
+              <strong id="reference">${esc(b.reference)}</strong>
+              <span class="ref-slot">${dateLabel(b.visitDate)} · ${timeLabel(b)} UTC+7</span>
+              <button type="button" class="copy-btn" id="copy-ref" data-ref="${esc(b.reference)}">${say("Sao chép mã","Copy reference")}</button>
+            </div>
+            <p>${say("Hãy lưu mã này. VIH sẽ gửi thư xác nhận qua email ngay sau khi duyệt.","Keep this reference. VIH will send a confirmation email after approval.")}</p>
+            <div class="row"><button type="button" class="pill" id="track">${say("Tra cứu đăng ký","Check Booking Status")}</button>
+            <button type="button" class="pill-secondary" id="again">${say("Đăng ký khác","Book another visit")}</button></div>
+          </div>`;
         }
         const steps=[say("Chọn lịch tham quan","Select Your Visit"),say("Thông tin khách tham quan","Visitor Information"),say("Kiểm tra và gửi đăng ký","Review and Submit")];
+        const shortSteps=[say("Chọn ngày & giờ","Date & Time"),say("Thông tin khách","Visitor Info"),say("Xác nhận","Review")];
         let view="";
         if(n===1){
-          const day=d.selectedDate||getTodayVN();
+          const today=getTodayVN();
+          const day=d.selectedDate||today;
           const slots=CalendarService.slotsFor(day);
           const closed=CalendarService.getHolidayByDate(day);
-          view=`<div class="row"><label>${say("Ngày tham quan","Visit date")}<input type="date" min="${getTodayVN()}" max="9999-12-30" value="${esc(day)}" id="day"></label>
-            <span>${durationLabel()} · UTC+7</span></div>
-            <p>${approvalNotice()} ${say("Giờ gạch ngang đã qua hoặc đã đóng. (+1) là ngày kế tiếp.","Crossed-out hours have passed or are closed. (+1) means the next day.")}</p>
-            ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
-            <div class="times">${slots.map(s=>`<button type="button" data-hour="${s.id}" ${!revision||closed||s.status!=="open"||isSlotInPast(day,s.startTime)?"disabled":""} aria-pressed="${d.selectedSlotId===s.id}">${timeLabel(s)}</button>`).join("")}</div>
-            <strong id="summary" aria-live="polite">${summary||say("Chọn một khung giờ còn mở.","Choose an open time.")}</strong>`;
+          const isOpenSlot=s=>revision&&!closed&&s.status==="open"&&!isSlotInPast(day,s.startTime);
+          const openCount=slots.filter(isOpenSlot).length;
+          const renderSlotBtn=s=>`<button type="button" data-hour="${s.id}" ${!isOpenSlot(s)?"disabled":""} aria-pressed="${d.selectedSlotId===s.id}">${timeLabel(s)}</button>`;
+          const morning=slots.filter(s=>s.startTime>="06:00"&&s.startTime<"12:00");
+          const afternoon=slots.filter(s=>s.startTime>="12:00"&&s.startTime<"18:00");
+          const evening=slots.filter(s=>s.startTime>="18:00");
+          const early=slots.filter(s=>s.startTime<"06:00");
+          const quickDays=[
+            [today,say("Hôm nay","Today")],
+            [addDaysYMD(today,1),say("Ngày mai","Tomorrow")],
+            [addDaysYMD(today,2),say("+2 ngày","+2 days")]
+          ];
+          view=`<div class="date-bar">
+              <div class="date-picker-group">
+                <label>${say("Ngày tham quan","Visit date")}<input type="date" min="${today}" max="9999-12-30" value="${esc(day)}" id="day"></label>
+                <div class="quick-dates" role="group" aria-label="${say("Chọn nhanh ngày","Quick date selection")}">
+                  ${quickDays.map(([ymd,lbl])=>`<button type="button" class="quick-day" data-quick-day="${ymd}" aria-pressed="${day===ymd}">${lbl}</button>`).join("")}
+                </div>
+              </div>
+              <div class="slot-meta-badge"><span class="open-dot" aria-hidden="true"></span><span>${revision?(closed?say("Ngày nghỉ / đóng cửa","Closed / holiday"):`${openCount} ${say("khung giờ còn mở","open slots")} · ${durationLabel()} · UTC+7`):say("Đang tải lịch…","Loading schedule…")}</span></div>
+            </div>
+            <p class="slot-hint">${approvalNotice()} ${say("Giờ gạch ngang đã qua hoặc đã đóng. (+1) là ngày kế tiếp.","Crossed-out hours have passed or are closed. (+1) means the next day.")}</p>
+            ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
+            ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
+            <div class="period-group">
+              <div class="period-label"><span>${say("Buổi sáng (06:00 – 12:00)","Morning (06:00 – 12:00)")}</span><span>${morning.filter(isOpenSlot).length}/${morning.length}</span></div>
+              <div class="times">${morning.map(renderSlotBtn).join("")}</div>
+            </div>
+            <div class="period-group">
+              <div class="period-label"><span>${say("Buổi chiều (12:00 – 18:00)","Afternoon (12:00 – 18:00)")}</span><span>${afternoon.filter(isOpenSlot).length}/${afternoon.length}</span></div>
+              <div class="times">${afternoon.map(renderSlotBtn).join("")}</div>
+            </div>
+            <div class="period-group">
+              <div class="period-label"><span>${say("Buổi tối (18:00 – 00:00)","Evening (18:00 – 00:00)")}</span><span>${evening.filter(isOpenSlot).length}/${evening.length}</span></div>
+              <div class="times">${evening.map(renderSlotBtn).join("")}</div>
+            </div>
+            <div class="period-group is-night">
+              <div class="period-label"><span>${say("Rạng sáng (00:00 – 06:00)","Early hours (00:00 – 06:00)")}</span><span>${early.filter(isOpenSlot).length}/${early.length}</span></div>
+              <div class="times">${early.map(renderSlotBtn).join("")}</div>
+            </div>
+            <div class="selected-bar ${summary?"has-slot":""}" id="summary-bar"><strong id="summary" aria-live="polite">${summary||say("Chọn một khung giờ còn mở để tiếp tục.","Choose an open time slot to continue.")}</strong></div>`;
         }else if(n===2){
-          const field=(key,label,type="text")=>`<label>${label}<input name="${key}" type="${type}" ${type==="number"?'min="1" step="1"':''} maxlength="${key==="purpose"?2000:254}" value="${esc(d[key])}" required aria-invalid="${!!a.draftErrors[key]}"><span class="warn">${esc(a.draftErrors[key]||"")}</span></label>`;
-          view=`<p>${summary}</p><div class="row">
-            <button type="button" class="choice" data-type="individual" aria-pressed="${!group}">${say("Cá nhân","Individual")}</button>
-            <button type="button" class="choice" data-type="group" aria-pressed="${group}">${say("Đoàn / Đơn vị","Group / Organization")}</button></div>
+          const field=(key,label,type="text",ph="")=>`<label>${label}<input name="${key}" type="${type}" ${type==="number"?'min="1" step="1"':''} ${ph?`placeholder="${esc(ph)}"`:''} maxlength="${key==="purpose"?2000:254}" value="${esc(d[key])}" required aria-invalid="${!!a.draftErrors[key]}"><span class="warn">${esc(a.draftErrors[key]||"")}</span></label>`;
+          view=`<div class="selected-bar has-slot"><strong>${summary}</strong><button type="button" class="inline-link" data-jump-step="1">${say("Đổi giờ","Change time")}</button></div>
+            <div style="margin-top:18px"><div class="type-toggle" role="group" aria-label="${say("Hình thức tham quan","Visitor type")}">
+              <button type="button" class="choice" data-type="individual" aria-pressed="${!group}">${say("Cá nhân","Individual")}</button>
+              <button type="button" class="choice" data-type="group" aria-pressed="${group}">${say("Đoàn / Đơn vị","Group / Organization")}</button>
+            </div></div>
             <div class="inputs">
-            ${group?field("organizationName",say("Đơn vị","Organization"))+field("representativeName",say("Người đại diện","Representative")):field("fullName",say("Họ và tên","Full name"))}
-            ${field("email","Email","email")}${field("phone",say("Điện thoại","Phone"),"tel")}
+            ${group?field("organizationName",say("Đơn vị","Organization"),"text",say("VD: Trường ĐH Khoa học Tự nhiên","e.g. University of Science"))+field("representativeName",say("Người đại diện","Representative"),"text",say("Họ và tên người liên hệ","Contact person full name")):field("fullName",say("Họ và tên","Full name"),"text",say("Nguyễn Văn A","Full name"))}
+            ${field("email","Email","email","name@example.com")}${field("phone",say("Điện thoại","Phone"),"tel","090x xxx xxx")}
             ${field("visitorCount",say("Số khách","Number of visitors"),"number")}
             <label>${say("Ngôn ngữ thuyết minh","Tour language")}<select name="visitorLanguage"><option value="VI" ${d.visitorLanguage==="VI"?"selected":""}>${say("Tiếng Việt","Vietnamese")}</option><option value="EN" ${d.visitorLanguage==="EN"?"selected":""}>${say("Tiếng Anh","English")}</option></select></label>
-            ${group?field("purpose",say("Mục đích tham quan","Purpose of visit")):""}
-            <label>${say("Ghi chú (tùy chọn)","Notes (optional)")}<textarea name="notes" rows="2" maxlength="2000">${esc(d.notes)}</textarea></label>
+            ${group?`<div class="full">${field("purpose",say("Mục đích tham quan","Purpose of visit"),"text",say("VD: Tham quan học tập, kết nối nghiên cứu…","e.g. Academic visit, research collaboration…"))}</div>`:""}
+            <label class="full">${say("Ghi chú (tùy chọn)","Notes (optional)")}<textarea name="notes" rows="2" maxlength="2000" placeholder="${say("Yêu cầu hỗ trợ thêm nếu có…","Any additional requests…")}">${esc(d.notes)}</textarea></label>
             </div>`;
         }else{
-          const pairs=[[say("Hình thức","Type"),group?say("Đoàn","Group"):say("Cá nhân","Individual")],
+          const pairs=[[say("Hình thức","Type"),group?say("Đoàn / Đơn vị","Group / Organization"):say("Cá nhân","Individual")],
             [say("Đơn vị","Organization"),group&&d.organizationName],[say("Họ và tên","Name"),group?d.representativeName:d.fullName],
             ["Email",d.email],[say("Điện thoại","Phone"),d.phone],[say("Số khách","Visitors"),d.visitorCount],
             [say("Thuyết minh","Tour language"),d.visitorLanguage==="EN"?say("Tiếng Anh","English"):say("Tiếng Việt","Vietnamese")],
             [say("Mục đích","Purpose"),group&&d.purpose],[say("Ghi chú","Notes"),d.notes||"—"]];
-          view=`<strong>${summary}</strong><dl class="facts">${pairs.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p>${approvalNotice()}</p>`;
+          view=`<div class="review-card">
+              <div class="review-slot"><span>${summary}</span><button type="button" class="inline-link" data-jump-step="1">${say("Đổi lịch","Edit time")}</button></div>
+              <dl class="facts">${pairs.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+            </div>
+            <p class="approval-box">${approvalNotice()}</p>`;
         }
-        return `<div class="step">${say("Đăng ký tham quan · Bước","Book a Visit · Step")} ${n}/3</div>
-          <progress max="3" value="${n}" aria-label="${steps[n-1]}"></progress><h3>${steps[n-1]}</h3>${name}
+        return `<ol class="steps-nav" aria-label="${say("Các bước đăng ký","Booking steps")}">
+            ${shortSteps.map((lbl,i)=>{
+              const stepNum=i+1, done=stepNum<n, active=stepNum===n;
+              const cls=done?"is-done":active?"is-active":"";
+              const inner=`<span class="step-num">${done?"✓":stepNum}</span><span class="step-label">${lbl}</span>`;
+              return `<li>${done?`<button type="button" class="step-pill ${cls}" data-jump-step="${stepNum}">${inner}</button>`:`<div class="step-pill ${cls}" ${active?'aria-current="step"':''}>${inner}</div>`}</li>`;
+            }).join("")}
+          </ol>
+          <div class="booking-head"><h3>${steps[n-1]}</h3>${name}</div>
           <form id="visit-form" novalidate>${view}
             <div id="notice" role="alert" class="warn">${esc(a.draftErrors._general||"")}</div>
             <div class="row actions">${n>1?`<button type="button" id="back">‹ ${say("Quay lại","Back")}</button>`:"<span></span>"}
@@ -4436,47 +4705,133 @@
         });
       }
 
+      let navObserver = null;
       function bindPublicEvents(){
         const by=id=>document.getElementById(id),a=AppState,d=a.draft;
         const on=(id,ev,fn)=>by(id)?.addEventListener(ev,fn);
         const each=(selector,fn)=>document.querySelectorAll(selector).forEach(el=>el.addEventListener("click",()=>fn(el)));
         const go=(n,errors={})=>{
           a.bookingStep=n;a.draftErrors=errors;render();
-          by("booking").focus({preventScroll:true});by("booking").scrollIntoView({behavior:"instant"});
+          by("booking")?.focus?.({preventScroll:true});by("booking")?.scrollIntoView?.({behavior:"instant"});
         };
-        on("menu","click",()=>by("menu").setAttribute("aria-expanded",by("sections").classList.toggle("on")));
-        each("#sections a",()=>{by("sections").classList.remove("on");by("menu").setAttribute("aria-expanded","false");});
-        let zoom=1,drag=null;
-        const box=by("canvas"),img=by("enlarged"),viewer=by("viewer");
+        const toggleMenu=(force)=>{
+          const nav=by("sections"),btn=by("menu");
+          if(!nav||!btn)return;
+          const open=typeof force==="boolean"?(force?(nav.classList.add("on"),true):(nav.classList.remove("on"),false)):nav.classList.toggle("on");
+          btn.setAttribute("aria-expanded",String(open));
+          btn.textContent=open?"✕":"☰";
+        };
+        on("menu","click",()=>toggleMenu());
+        each("#sections a",()=>toggleMenu(false));
+        if(navObserver){try{navObserver.disconnect();}catch(_){}navObserver=null;}
+        if(typeof IntersectionObserver!=="undefined"){
+          const navLinks=[...document.querySelectorAll("[data-nav-sec]")];
+          const setActive=id=>navLinks.forEach(l=>l.classList.toggle("is-active",l.dataset.navSec===id));
+          navObserver=new IntersectionObserver(entries=>{
+            const hit=entries.filter(e=>e.isIntersecting).sort((x,y)=>y.intersectionRatio-x.intersectionRatio)[0];
+            if(hit)setActive(hit.target.id);
+          },{rootMargin:"-20% 0px -60% 0px",threshold:[0.05,0.2,0.5]});
+          ["overview","spaces","map","booking","lookup"].forEach(id=>{const el=by(id);if(el)navObserver.observe(el);});
+        }
+        let zoom=1,drag=null,photoIdx=-1;
+        const allPhotos=[...document.querySelectorAll("[data-photo]")];
+        const galleryPhotos=allPhotos.filter(el=>!el.classList.contains("map"));
+        const box=by("canvas"),img=by("enlarged"),viewer=by("viewer"),vTitle=by("viewer-title"),vZoom=by("viewer-zoom"),vPrev=by("viewer-prev"),vNext=by("viewer-next");
         function resize(z){
+          if(!box||!img||!img.naturalWidth)return;
           const ratio=z/zoom,x=(box.scrollLeft+box.clientWidth/2)*ratio,y=(box.scrollTop+box.clientHeight/2)*ratio;
           zoom=z;
-          img.style.width=Math.min(box.clientWidth,box.clientHeight*img.naturalWidth/img.naturalHeight)*z+"px";
+          const padW=Math.max(120,box.clientWidth-32),padH=Math.max(120,box.clientHeight-32);
+          img.style.width=Math.min(padW,padH*img.naturalWidth/img.naturalHeight)*z+"px";
           box.scrollTo(x-box.clientWidth/2,y-box.clientHeight/2);
+          if(vZoom)vZoom.textContent=Math.round(zoom*100)+"%";
         }
-        each("[data-photo]",el=>{
+        function openPhotoEl(el){
+          if(!viewer||!img||!el)return;
           const pic=el.querySelector("img");
-          viewer.showModal();img.alt=pic.alt;img.onload=()=>{zoom=1;resize(1);};img.src=pic.src;
+          if(!pic)return;
+          const isGallery=!el.classList.contains("map");
+          photoIdx=isGallery?galleryPhotos.indexOf(el):-1;
+          if(vPrev)vPrev.classList.toggle("hidden",!isGallery||galleryPhotos.length<2);
+          if(vNext)vNext.classList.toggle("hidden",!isGallery||galleryPhotos.length<2);
+          if(vTitle)vTitle.textContent=(isGallery&&photoIdx>=0?`${photoIdx+1}/${galleryPhotos.length} · `:"")+(el.dataset.caption||pic.alt||"");
+          if(!viewer.open)viewer.showModal();
+          img.alt=pic.alt;img.onload=()=>{zoom=1;resize(1);};img.src=pic.src;
+          if(img.complete&&img.naturalWidth){zoom=1;resize(1);}
+        }
+        function stepGallery(delta){
+          if(!galleryPhotos.length||photoIdx<0)return;
+          openPhotoEl(galleryPhotos[(photoIdx+delta+galleryPhotos.length)%galleryPhotos.length]);
+        }
+        each("[data-photo]",el=>openPhotoEl(el));
+        on("viewer-prev","click",()=>stepGallery(-1));
+        on("viewer-next","click",()=>stepGallery(1));
+        each("[data-scale]",el=>resize(el.dataset.scale==="0"?1:Math.max(1,Math.min(8,zoom*1.5**Number(el.dataset.scale)))));
+        on("dismiss","click",()=>viewer?.close?.());
+        on("viewer","keydown",e=>{
+          if(e.key==="ArrowLeft"&&photoIdx>=0){e.preventDefault();stepGallery(-1);}
+          else if(e.key==="ArrowRight"&&photoIdx>=0){e.preventDefault();stepGallery(1);}
+          else if(e.key==="+"||e.key==="="){e.preventDefault();resize(Math.min(8,zoom*1.5));}
+          else if(e.key==="-"){e.preventDefault();resize(Math.max(1,zoom/1.5));}
+          else if(e.key==="0"){e.preventDefault();resize(1);}
         });
-        each("[data-scale]",el=>resize(el.dataset.scale==="0"?1:Math.max(1,Math.min(10,zoom*1.6**Number(el.dataset.scale)))));
-        on("dismiss","click",()=>viewer.close());
         on("canvas","pointerdown",e=>{
           if(e.pointerType==="touch")return;
-          e.preventDefault();box.setPointerCapture(e.pointerId);drag=[e.clientX+box.scrollLeft,e.clientY+box.scrollTop];
+          e.preventDefault();box.setPointerCapture?.(e.pointerId);box.classList.add("dragging");drag=[e.clientX+box.scrollLeft,e.clientY+box.scrollTop];
         });
         on("canvas","pointermove",e=>{if(drag)box.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);});
-        on("canvas","lostpointercapture",()=>drag=null);
+        on("canvas","lostpointercapture",()=>{drag=null;box?.classList?.remove("dragging");});
+        on("legend-search","input",e=>{
+          const q=String(e.target.value||"").trim().toLowerCase();
+          let shown=0;
+          document.querySelectorAll("[data-legend-item]").forEach(li=>{
+            const ok=!q||li.textContent.toLowerCase().includes(q);
+            li.classList.toggle("is-hidden",!ok);
+            if(ok)shown++;
+          });
+          by("legend-empty")?.classList?.toggle("hidden",shown>0);
+        });
         on("day","change",e=>{if(e.target.value){d.selectedDate=e.target.value;d.selectedSlotId="";go(1);}});
+        each("[data-quick-day]",el=>{
+          const ymd=el.dataset.quickDay;
+          if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;d.selectedSlotId="";go(1);}
+        });
+        each("[data-jump-step]",el=>{
+          const target=Number(el.dataset.jumpStep);
+          if(target>=1&&target<a.bookingStep)go(target);
+        });
         on("reload","click",()=>refresh(true));
         each("[data-hour]",el=>{
           d.selectedSlotId=el.dataset.hour;d.selectedDate=d.selectedSlotId.slice(3,13);
           document.querySelectorAll("[data-hour]").forEach(b=>b.setAttribute("aria-pressed",b===el));
           by("summary").textContent=formatDisplayDate(d.selectedDate,a.lang)+" · "+el.textContent+" UTC+7 · "+durationLabel();
+          by("summary-bar")?.classList?.add("has-slot");
           by("notice").textContent="";
         });
         each("[data-type]",el=>{d.visitorType=el.dataset.type;go(2);});
-        on("visit-form","input",e=>{if(e.target.name && Object.hasOwn(d,e.target.name)) d[e.target.name]=e.target.value;});
+        on("visit-form","input",e=>{
+          const name=e.target.name;
+          if(name && Object.hasOwn(d,name)){
+            d[name]=e.target.value;
+            if(a.draftErrors[name]){
+              delete a.draftErrors[name];
+              e.target.setAttribute("aria-invalid","false");
+              const w=e.target.parentElement?.querySelector?.(".warn");
+              if(w)w.textContent="";
+            }
+          }
+        });
         on("back","click",()=>go(a.bookingStep-1));
+        on("copy-ref","click",async ()=>{
+          const btn=by("copy-ref"),code=btn?.dataset?.ref||by("reference")?.textContent||"";
+          if(!code)return;
+          try{await navigator?.clipboard?.writeText?.(code);}catch(_){}
+          if(btn){
+            const orig=btn.textContent;
+            btn.textContent=say("Đã sao chép ✓","Copied ✓");
+            setTimeout(()=>{if(btn)btn.textContent=orig;},2200);
+          }
+        });
         on("visit-form","submit",async e=>{
           e.preventDefault();
           if(a.isSubmitting)return;
@@ -4504,20 +4859,20 @@
         });
         on("track","click",()=>{
           a.lookupRef=a.lastConfirmed.booking.reference;a.lookupEmail=a.lastConfirmed.booking.email;a.lookupResult=undefined;
-          render();by("lookup").scrollIntoView();by("lookup-form").requestSubmit();
+          render();by("lookup")?.scrollIntoView?.();by("lookup-form")?.requestSubmit?.();
         });
         on("lookup-ref","input",e=>{a.lookupRef=e.target.value;a.lookupResult=undefined;by("result").textContent="";});
         on("lookup-email","input",e=>{a.lookupEmail=e.target.value;a.lookupResult=undefined;by("result").textContent="";});
         on("lookup-form","submit",async e=>{
           e.preventDefault();
           a.lookupRef=by("lookup-ref").value.trim();a.lookupEmail=by("lookup-email").value.trim();
-          if(!a.lookupRef||!isValidEmail(a.lookupEmail)){by("result").textContent=say("Nhập mã và email hợp lệ.","Enter a reference and a valid email.");return;}
-          by("result").textContent=say("Đang tra cứu…","Checking…");busy(true);
+          if(!a.lookupRef||!isValidEmail(a.lookupEmail)){by("result").innerHTML=`<div class="lookup-result is-miss">${say("Nhập mã và email hợp lệ.","Enter a reference and a valid email.")}</div>`;return;}
+          by("result").innerHTML=`<div class="lookup-result">${say("Đang tra cứu…","Checking…")}</div>`;busy(true);
           const r=await request("lookup",{reference:a.lookupRef,email:a.lookupEmail});
           busy(false);a.lookupResult=r.ok?r.booking:undefined;
           render();
-          if(!r.ok)by("result").textContent=say("Không thể tra cứu. Hãy thử lại.","Lookup failed. Please retry.");
-          by("result").scrollIntoView?.({block:"nearest"});
+          if(!r.ok)by("result").innerHTML=`<div class="lookup-result is-miss">${say("Không thể tra cứu. Hãy thử lại.","Lookup failed. Please retry.")}</div>`;
+          by("result")?.scrollIntoView?.({block:"nearest"});
         });
       }
 
@@ -4678,14 +5033,15 @@
         document.title = titleText();
         document.querySelector('meta[name="description"]')?.setAttribute("content",titleText());
         const app = document.getElementById("app");
-        const legendOpen=!!document.querySelector(".visit details[open]");
+        const legendOpen=!!document.querySelector("#map-legend-details[open]");
         if (AppState.mode === "admin") {
           app.innerHTML = AppState.adminSession ? renderAdminShell() : renderAdminLogin();
           bindGlobalEvents();
           bindAdminEvents();
         } else {
           app.innerHTML = renderPublicPortal();
-          if(legendOpen)document.querySelector(".visit details").open=true;
+          const legendEl=document.querySelector("#map-legend-details");
+          if(legendOpen&&legendEl)legendEl.open=true;
           bindGlobalEvents();
           bindPublicEvents();
         }
