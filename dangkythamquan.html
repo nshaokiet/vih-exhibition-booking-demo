@@ -669,9 +669,9 @@
     .visit .photo-cap{position:absolute;inset:auto 12px 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 13px;border-radius:12px;background:rgba(255,255,255,.90);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font-size:13.5px;font-weight:560;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.08);opacity:.94;transition:opacity .2s ease,background-color .2s ease}
     .visit .photos button:hover .photo-cap,.visit .map:hover .photo-cap{opacity:1;background:rgba(255,255,255,.97)}
     .visit .zoom-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:620;color:var(--blue);white-space:nowrap;flex-shrink:0}
-    .visit .office{grid-template-columns:16fr 9fr;align-items:stretch}
+    .visit .office{grid-template-columns:repeat(2,1fr);align-items:stretch}
     .visit .office button{height:100%}
-    .visit .office img{height:100%;object-fit:cover}
+    .visit .office img{height:100%;aspect-ratio:4/3;object-fit:cover}
 
     /* Interactive Floor Map & 20-Location Legend */
     .visit .map{border:1px solid var(--hairline);background:#fff}
@@ -3266,7 +3266,7 @@
         const book=say("Đăng ký tham quan","Book a Visit"), track=say("Tra cứu đăng ký","Check Booking Status");
         const spaces=say("Không gian triển lãm","Exhibition Space"), floor=say("Sơ đồ khu triển lãm","Exhibition Floor Map");
         const zoomLabel=say("Phóng to","Zoom");
-        const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls?"4/3":name.endsWith("lounge")?"3/4":name.endsWith("office")?"4/3":"3/2"}"><span class="photo-cap"><span>${esc(cap)}</span><span class="zoom-chip" aria-hidden="true">${cls?say("Mở sơ đồ ↗","Open map ↗"):zoomLabel+" ↗"}</span></span></button>`;
+        const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls||name.startsWith("workspace-")?"4/3":"3/2"}"><span class="photo-cap"><span>${esc(cap)}</span><span class="zoom-chip" aria-hidden="true">${cls?say("Mở sơ đồ ↗","Open map ↗"):zoomLabel+" ↗"}</span></span></button>`;
         const logo='<img class="brand" src="assets/vih-logo.png" alt="VNUHCM Innovation Hub">';
         const result=AppState.lookupResult;
         const phoneHref=String(s.contactPhone||"").replace(/[^+\d]/g,"");
@@ -3310,7 +3310,12 @@
               <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Cộng tác & trao đổi","Collaboration")}</span></div>
               <h2>${say("Không gian làm việc","Working Space")}</h2>
               <p>${say("Khu làm việc và trao đổi nhóm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Work and collaboration areas at VNUHCM Innovation Hub.")}</p>
-              <div class="photos office">${picture("workspace-office",say("Khu bàn làm việc","Open office"))}${picture("workspace-lounge",say("Khu trao đổi nhóm","Collaboration lounge"))}</div>
+              <div class="photos office">
+                ${picture("workspace-reception",say("Quầy lễ tân khu làm việc","Workspace reception"))}
+                ${picture("workspace-office",say("Khu bàn làm việc","Open office"))}
+                ${picture("workspace-meeting",say("Khu họp & làm việc chung","Meeting rooms & co-working area"))}
+                ${picture("workspace-lounge",say("Khu trao đổi nhóm","Collaboration lounge"))}
+              </div>
             </section>
             <section class="paper" id="map"><div class="wrap">
               <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Bản đồ tham quan","Wayfinding")}</span></div>

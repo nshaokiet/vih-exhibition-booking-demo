@@ -36,7 +36,7 @@ async function visit(p,group){
  assert.equal(await p.title(),titles[0]);
  assert.equal(await p.locator('h1').textContent(),titles[0]);
  assert.equal(await p.locator('.ceremony').getAttribute('src'),'assets/hero-ceremony.webp');
- assert.equal(await p.locator('#spaces img').count(),6);assert.equal(await p.locator('.office img').count(),2);
+ assert.equal(await p.locator('#spaces img').count(),6);assert.equal(await p.locator('.office img').count(),4);
  assert.equal(await p.locator('.legend li').count(),20);
  assert.equal(await p.locator('.brand').first().getAttribute('src'),'assets/vih-logo.png');
  if(!group)await lang(p,'en');
