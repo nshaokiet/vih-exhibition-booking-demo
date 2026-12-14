@@ -606,7 +606,7 @@
     }
 
     /* Public visitor experience — Apple-Inspired Minimalist VIH Edition */
-    .visit{background:#fff;color:#1d1d1f;--font-display:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;--font-text:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;font:400 17px/1.47 var(--font-text);letter-spacing:-.011em;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;--blue:#0050a0;--blue-deep:#003875;--sky:#1090d0;--orange:#f06020;--ink:#1d1d1f;--muted:#6e6e73;--hairline:rgba(0,0,0,.06);--surface:#f5f5f7;--soft-blue:#edf5fd;--soft-blue-bd:#c5ddf7}
+    .visit{background:#fff;color:#1d1d1f;--font-display:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;--font-text:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;font:400 17px/1.47 var(--font-text);letter-spacing:-.011em;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;--blue:#0050a0;--blue-deep:#003875;--sky:#1090d0;--orange:#f06020;--ink:#1d1d1f;--muted:#6e6e73;--hairline:rgba(0,0,0,.06);--surface:#f5f5f7;--soft-blue:#edf5fd;--soft-blue-bd:#c5ddf7;--motif-arc:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20640%22%3E%3Cpath%20d%3D%22M116.5%20142.0L157.4%2089.5M89.2%20201.3L208.4%2048.7M79.9%20237.5L241.3%2030.9M75.9%20266.9L268.9%2020.0M75.0%20292.5L293.5%2012.9M76.1%20315.4L213.0%20140.2M268.2%2069.5L316.0%208.4M78.8%20336.4L195.3%20187.2M309.6%2041.0L337.0%205.9M82.7%20355.7L189.5%20219.1M339.1%2027.6L356.7%205.0M87.6%20373.8L188.0%20245.3M364.2%2019.8L375.4%205.4M93.4%20390.8L189.2%20268.2M386.7%2015.4L393.3%206.9M100.0%20406.7L192.2%20288.7M107.3%20421.7L196.6%20307.4M115.2%20435.9L202.1%20324.7M123.7%20449.4L208.7%20340.7M132.8%20462.1L216.1%20355.6M142.5%20474.1L224.2%20369.5M152.6%20485.5L233.1%20382.5M163.3%20496.2L242.7%20394.6M174.4%20506.3L252.9%20405.9M186.1%20515.8L263.7%20416.4M198.2%20524.6L275.1%20426.2M210.8%20532.8L287.1%20435.2M223.9%20540.4L299.7%20443.4M237.5%20547.4L313.0%20450.8M251.7%20553.6L326.8%20457.5M266.4%20559.2L341.3%20463.3M281.6%20564.0L356.5%20468.2M297.5%20568.1L372.5%20472.1M314.0%20571.3L389.3%20475.0M331.3%20573.6L407.0%20476.6M349.4%20574.8L425.8%20476.9M368.3%20574.9L445.9%20475.5M388.4%20573.6L467.7%20472.0M409.7%20570.6L491.8%20465.6M432.7%20565.6L519.4%20454.6M457.9%20557.6L554.5%20434.0M636.0%20329.8L643.4%20320.3M486.6%20545.4L638.4%20351.0M521.8%20524.6L626.8%20390.2%22%20stroke%3D%22%230050A0%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22butt%22%20fill%3D%22none%22%20opacity%3D%220.08%22%2F%3E%3C%2Fsvg%3E")}
     .visit :is(h1,h2,h3,p,dl,dd,figure){margin:0}
     .visit :is(h1,h2,h3){font-family:var(--font-display);color:var(--ink);line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
     .visit h2{font-size:clamp(28px,3.4vw,44px);font-weight:660;line-height:1.12;letter-spacing:-.028em}
@@ -621,9 +621,19 @@
     .visit section[tabindex="-1"]:focus,.visit section[tabindex="-1"]:focus-visible{outline:none}
     .visit section{padding:clamp(40px,4.6vw,64px) 0;scroll-margin-top:60px}
     .visit footer{padding:clamp(36px,4.2vw,54px) 0;scroll-margin-top:60px}
-    .visit .wrap{width:min(1120px,90%);margin:auto}
+    .visit .wrap{width:min(1120px,90%);margin:auto;position:relative;z-index:1}
     .visit .paper{background:var(--surface)}
     .visit .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+    /* Kinetic Striped-Arc Backdrop Motifs (Swiss Modernist Accent) */
+    .visit .cover,.visit #visited,.visit #booking{position:relative;overflow:hidden}
+    .visit .cover>*{position:relative;z-index:1}
+    .visit .cover::before,.visit .cover::after,.visit #visited::before,.visit #booking::before,.visit #booking::after{content:"";position:absolute;pointer-events:none;z-index:0;background-image:var(--motif-arc);background-repeat:no-repeat;background-size:contain}
+    .visit .cover::before{top:-90px;right:-110px;width:clamp(280px,38vw,520px);aspect-ratio:1;opacity:.95}
+    .visit .cover::after{bottom:-140px;left:-150px;width:clamp(220px,30vw,420px);aspect-ratio:1;transform:rotate(175deg);opacity:.65}
+    .visit #visited::before{top:-120px;right:-110px;width:clamp(260px,34vw,460px);aspect-ratio:1;transform:rotate(-20deg);opacity:.85}
+    .visit #booking::before{top:-110px;left:-130px;width:clamp(260px,34vw,480px);aspect-ratio:1;transform:rotate(140deg);opacity:.85}
+    .visit #booking::after{bottom:-130px;right:-120px;width:clamp(260px,34vw,480px);aspect-ratio:1;transform:rotate(-18deg);opacity:.85}
 
     /* Sticky Frosted Apple-Style Header */
     .visit .top{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.80);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hairline)}
