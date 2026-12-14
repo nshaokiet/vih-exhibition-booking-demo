@@ -202,7 +202,7 @@ function buildAdminNewBookingEmail_(b, settings, siteUrl) {
   }).join('');
 
   const s = settings || {};
-  const htmlBody = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F4F7FA;font-family:Arial,Helvetica,sans-serif;color:#0F172A;">'
+  const htmlBody = '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>' + escHtml_(subject) + '</title></head><body style="margin:0;padding:0;background:#F4F7FA;font-family:Arial,Helvetica,sans-serif;color:#0F172A;">'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F4F7FA;padding:24px 12px;">'
     + '<tr><td align="center">'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #D9E2EC;">'
@@ -217,8 +217,9 @@ function buildAdminNewBookingEmail_(b, settings, siteUrl) {
     + '<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#334155;">Hệ thống vừa ghi nhận một hồ sơ đăng ký tham quan triển lãm mới trong cơ sở dữ liệu Google Sheets:</p>'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #E5ECF3;border-collapse:collapse;">' + rowsHtml + '</table>'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:24px 0 8px;"><tr><td align="center">'
-    + '<a href="' + escHtml_(adminUrl) + '" style="display:inline-block;background:#F06020;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:13px 26px;border-radius:8px;letter-spacing:0.3px;">XEM VÀ PHÊ DUYỆT ĐĂNG KÝ</a>'
+    + '<a href="' + escHtml_(adminUrl) + '" style="display:inline-block;background:#0050A0;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:8px;letter-spacing:0.2px;">XEM VÀ PHÊ DUYỆT ĐĂNG KÝ</a>'
     + '</td></tr></table>'
+    + '<p style="margin:12px 0 0;font-size:12px;color:#64748B;text-align:center;word-break:break-all;">' + escHtml_(adminUrl) + '</p>'
     + '</td></tr>'
     + '<tr><td style="background:#F8FAFC;padding:16px 24px;border-top:1px solid #E5ECF3;font-size:12px;color:#64748B;line-height:1.6;">'
     + '<strong style="color:#003875;">TRUNG TÂM ĐỔI MỚI SÁNG TẠO ĐHQG-HCM</strong> — VNUHCM Innovation Hub (VIH)<br/>'
@@ -248,10 +249,12 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
     ? '[VIH] Exhibition Visit Registration Confirmed – ' + b.reference
     : '[VIH] Xác nhận đăng ký tham quan triển lãm – ' + b.reference;
 
+  const greetingEn = orgOrVisitor ? ('Dear ' + orgOrVisitor + ',') : 'Dear Visitor / Organization,';
+  const greetingVi = orgOrVisitor ? ('Kính gửi ' + orgOrVisitor + ',') : 'Kính gửi Quý khách / Quý đơn vị,';
   const plainBody = isEn ? [
     'EXHIBITION VISIT REGISTRATION CONFIRMATION',
     '',
-    'Dear Visitor / Organization,',
+    greetingEn,
     '',
     'VNUHCM Innovation Hub (VIH) is pleased to confirm that your exhibition visit registration has been approved.',
     '',
@@ -276,7 +279,7 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
   ].join('\n') : [
     'XÁC NHẬN ĐĂNG KÝ THAM QUAN TRIỂN LÃM',
     '',
-    'Kính gửi Quý khách / Quý đơn vị,',
+    greetingVi,
     '',
     'Trung tâm Đổi mới sáng tạo ĐHQG-HCM (VIH) trân trọng thông báo đăng ký tham quan triển lãm của Quý khách / Quý đơn vị đã được xác nhận.',
     '',
@@ -326,7 +329,7 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
   }).join('');
 
   const s = settings || {};
-  const htmlBody = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F4F7FA;font-family:Arial,Helvetica,sans-serif;color:#0F172A;">'
+  const htmlBody = '<!DOCTYPE html><html lang="' + (isEn ? 'en' : 'vi') + '"><head><meta charset="UTF-8"><title>' + escHtml_(subject) + '</title></head><body style="margin:0;padding:0;background:#F4F7FA;font-family:Arial,Helvetica,sans-serif;color:#0F172A;">'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F4F7FA;padding:24px 12px;">'
     + '<tr><td align="center">'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #D9E2EC;">'
@@ -338,7 +341,7 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
     + '<div style="font-size:18px;font-weight:700;margin-top:4px;">' + (isEn ? 'EXHIBITION VISIT REGISTRATION CONFIRMATION' : 'XÁC NHẬN ĐĂNG KÝ THAM QUAN TRIỂN LÃM') + '</div>'
     + '</td></tr>'
     + '<tr><td style="padding:22px 24px;">'
-    + '<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">' + (isEn ? 'Dear Visitor / Organization,' : 'Kính gửi Quý khách / Quý đơn vị,') + '</p>'
+    + '<p style="margin:0 0 12px;font-size:14px;line-height:1.6;">' + escHtml_(isEn ? greetingEn : greetingVi) + '</p>'
     + '<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#334155;">' + (isEn
         ? 'VNUHCM Innovation Hub (VIH) is pleased to confirm that your exhibition visit registration has been approved.'
         : 'Trung tâm Đổi mới sáng tạo ĐHQG-HCM (VIH) trân trọng thông báo đăng ký tham quan triển lãm của Quý khách / Quý đơn vị đã được xác nhận.') + '</p>'
@@ -351,8 +354,9 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
         ? 'Thank you and we look forward to welcoming you at the exhibition.'
         : 'Trân trọng cảm ơn và hẹn gặp lại Quý khách / Quý đơn vị tại triển lãm.') + '</p>'
     + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 8px;"><tr><td align="center">'
-    + '<a href="' + escHtml_(lookupUrl) + '" style="display:inline-block;background:#F06020;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:13px 26px;border-radius:8px;letter-spacing:0.3px;">TRA CỨU ĐĂNG KÝ / VIEW BOOKING</a>'
+    + '<a href="' + escHtml_(lookupUrl) + '" style="display:inline-block;background:#0050A0;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:8px;letter-spacing:0.2px;">TRA CỨU ĐĂNG KÝ / VIEW BOOKING</a>'
     + '</td></tr></table>'
+    + '<p style="margin:12px 0 0;font-size:12px;color:#64748B;text-align:center;word-break:break-all;">' + escHtml_(lookupUrl) + '</p>'
     + '</td></tr>'
     + '<tr><td style="background:#F8FAFC;padding:16px 24px;border-top:1px solid #E5ECF3;font-size:12px;color:#64748B;line-height:1.6;">'
     + '<strong style="color:#003875;">TRUNG TÂM ĐỔI MỚI SÁNG TẠO ĐHQG-HCM</strong><br/>'
@@ -421,7 +425,10 @@ function drain_(sheet,data,rev,props,manualId) {
       if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) throw Error();
       const mail=customer?buildCustomerApprovedEmail_(b,data.settings,url):buildAdminNewBookingEmail_(b,data.settings,url);
       Object.assign(e,{subject:mail.subject,body:mail.plainBody,to,recipient:to,recipientName:customer?fmtDisplayName_(b):'VIH'});
-      message={to,subject:mail.subject,body:mail.plainBody,htmlBody:mail.htmlBody,name:'VNUHCM Innovation Hub (VIH)'};
+      const senderName=String(props.getProperty('VIH_SENDER_NAME')||'VNUHCM Innovation Hub (VIH)').trim();
+      const replyTo=String(data.settings?.contactEmail||'').trim();
+      message={to,subject:mail.subject,body:mail.plainBody,htmlBody:mail.htmlBody,name:senderName};
+      if(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(replyTo)) message.replyTo=replyTo;
     } catch (_) {
       e.retryable=e.attempts<3;set(e,'failed','preflight');continue;
     }
