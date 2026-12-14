@@ -4,7 +4,7 @@ Hai trang HTML trỏ tới cùng Web App qua `CLOUD_SYNC_API_URL`. Không cần 
 
 ## Email tự động qua Google Apps Script (`MailApp.sendEmail`)
 
-1. **Có đăng ký mới lưu thành công vào Google Sheets** → tự động gửi thông báo tới email quản trị lưu trong Script Property `VIH_ADMIN_NOTIFY_EMAIL` (mặc định: `nshk1109@gmail.com`) kèm nút **XEM VÀ PHÊ DUYỆT ĐĂNG KÝ**. Khách **không** nhận email xác nhận trước khi được duyệt.
+1. **Có đăng ký mới lưu thành công vào Google Sheets** → tự động gửi thông báo tới email quản trị lưu trong Script Property `VIH_ADMIN_NOTIFY_EMAIL` (VD: `nshkiet.vih@vnuhcm.edu.vn`) kèm nút **XEM VÀ PHÊ DUYỆT ĐĂNG KÝ**. Khách **không** nhận email xác nhận trước khi được duyệt.
 2. **Quản trị viên phê duyệt (Chờ phê duyệt → Đã xác nhận)** → tự động gửi email xác nhận song ngữ (Tiếng Việt / Tiếng Anh) tới email khách kèm nút **TRA CỨU ĐĂNG KÝ / VIEW BOOKING**.
 3. **Chống gửi trùng & Ghi nhật ký:** Mỗi email gắn `dedupKey` trong bảng dữ liệu; bấm Duyệt nhiều lần hoặc tải lại trang không gửi trùng. Hồ sơ lịch nội bộ nhập từ CSV không gửi email tự động. Nếu gửi lỗi hoặc hết hạn mức ngày, dữ liệu đăng ký vẫn được giữ nguyên và Admin có thể bấm **Gửi lại (Retry)** trong mục **Email**.
 
@@ -13,7 +13,7 @@ Hai trang HTML trỏ tới cùng Web App qua `CLOUD_SYNC_API_URL`. Không cần 
 **Không tạo mới triển khai** (giữ nguyên URL `/exec` và `VIH_SHEET` hiện tại):
 
 1. Mở dự án Google Apps Script hiện tại của bạn, cập nhật toàn bộ nội dung `Code.gs` bằng tệp `backend/Code.gs` mới nhất và nhấn **Lưu**.
-2. Kiểm tra **Cài đặt dự án → Thuộc tính tập lệnh (Script Properties)**: giữ nguyên `VIH_SHEET` và `VIH_ADMIN_KEY`; bảo đảm có `VIH_ADMIN_NOTIFY_EMAIL = nshk1109@gmail.com` và `VIH_PUBLIC_SITE_URL = https://nshaokiet.github.io/vih-exhibition-booking-demo/index.html`.
+2. Kiểm tra **Cài đặt dự án → Thuộc tính tập lệnh (Script Properties)**: giữ nguyên `VIH_SHEET` và `VIH_ADMIN_KEY`; bảo đảm có `VIH_ADMIN_NOTIFY_EMAIL = nshkiet.vih@vnuhcm.edu.vn` và `VIH_PUBLIC_SITE_URL = https://nshaokiet.github.io/vih-exhibition-booking-demo/`.
 3. Trong trình chỉnh sửa Apps Script, chọn hàm **`authorizeEmailNotifications`** và nhấn **Chạy (Run)** → chấp thuận quyền **Gửi email thay mặt bạn (`MailApp`)** khi Google hỏi.
 4. Vào **Triển khai (Deploy) → Quản lý các bản triển khai (Manage deployments)** → bấm biểu tượng cây bút (Chỉnh sửa) trên bản Web App hiện tại → chọn **Phiên bản mới (New version)** → nhấn **Triển khai (Deploy)** để cập nhật trực tiếp lên đúng URL `/exec` hiện có.
 

@@ -24,7 +24,7 @@ function hoursFor_(date,stored){
 // Existing deployment: keep the current workbook and properties. Never publish Script Properties.
 const lists = ['bookings','slots','holidays','history','activity_logs','emails'];
 const VIH_LOGO_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/assets/vih-logo.png';
-const VIH_DEFAULT_SITE_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/index.html';
+const VIH_DEFAULT_SITE_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
