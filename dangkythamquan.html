@@ -3668,7 +3668,7 @@
           view=`<div class="date-panel">
               <div class="date-panel-top">
                 <span class="date-panel-title">${say("1. Chọn ngày tham quan","1. Choose a date")}</span>
-                <div class="slot-meta-badge"><span class="open-dot ${closed||!openCount?"is-off":""}" aria-hidden="true"></span><span>${revision?(closed?say("Ngày nghỉ / đóng cửa","Closed / holiday"):`${openCount} ${say("khung giờ còn mở","open slots")} · ${durationLabel()} · UTC+7`):say("Đang tải lịch…","Loading schedule…")}</span></div>
+                <div class="slot-meta-badge"><span class="open-dot ${closed||!openCount?"is-off":""}" aria-hidden="true"></span><span>${revision?(closed?say("Ngày nghỉ / đóng cửa","Closed / holiday"):`${openCount} ${say("khung giờ còn mở","open slots")}`):say("Đang tải lịch…","Loading schedule…")}</span></div>
               </div>
               <div class="day-strip-row">
                 <div class="day-strip" role="group" aria-label="${say("Chọn nhanh ngày","Quick date selection")}">
