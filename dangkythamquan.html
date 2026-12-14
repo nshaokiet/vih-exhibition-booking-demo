@@ -966,26 +966,23 @@
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visit *,.admin-shell *{transition:none!important;transform:none!important;animation:none!important}}
     #overview{scroll-margin-top:68px}
-    @keyframes adminPanelIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
-    @keyframes adminCardRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-    @keyframes chartBarGrow{from{transform:scaleY(0);opacity:.25}to{transform:scaleY(1);opacity:1}}
-    @keyframes navPop{from{transform:scale(.96) translateX(0);opacity:.85}to{transform:scale(1.025) translateX(6px);opacity:1}}
-    @keyframes navRecede{from{transform:scale(1) translateX(0);opacity:1}to{transform:scale(.95) translateX(-4px);opacity:.72}}
+    @keyframes adminPanelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes adminCardRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
     .admin-login-wrap,.admin-main,.admin-shell{background:#f5f5f7;color:#1d1d1f}
-    .admin-shell{grid-template-columns:260px minmax(0,1fr);transition:grid-template-columns .32s cubic-bezier(.22,1,.36,1)}
+    .admin-shell{grid-template-columns:260px minmax(0,1fr);transition:grid-template-columns .42s cubic-bezier(.22,1,.36,1)}
     .admin-shell.is-collapsed{grid-template-columns:0px minmax(0,1fr)}
     .admin-login-card{border:1px solid rgba(0,0,0,.06);border-radius:26px;box-shadow:0 8px 28px rgba(0,25,60,.06)}
     .admin-shell,.admin-login-wrap{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;--navy-900:#1d1d1f;--text-primary:#1d1d1f;--text-secondary:#55555b;--border-light:#e5e5ea}
-    .admin-shell .admin-sidebar{background:transparent;border-right:none;color:#1d1d1f;padding:12px 10px;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;transition:opacity .24s ease,transform .28s cubic-bezier(.22,1,.36,1),padding .28s ease}
+    .admin-shell .admin-sidebar{background:transparent;border-right:none;color:#1d1d1f;padding:12px 10px;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;transition:opacity .32s ease,transform .38s cubic-bezier(.22,1,.36,1),padding .38s ease}
     .admin-shell .admin-sidebar::-webkit-scrollbar{display:none}
-    .admin-shell.is-collapsed .admin-sidebar{opacity:0;pointer-events:none;transform:translateX(-24px);padding-left:0;padding-right:0}
+    .admin-shell.is-collapsed .admin-sidebar{opacity:0;pointer-events:none;transform:translateX(-20px);padding-left:0;padding-right:0}
     .admin-sidebar-header{padding:12px 14px;border:1px solid rgba(0,0,0,.055);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(0,25,60,.04);text-align:center}
     .admin-sidebar-header .brand-logo-sidebar{height:28px}
     .admin-nav{padding:2px 4px;gap:6px;flex:0 1 auto}
-    .admin-nav-btn{background:#fff;color:#1d1d1f;min-height:40px;padding:8px 13px;border-radius:14px;font-size:.86rem;font-weight:580;border:1px solid rgba(0,0,0,.055);box-shadow:0 2px 6px rgba(0,25,60,.04);transform-origin:left center;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .24s ease,box-shadow .24s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
-    .admin-nav-btn:not(.active){transform:scale(.95) translateX(-4px);opacity:.72;box-shadow:0 1px 3px rgba(0,20,50,.03);animation:navRecede .32s cubic-bezier(.22,1,.36,1) both}
+    .admin-nav-btn{background:#fff;color:#1d1d1f;min-height:40px;padding:8px 13px;border-radius:14px;font-size:.86rem;font-weight:580;border:1px solid rgba(0,0,0,.055);box-shadow:0 2px 6px rgba(0,25,60,.04);transform-origin:left center;will-change:transform,opacity;transition:transform .48s cubic-bezier(.16,1,.3,1),opacity .38s ease,box-shadow .42s ease,background-color .34s ease,color .28s ease,border-color .34s ease}
+    .admin-nav-btn:not(.active){transform:scale(.96) translateX(-4px);opacity:.74;box-shadow:0 1px 3px rgba(0,20,50,.03)}
     .admin-nav-btn:not(.active):hover{background:#fff;color:#0050a0;border-color:rgba(0,80,160,.22);transform:scale(1.01) translateX(3px);opacity:1;box-shadow:0 6px 16px rgba(0,80,160,.10)}
-    .admin-nav-btn.active{background:linear-gradient(135deg,#0050a0,#0c68c4);color:#fff!important;border-color:transparent;transform:scale(1.025) translateX(6px);opacity:1;box-shadow:0 8px 20px rgba(0,80,160,.26);animation:navPop .34s cubic-bezier(.22,1,.36,1) both;z-index:2;position:relative}
+    .admin-nav-btn.active{background:linear-gradient(135deg,#0050a0,#0c68c4);color:#fff!important;border-color:transparent;transform:scale(1.02) translateX(6px);opacity:1;box-shadow:0 8px 20px rgba(0,80,160,.24);z-index:2;position:relative}
     .admin-nav-btn.active .nav-count{background:rgba(255,255,255,.22);color:#fff}
     .admin-nav-btn:not(.active) .nav-count{background:#edf4ff;color:#0050a0}
     .admin-sidebar-footer{margin-top:auto;padding:10px 12px;gap:6px;border:1px solid rgba(0,0,0,.055);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(0,25,60,.04);text-align:center;align-items:center}
@@ -1000,8 +997,8 @@
     .admin-sidebar-toggle{width:42px;height:42px;border-radius:14px;border:1px solid rgba(0,0,0,.08);background:#f5f5f7;color:#1d1d1f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s cubic-bezier(.22,1,.36,1)}
     .admin-sidebar-toggle:hover{background:#edf5fd;color:#0050a0;border-color:rgba(0,80,160,.22);transform:scale(1.04)}
     .admin-sidebar-toggle:active{transform:scale(.96)}
-    .admin-shell .admin-content{padding:20px 26px 44px;gap:24px;animation:adminPanelIn .38s cubic-bezier(.22,1,.36,1) both}
-    .admin-shell .admin-content>*{animation:adminCardRise .44s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .admin-content{padding:20px 26px 44px;gap:24px;animation:adminPanelIn .48s cubic-bezier(.16,1,.3,1) both}
+    .admin-shell .admin-content>*{animation:adminCardRise .52s cubic-bezier(.16,1,.3,1) both}
     .admin-shell .admin-content>*:nth-child(2){animation-delay:.05s}
     .admin-shell .admin-content>*:nth-child(3){animation-delay:.10s}
     .admin-shell .admin-content>*:nth-child(4){animation-delay:.15s}
@@ -3913,7 +3910,7 @@
         const currentNav = navItems.find((n) => n.id === AppState.adminTab) || navItems[0];
 
         return `
-          <div class="admin-shell${AppState.adminSidebarCollapsed ? " is-collapsed" : ""}">
+          <div class="admin-shell${AppState.adminSidebarCollapsed ? " is-collapsed" : ""}" data-lang="${AppState.lang}">
             <aside class="admin-sidebar" aria-label="${say('Quản trị','Administration')}">
               <div class="admin-sidebar-header">
                 <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;">
@@ -5376,7 +5373,15 @@
           return;
         }
 
-        document.querySelectorAll("[data-admin-tab]").forEach((btn) => btn.addEventListener("click", () => { AppState.adminTab = btn.getAttribute("data-admin-tab"); writeTabSession(token, AppState.adminSession, AppState.adminTab); render(); }));
+        document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+          if (btn._boundTab) return;
+          btn._boundTab = true;
+          btn.addEventListener("click", () => {
+            AppState.adminTab = btn.getAttribute("data-admin-tab");
+            writeTabSession(token, AppState.adminSession, AppState.adminTab);
+            render();
+          });
+        });
         if (AppState.adminTab === "dashboard" && typeof requestAnimationFrame === "function" && !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
           const targets = Array.from(document.querySelectorAll("[data-count-up]"));
           const bars = Array.from(document.querySelectorAll("[data-bar-h]"));
@@ -5412,8 +5417,10 @@
           const btn = document.getElementById("btn-admin-toggle-sidebar");
           if (btn) btn.setAttribute("aria-expanded", String(!AppState.adminSidebarCollapsed));
         });
-        document.getElementById("btn-admin-to-public")?.addEventListener("click", () => { AppState.mode = "public"; window.location.hash = ""; signOut(); });
-        document.getElementById("btn-admin-logout")?.addEventListener("click", signOut);
+        const toPubBtn = document.getElementById("btn-admin-to-public");
+        if (toPubBtn && !toPubBtn._bound) { toPubBtn._bound = true; toPubBtn.addEventListener("click", () => { AppState.mode = "public"; window.location.hash = ""; signOut(); }); }
+        const logoutBtn = document.getElementById("btn-admin-logout");
+        if (logoutBtn && !logoutBtn._bound) { logoutBtn._bound = true; logoutBtn.addEventListener("click", signOut); }
         document.querySelectorAll("[data-chart-gran]").forEach((btn) => btn.addEventListener("click", () => { AppState.chartGranularity = btn.getAttribute("data-chart-gran"); render(); }));
         document.querySelectorAll("[data-open-booking]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); openBookingDetailModal(el.getAttribute("data-open-booking")); }));
         document.getElementById("btn-admin-sync-now")?.addEventListener("click", async () => {
@@ -5546,6 +5553,27 @@
         const app = document.getElementById("app");
         const legendOpen=!!document.querySelector("#map-legend-details[open]");
         if (AppState.mode === "admin") {
+          const existingShell = AppState.adminSession && document.querySelector ? document.querySelector(".admin-shell") : null;
+          const existingMain = existingShell && existingShell.querySelector ? existingShell.querySelector(".admin-main") : null;
+          if (existingShell && existingMain && existingShell.getAttribute("data-lang") === AppState.lang) {
+            existingShell.classList.toggle("is-collapsed", !!AppState.adminSidebarCollapsed);
+            existingShell.querySelectorAll(".admin-sidebar [data-admin-tab]").forEach((b) => {
+              b.classList.toggle("active", b.getAttribute("data-admin-tab") === AppState.adminTab);
+            });
+            const freshHtml = renderAdminShell();
+            const mainIdx = freshHtml.indexOf('<div class="admin-main">');
+            if (mainIdx !== -1) {
+              const innerStart = mainIdx + '<div class="admin-main">'.length;
+              const innerEnd = freshHtml.lastIndexOf("</div>");
+              const mainClose = freshHtml.lastIndexOf("</div>", innerEnd - 1);
+              if (mainClose > innerStart) {
+                existingMain.innerHTML = freshHtml.slice(innerStart, mainClose);
+                bindGlobalEvents();
+                bindAdminEvents();
+                return;
+              }
+            }
+          }
           app.innerHTML = AppState.adminSession ? renderAdminShell() : renderAdminLogin();
           bindGlobalEvents();
           bindAdminEvents();
