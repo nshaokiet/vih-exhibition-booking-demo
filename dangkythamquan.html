@@ -604,86 +604,83 @@
       .admin-topbar { padding: 12px 16px; }
     }
 
-    /* Public visitor experience — Refined Minimalist VIH Edition */
-    .visit{background:#fff;color:#1d1d1f;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere;--blue:#0050a0;--blue-deep:#003875;--sky:#1090d0;--orange:#f06020;--ink:#1d1d1f;--muted:#55555b;--hairline:rgba(0,0,0,.08);--surface:#f5f5f7;--soft-blue:#f0f6fc;--soft-blue-bd:#c8def5}
+    /* Public visitor experience — Apple-Inspired Minimalist VIH Edition */
+    .visit{background:#fff;color:#1d1d1f;--font-display:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;--font-text:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;font:400 17px/1.47 var(--font-text);letter-spacing:-.011em;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;--blue:#0050a0;--blue-deep:#003875;--sky:#1090d0;--orange:#f06020;--ink:#1d1d1f;--muted:#6e6e73;--hairline:rgba(0,0,0,.06);--surface:#f5f5f7;--soft-blue:#edf5fd;--soft-blue-bd:#c5ddf7}
     .visit :is(h1,h2,h3,p,dl,dd,figure){margin:0}
-    .visit :is(h1,h2,h3){color:inherit;line-height:1.14;letter-spacing:-.035em;text-wrap:balance}
-    .visit h2{font-size:clamp(30px,3.8vw,50px);font-weight:680}
-    .visit h3{font-size:clamp(22px,2.7vw,30px);font-weight:660}
-    .visit p{max-width:66ch;color:var(--muted);font-size:clamp(16px,1.45vw,19px);margin:14px 0 28px;text-wrap:pretty}
-    .visit :is(a,button,summary){cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--blue);transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+    .visit :is(h1,h2,h3){font-family:var(--font-display);color:var(--ink);line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+    .visit h2{font-size:clamp(28px,3.4vw,44px);font-weight:660;line-height:1.12;letter-spacing:-.028em}
+    .visit h2 .hl-accent{color:var(--blue)}
+    .visit h2 .hl-muted{color:var(--muted);font-weight:600}
+    .visit h3{font-size:clamp(22px,2.4vw,28px);font-weight:650;letter-spacing:-.024em}
+    .visit p{max-width:62ch;color:var(--muted);font-size:clamp(16px,1.35vw,18px);line-height:1.52;margin:12px 0 32px;text-wrap:pretty}
+    .visit :is(a,button,summary){cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--blue);transition:background-color .2s cubic-bezier(.25,.1,.25,1),border-color .2s ease,color .2s ease,transform .22s cubic-bezier(.25,.1,.25,1),box-shadow .22s ease,opacity .18s ease}
     .visit button{border:none;padding:0;background:none}
-    .visit :disabled{cursor:not-allowed;opacity:.48}
+    .visit :disabled{cursor:not-allowed;opacity:.45}
     .visit :focus-visible{outline:2.5px solid var(--sky);outline-offset:2px}
     .visit section[tabindex="-1"]:focus,.visit section[tabindex="-1"]:focus-visible{outline:none}
-    .visit :is(section,footer){padding:clamp(52px,6.8vw,100px) 0;scroll-margin-top:68px}
+    .visit :is(section,footer){padding:clamp(60px,7.2vw,108px) 0;scroll-margin-top:60px}
     .visit .wrap{width:min(1120px,90%);margin:auto}
     .visit .paper{background:var(--surface)}
     .visit .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .visit .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-bottom:28px}
-    .visit .section-head p{margin:10px 0 0}
-    .visit .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
-    .visit .kicker-dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
 
-    /* Sticky Frosted Header */
-    .visit .top{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hairline)}
-    .visit .top>.wrap{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:16px;font-size:14px;font-weight:550}
-    .visit .brand{width:124px;height:auto;transition:opacity .18s ease}
-    .visit .brand:hover{opacity:.86}
-    .visit nav{display:flex;align-items:center;gap:clamp(6px,2vw,28px)}
-    .visit nav a{color:var(--ink);padding:8px 12px;border-radius:999px;text-decoration:none;position:relative;font-weight:520}
-    .visit nav a:hover{background:rgba(0,80,160,.06);color:var(--blue);text-decoration:none}
-    .visit nav a.is-active{color:var(--blue);background:var(--soft-blue);font-weight:620}
-    .visit .langs{display:inline-flex;align-items:center;background:#efeff2;padding:3px;border-radius:999px;gap:2px}
-    .visit .langs button{min-height:34px;min-width:38px;padding:0 10px;border-radius:999px;color:#55555b;font-size:12.5px;font-weight:650}
+    /* Sticky Frosted Apple-Style Header */
+    .visit .top{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.80);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hairline)}
+    .visit .top>.wrap{display:flex;align-items:center;justify-content:space-between;min-height:58px;gap:16px;font-size:13.5px;font-weight:500}
+    .visit .brand{width:118px;height:auto;transition:opacity .18s ease}
+    .visit .brand:hover{opacity:.82}
+    .visit nav{display:flex;align-items:center;gap:clamp(8px,2.2vw,30px)}
+    .visit nav a{color:rgba(29,29,31,.82);padding:6px 8px;border-radius:8px;text-decoration:none;font-weight:500;letter-spacing:-.008em}
+    .visit nav a:hover{color:var(--ink);text-decoration:none}
+    .visit nav a.is-active{color:var(--blue);font-weight:620}
+    .visit .langs{display:inline-flex;align-items:center;background:#ececef;padding:3px;border-radius:999px;gap:2px}
+    .visit .langs button{min-height:30px;min-width:36px;padding:0 10px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:620}
     .visit .langs button:hover{color:var(--ink)}
-    .visit .langs [aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.10)}
+    .visit .langs [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.10)}
     .visit #menu{display:none;border-radius:10px;color:var(--ink)}
     .visit #menu:hover{background:var(--surface)}
 
     /* Editorial Hero */
-    .visit .cover{text-align:center;padding:clamp(44px,4.8vw,78px) 5% 0}
-    .visit .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--hairline);font-size:13px;font-weight:600;color:#424247;margin-bottom:18px}
-    .visit h1{font-size:clamp(30px,4.35vw,62px);font-weight:730;letter-spacing:-.04em;max-width:1040px;margin:auto}
-    .visit h1 strong{display:block;font-size:clamp(21px,2.35vw,32px);letter-spacing:-.022em;line-height:1.22;margin:14px 0 0;font-weight:600;color:var(--blue)}
-    .visit .cover p{margin:18px auto 26px;max-width:56ch}
-    .visit .cover .row{justify-content:center;gap:10px 22px;margin-bottom:36px}
-    .visit .pill{border-radius:999px;padding:12px 26px;background:var(--blue);color:#fff;font-weight:580;text-decoration:none;box-shadow:0 2px 10px rgba(0,80,160,.18)}
-    .visit .pill:hover:not(:disabled){background:var(--blue-deep);text-decoration:none;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,80,160,.24)}
-    .visit .pill:active:not(:disabled){transform:translateY(0)}
-    .visit .pill-secondary{border-radius:999px;padding:11px 22px;background:#fff;color:var(--ink);border:1px solid #d2d2d7;font-weight:560;text-decoration:none}
-    .visit .pill-secondary:hover:not(:disabled){border-color:#9a9aa1;background:var(--surface);text-decoration:none}
-    .visit .link-arrow{gap:5px;padding:8px 14px;border-radius:999px;font-weight:580;text-decoration:none}
-    .visit .link-arrow:hover{background:var(--soft-blue);text-decoration:none}
+    .visit .cover{text-align:center;padding:clamp(54px,6vw,92px) 5% 0}
+    .visit .hero-eyebrow{display:inline-block;font-family:var(--font-display);font-size:clamp(14px,1.2vw,17px);font-weight:600;letter-spacing:-.012em;color:var(--muted);margin-bottom:14px}
+    .visit h1{font-size:clamp(32px,4.5vw,60px);font-weight:700;letter-spacing:-.036em;line-height:1.08;max-width:980px;margin:auto;color:var(--ink)}
+    .visit h1 strong{display:block;font-size:clamp(22px,2.5vw,34px);letter-spacing:-.024em;line-height:1.18;margin:14px 0 0;font-weight:640;color:var(--blue)}
+    .visit .cover p{margin:18px auto 28px;max-width:52ch;font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:var(--muted)}
+    .visit .cover .row{justify-content:center;gap:12px 24px;margin-bottom:44px}
+    .visit .pill{border-radius:999px;padding:12px 26px;background:var(--blue);color:#fff;font-size:16px;font-weight:560;letter-spacing:-.01em;text-decoration:none}
+    .visit .pill:hover:not(:disabled){background:var(--blue-deep);text-decoration:none;transform:scale(1.015)}
+    .visit .pill:active:not(:disabled){transform:scale(.99)}
+    .visit .pill-secondary{border-radius:999px;padding:11px 22px;background:#fff;color:var(--ink);border:1px solid #d2d2d7;font-size:15.5px;font-weight:540;text-decoration:none}
+    .visit .pill-secondary:hover:not(:disabled){border-color:#a1a1a6;background:var(--surface);text-decoration:none}
+    .visit .link-arrow{gap:4px;padding:8px 14px;border-radius:999px;font-size:16.5px;font-weight:540;text-decoration:none}
+    .visit .link-arrow:hover{text-decoration:underline;text-underline-offset:3px}
     .visit .link-arrow .arr{display:inline-block;transition:transform .18s ease}
     .visit .link-arrow:hover .arr{transform:translateX(3px)}
-    .visit .ceremony-wrap{width:min(1360px,100%);margin:0 auto;padding:0 clamp(0px,2vw,24px)}
-    .visit .ceremony{width:100%;height:clamp(240px,38vw,540px);object-fit:cover;object-position:center 64%;border-radius:clamp(0px,1.5vw,24px);box-shadow:0 12px 36px rgba(0,0,0,.07)}
+    .visit .ceremony-wrap{width:min(1320px,94%);margin:0 auto}
+    .visit .ceremony{width:100%;height:clamp(240px,38vw,540px);object-fit:cover;object-position:center 64%;border-radius:clamp(16px,2vw,28px);box-shadow:0 20px 52px rgba(0,0,0,.08)}
 
     /* Photo Galleries */
-    .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,2.2vw,26px)}
-    .visit .photos button,.visit .map{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:20px;overflow:hidden;background:#e9e9ee;box-shadow:0 2px 10px rgba(0,0,0,.04);transition:transform .28s ease,box-shadow .28s ease}
-    .visit .photos button:hover,.visit .map:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,38,82,.10)}
-    .visit .photos img,.visit .map img{border-radius:20px;width:100%;height:auto;object-fit:cover;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
-    .visit .photos button:hover img,.visit .map:hover img{transform:scale(1.022)}
-    .visit .photo-cap{position:absolute;inset:auto 12px 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 13px;border-radius:12px;background:rgba(255,255,255,.90);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font-size:13.5px;font-weight:560;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.08);opacity:.94;transition:opacity .2s ease,background-color .2s ease}
-    .visit .photos button:hover .photo-cap,.visit .map:hover .photo-cap{opacity:1;background:rgba(255,255,255,.97)}
-    .visit .zoom-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:620;color:var(--blue);white-space:nowrap;flex-shrink:0}
+    .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,2.2vw,24px)}
+    .visit .photos button,.visit .map{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:24px;overflow:hidden;background:#e8e8ed;box-shadow:0 4px 20px rgba(0,0,0,.04);transition:transform .32s cubic-bezier(.25,.1,.25,1),box-shadow .32s ease}
+    .visit .photos button:hover,.visit .map:hover{transform:scale(1.012);box-shadow:0 18px 40px rgba(0,0,0,.10)}
+    .visit .photos img,.visit .map img{border-radius:24px;width:100%;height:auto;object-fit:cover;transition:transform .5s cubic-bezier(.25,.1,.25,1)}
+    .visit .photos button:hover img,.visit .map:hover img{transform:scale(1.025)}
+    .visit .photo-cap{position:absolute;inset:auto 14px 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 15px;border-radius:14px;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);color:var(--ink);font-size:13.5px;font-weight:560;text-align:left;box-shadow:0 2px 12px rgba(0,0,0,.06);opacity:.96}
+    .visit .zoom-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap;flex-shrink:0}
     .visit .office{grid-template-columns:repeat(2,1fr);align-items:stretch}
     .visit .office button{height:100%}
     .visit .office img{height:100%;aspect-ratio:4/3;object-fit:cover}
 
-    /* Visited Organizations Section (Clean Text-Only Cards) */
-    .visit .visited-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,20px)}
+    /* Visited Organizations Section (Apple Bento Cards) */
+    .visit .visited-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,20px)}
     .visit .visited-grid.is-single{grid-template-columns:minmax(0,560px)}
     .visit .visited-grid.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .visit .visited-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:20px 22px;border-radius:18px;background:#fff;border:1px solid var(--hairline);box-shadow:0 2px 10px rgba(0,38,82,.04);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-    .visit .visited-card:hover{transform:translateY(-2px);border-color:var(--soft-blue-bd);box-shadow:0 10px 26px rgba(0,38,82,.08)}
+    .visit .visited-card{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:24px 26px;border-radius:24px;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.04);transition:transform .28s cubic-bezier(.25,.1,.25,1),box-shadow .28s ease}
+    .visit .visited-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(0,0,0,.08)}
     .visit .visited-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .visit .visited-ico{width:36px;height:36px;border-radius:10px;background:var(--soft-blue);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-    .visit .visited-date{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
-    .visit .visited-name{color:var(--ink);font-size:clamp(16px,1.35vw,18px);font-weight:680;line-height:1.35;letter-spacing:-.015em}
-    .visit .visited-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#0e6245}
+    .visit .visited-ico{width:38px;height:38px;border-radius:12px;background:var(--soft-blue);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .visit .visited-date{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+    .visit .visited-name{font-family:var(--font-display);color:var(--ink);font-size:clamp(17px,1.45vw,20px);font-weight:650;line-height:1.28;letter-spacing:-.02em}
+    .visit .visited-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:580;color:#0e6245}
     .visit .visited-status-dot{width:7px;height:7px;border-radius:50%;background:#10b981}
 
     /* Interactive Floor Map & 20-Location Legend */
@@ -735,8 +732,7 @@
     @keyframes bkPulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.42)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
 
     .visit #booking{background:var(--surface)}
-    .visit .sheet{padding:clamp(22px,4vw,48px);background:#fff;border-radius:26px;border:1px solid var(--hairline);box-shadow:0 12px 40px rgba(0,38,82,.06);margin:auto;max-width:960px;position:relative;overflow:hidden}
-    .visit .sheet::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--blue) 0%,var(--sky) 70%,var(--orange) 100%)}
+    .visit .sheet{padding:clamp(24px,4.2vw,52px);background:#fff;border-radius:28px;box-shadow:0 8px 36px rgba(0,0,0,.05);margin:auto;max-width:960px;position:relative}
     .visit .sheet p,.visit footer p,.visit .bodycopy{font-size:15.5px;margin:10px 0 20px}
     .visit .bk-stage{animation:bkFadeSlide .32s cubic-bezier(.22,1,.36,1) both}
     .visit .booking-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:22px}
@@ -859,8 +855,9 @@
     .visit .confirm-box .row{justify-content:center;margin-top:8px}
 
     /* Lookup Section */
-    .visit .split{display:grid;grid-template-columns:1fr 1.85fr;align-items:start;gap:36px}
-    .visit .lookup-card{background:var(--surface);border:1px solid var(--hairline);border-radius:20px;padding:clamp(20px,3vw,30px)}
+    .visit .split{display:grid;grid-template-columns:1fr 1.75fr;align-items:start;gap:36px}
+    .visit #lookup h2{font-size:clamp(26px,2.8vw,36px)}
+    .visit .lookup-card{background:var(--surface);border-radius:24px;padding:clamp(22px,3.2vw,32px)}
     .visit .lookup-card .inputs{margin:0 0 16px}
     .visit .lookup-result{margin-top:18px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--hairline)}
     .visit .lookup-result.is-miss{background:#fff8f6;border-color:#f5c2b8;color:#8a2c17}
@@ -3435,7 +3432,7 @@
           </div></div>
           <main>
             <div class="cover" id="overview">
-              <div class="hero-eyebrow"><span class="kicker-dot" aria-hidden="true"></span><span>${say('Trung tâm Đổi mới sáng tạo <span style="white-space:nowrap">ĐHQG-HCM</span>','VNUHCM Innovation Hub')}</span></div>
+              <div class="hero-eyebrow">${say('Trung tâm Đổi mới sáng tạo <span style="white-space:nowrap">ĐHQG-HCM</span>','VNUHCM Innovation Hub')}</div>
               <h1>${vi
                 ? esc(titleText()).replace("Khoa học công nghệ","<span style='display:inline-block'>Khoa học công nghệ</span>").replace(esc('"Made by VNUHCM"'),'<strong>"Made by VNUHCM"</strong>')
                 : esc(titleText()).replace(esc('"Made by VNUHCM"')+" – ",'<strong>"Made by VNUHCM"</strong>').replace(esc('"Made by VNUHCM"')+" - ",'<strong>"Made by VNUHCM"</strong>')
@@ -3445,8 +3442,7 @@
             </div>
             <div class="ceremony-wrap"><img class="ceremony" fetchpriority="high" width="1366" height="911" src="assets/hero-ceremony.webp" alt="${say('Lễ cắt băng khai mạc triển lãm','Exhibition opening ceremony')}"></div>
             <section id="spaces" class="paper"><div class="wrap">
-              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Khu trưng bày","Galleries")}</span></div>
-              <h2>${spaces}</h2>
+              <h2><span class="hl-accent">${spaces}.</span> <span class="hl-muted">${say("Trải nghiệm công nghệ trực tiếp.","Hands-on research & technology.")}</span></h2>
               <p>${say("Từ khu trưng bày đến những buổi trải nghiệm cùng nhóm nghiên cứu. Nhấn vào từng ảnh để xem lớn.","From the exhibition galleries to hands-on demonstrations with researchers. Select any photo to enlarge.")}</p>
               <div class="photos">
                 ${picture("exhibition-entrance",say("Lối vào khu trưng bày","Gallery entrance"))}
@@ -3458,8 +3454,7 @@
               </div>
             </div></section>
             <section class="wrap">
-              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Cộng tác & trao đổi","Collaboration")}</span></div>
-              <h2>${say("Không gian làm việc","Working Space")}</h2>
+              <h2><span class="hl-accent">${say("Không gian làm việc.","Working Space.")}</span> <span class="hl-muted">${say("Nơi kết nối và đồng sáng tạo.","Built for collaboration.")}</span></h2>
               <p>${say("Khu làm việc và trao đổi nhóm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Work and collaboration areas at VNUHCM Innovation Hub.")}</p>
               <div class="photos office">
                 ${picture("workspace-reception",say("Quầy lễ tân khu làm việc","Workspace reception"))}
@@ -3469,8 +3464,7 @@
               </div>
             </section>
             <section id="visited" class="paper"><div class="wrap">
-              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Ghi nhận thực tế","Highlights")}</span></div>
-              <h2>${say("Các đơn vị đã tham quan","Visited Organizations")}</h2>
+              <h2><span class="hl-accent">${say("Đơn vị đã tham quan.","Visited Organizations.")}</span> <span class="hl-muted">${say("Những đoàn khách đã ghé thăm VIH.","Delegations welcomed at VIH.")}</span></h2>
               <p>${say("Các đoàn và đơn vị đã hoàn thành chuyến tham quan triển lãm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Delegations and organizations that have completed their visit to VNUHCM Innovation Hub.")}</p>
               ${visitedOrgs.length?`<div class="visited-grid ${visitedGridCls}">
                 ${visitedOrgs.map(org=>`
@@ -3486,8 +3480,7 @@
               </div>`:`<p class="bodycopy" style="color:var(--muted);">${say("Danh sách các đơn vị đã tham quan sẽ tự động cập nhật sau khi hoàn thành lịch hẹn.","Completed visiting organizations will appear here automatically.")}</p>`}
             </div></section>
             <section id="map"><div class="wrap">
-              <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Bản đồ tham quan","Wayfinding")}</span></div>
-              <h2>${floor}</h2>
+              <h2><span class="hl-accent">${floor}.</span> <span class="hl-muted">${say("Khám phá 20 trạm trưng bày.","Explore all 20 stations.")}</span></h2>
               <p>${say("Chạm sơ đồ để mở toàn màn hình. Dùng nút + để phóng to, sau đó kéo để xem từng vị trí.","Tap the map for full screen. Use + to zoom in, then drag to explore the 20 locations.")}</p>
               ${picture("floorplan-exhibition",floor+" · "+say("20 vị trí, danh sách bên dưới","20 locations listed below"),"map",say("Sơ đồ 20 vị trí trưng bày","Interactive map · 20 exhibition stations"))}
               <div class="map-card"><details id="map-legend-details"><summary><span class="summary-left"><span>${say("Chú giải 20 vị trí","All 20 locations")}</span><span class="count-pill">20</span></span></summary>
@@ -3501,8 +3494,7 @@
             <section id="booking" tabindex="-1"><div class="wrap"><div class="sheet">${bookingView()}</div></div></section>
             <section id="lookup" tabindex="-1" class="wrap split">
               <div>
-                <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Kiểm tra hồ sơ","Status")}</span></div>
-                <h2>${track}</h2>
+                <h2><span class="hl-accent">${track}.</span><br><span class="hl-muted">${say("Kiểm tra trong giây lát.","Check status anytime.")}</span></h2>
                 <p class="bodycopy">${say("Nhập mã đăng ký và email bạn đã dùng để kiểm tra trạng thái phê duyệt.","Enter your booking reference and registered email to check your approval status.")}</p>
               </div>
               <div class="lookup-card">
