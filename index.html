@@ -1836,9 +1836,27 @@
         }
       };
 
-      // Keep admin data and credentials in memory, isolated from v0.3 LocalStorage.
+      // Keep admin data in memory; store only short-lived session token in tab-scoped sessionStorage.
+      const SESSION_KEY = "vih_admin_session_v1";
       let dataset = {}, revision = 0, token = "", pending = false, reading = false;
       let attempt = null, generation = 0, savedMessage = "";
+      function readTabSession() {
+        try {
+          if (typeof sessionStorage === "undefined") return null;
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed.token !== "string" || parsed.token.length !== 72 || !parsed.session) return null;
+          return parsed;
+        } catch (_) { return null; }
+      }
+      function writeTabSession(tok, sess, tab) {
+        try {
+          if (typeof sessionStorage === "undefined") return;
+          if (!tok || !sess) { sessionStorage.removeItem(SESSION_KEY); return; }
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: tok, session: sess, tab: tab || "dashboard" }));
+        } catch (_) {}
+      }
       const say = (vi,en) => AppState.lang === "vi" ? vi : en;
       const StorageService = {
         get(key, fallback) {
@@ -1901,6 +1919,7 @@
       function signOut() {
         const previous = token;
         token = ""; revision = 0; generation++; pending = false;
+        writeTabSession("", null);
         AppState.adminSession = null; AppState.importPreview = null;
         dataset = {settings:SeedService.getOfficialDefaultSettings()};
         closeModal(); render();
@@ -5187,12 +5206,14 @@
             }
             token=r.token; revision=r.rev; dataset=r.data;
             if (typeof r.emailQuota === "number") syncState.emailQuota = r.emailQuota;
-            AppState.adminSession=r.session; render();
+            AppState.adminSession=r.session;
+            writeTabSession(token, AppState.adminSession, AppState.adminTab);
+            render();
           });
           return;
         }
 
-        document.querySelectorAll("[data-admin-tab]").forEach((btn) => btn.addEventListener("click", () => { AppState.adminTab = btn.getAttribute("data-admin-tab"); render(); }));
+        document.querySelectorAll("[data-admin-tab]").forEach((btn) => btn.addEventListener("click", () => { AppState.adminTab = btn.getAttribute("data-admin-tab"); writeTabSession(token, AppState.adminSession, AppState.adminTab); render(); }));
         document.getElementById("btn-admin-to-public")?.addEventListener("click", () => { AppState.mode = "public"; window.location.hash = ""; signOut(); });
         document.getElementById("btn-admin-logout")?.addEventListener("click", signOut);
         document.querySelectorAll("[data-chart-gran]").forEach((btn) => btn.addEventListener("click", () => { AppState.chartGranularity = btn.getAttribute("data-chart-gran"); render(); }));
@@ -5360,6 +5381,16 @@
         getState: () => AppState
       };
 
+      // Restore tab-scoped admin session across F5/reloads (validated immediately by refresh(true))
+      if (AppState.mode === "admin") {
+        const restored = readTabSession();
+        if (restored) {
+          token = restored.token;
+          AppState.adminSession = restored.session;
+          if (restored.tab) AppState.adminTab = restored.tab;
+          dataset = { settings: SeedService.getOfficialDefaultSettings(), bookings: [], slots: [], holidays: [], history: [], activity_logs: [], emails: [] };
+        }
+      }
       render();
       refresh(true);
       setInterval(()=>{
