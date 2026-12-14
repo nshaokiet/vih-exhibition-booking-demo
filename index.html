@@ -4823,7 +4823,9 @@
           const ratio=z/zoom,x=(box.scrollLeft+box.clientWidth/2)*ratio,y=(box.scrollTop+box.clientHeight/2)*ratio;
           zoom=z;
           const padW=Math.max(120,box.clientWidth-32),padH=Math.max(120,box.clientHeight-32);
-          img.style.width=Math.min(padW,padH*img.naturalWidth/img.naturalHeight)*z+"px";
+          const fitW=Math.min(padW,padH*img.naturalWidth/img.naturalHeight);
+          const baseW=z<=1?Math.min(fitW,img.naturalWidth):fitW;
+          img.style.width=baseW*z+"px";
           box.scrollTo(x-box.clientWidth/2,y-box.clientHeight/2);
           if(vZoom)vZoom.textContent=Math.round(zoom*100)+"%";
         }
