@@ -105,4 +105,8 @@ const sp3=sendMulti([8,10,13]);                  // +2h, +3h allowed
 assert(sp3.ok && sp3.booking.intervals.length===3 && sp3.booking.intervals[2].startTime==='13:00');
 assert(sentEmails.at(-1).body.includes('08:00 – 09:00, 10:00 – 11:00, 13:00 – 14:00'));
 assert.equal(sendMulti([8,10,12,14]).error,'slot'); // 4 slots denied
-console.log('PASS multi-slot rules (max 2 adjacent merged, max 3 spaced 2-3h, invalid combos denied)');
+// Multi-recipient admin notification (comma-separated VIH_ADMIN_NOTIFY_EMAIL)
+props.VIH_ADMIN_NOTIFY_EMAIL='admin@example.org, ptluyen.vih@vnuhcm.edu.vn';
+const multiNotify=sendMulti([15]);
+assert(multiNotify.ok && sentEmails.at(-1).to==='admin@example.org, ptluyen.vih@vnuhcm.edu.vn');
+console.log('PASS multi-slot rules (max 2 adjacent merged, max 3 spaced 2-3h, invalid combos denied) & multi-admin notify');
