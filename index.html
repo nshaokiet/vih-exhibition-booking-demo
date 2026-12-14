@@ -1009,6 +1009,32 @@
     .admin-shell .card-body{padding:24px 26px}
     .admin-shell .card-title{font-size:1.12rem;font-weight:700;letter-spacing:-.018em}
     .admin-shell .dashboard-grid{gap:24px}
+
+    /* Vibrant Operations & Staffing Table */
+    .ops-subtabs{display:inline-flex;gap:10px;flex-wrap:wrap;background:#fff;padding:6px;border-radius:999px;border:1px solid rgba(0,0,0,.06);box-shadow:0 4px 14px rgba(0,25,60,.05)}
+    .ops-subtabs .btn{border-radius:999px;padding:9px 18px;font-family:"SF Pro Display","Segoe UI Variable Display",-apple-system,sans-serif;font-weight:660;letter-spacing:-.01em}
+    .ops-subtabs .btn-primary{background:linear-gradient(135deg,#0050a0,#1090d0);box-shadow:0 6px 16px rgba(0,80,160,.25)}
+    .ops-card{font-family:"SF Pro Text","Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,sans-serif}
+    .ops-card .card-header{background:linear-gradient(135deg,#f4f9ff 0%,#ffffff 55%,#fff7f2 100%);border-bottom:1px solid rgba(0,80,160,.08)}
+    .ops-card .card-title{font-family:"SF Pro Display","Segoe UI Variable Display","Bahnschrift",-apple-system,sans-serif;font-size:1.28rem;font-weight:760;letter-spacing:-.024em;color:#003875}
+    .ops-table{border-collapse:separate;border-spacing:0;font-size:.89rem}
+    .ops-table thead th{background:linear-gradient(90deg,#00468f 0%,#0066be 55%,#1090d0 100%);color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display",-apple-system,sans-serif;font-size:.75rem;font-weight:720;letter-spacing:.06em;padding:14px;border:none}
+    .ops-table tbody td{padding:14px;border-bottom:1px solid #edf1f7;vertical-align:middle;transition:background-color .16s ease}
+    .ops-table tbody tr:nth-child(even) td{background:#f8fbff}
+    .ops-table tbody tr:hover td{background:#eaf4ff}
+    .ops-stt{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:#e8f2ff;color:#0050a0;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:760;font-size:.82rem;font-variant-numeric:tabular-nums}
+    .ops-date{font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:740;color:#003875;font-size:.94rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .ops-time{display:inline-block;padding:4px 11px;border-radius:999px;background:#fff2ea;color:#d94e0f;border:1px solid #ffd2b5;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:720;font-size:.81rem;font-variant-numeric:tabular-nums;margin:2px 0}
+    .ops-org{font-family:"SF Pro Display","Segoe UI Variable Display","Bahnschrift",-apple-system,sans-serif;font-weight:740;font-size:.97rem;color:#111827;letter-spacing:-.015em;line-height:1.35}
+    .ops-count{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#e6faf2;color:#047857;border:1px solid #a7f3d0;font-weight:720;font-size:.82rem;font-variant-numeric:tabular-nums}
+    .ops-lang{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;font-weight:680;font-size:.8rem;white-space:nowrap}
+    .ops-lang.is-en{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+    .ops-lang.is-vi{background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe}
+    .ops-pic{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#e0f7fa;color:#0e7490;border:1px solid #a5f3fc;font-weight:700;font-size:.81rem;white-space:nowrap}
+    .ops-guide{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;font-weight:700;font-size:.81rem;white-space:nowrap}
+    .ops-staff-day{border:1px solid rgba(0,80,160,.12);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(0,30,70,.05)}
+    .ops-staff-day-hd{padding:13px 18px;background:linear-gradient(90deg,#0050a0 0%,#1090d0 100%);color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:740;font-size:.98rem;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .ops-staff-day-pill{background:rgba(255,255,255,.22);color:#fff;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700}
     @media(max-width:1240px){.admin-shell .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:960px){.admin-shell{grid-template-columns:1fr}.admin-shell .admin-sidebar{position:static;height:auto;padding:12px}.admin-shell.is-collapsed .admin-sidebar{display:none}.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;gap:8px}.admin-nav-btn{font-size:13px;padding:10px 12px;min-height:44px}.admin-nav-left{gap:6px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:14px 16px}.admin-topbar{top:8px;margin:8px 16px 0;padding:12px 16px}.admin-shell .admin-content{padding:16px}}
   </style>
@@ -4211,8 +4237,20 @@
         const c13 = tr.col13;
         const records = getFilteredBookings().filter((b) => b.status !== "archived");
 
+        const langPill = (raw) => {
+          const txt = String(raw || "").trim();
+          if (!txt || txt === "—") return "—";
+          const isEn = /anh|english|\ben\b/i.test(txt);
+          return `<span class="ops-lang ${isEn ? "is-en" : "is-vi"}">${escapeHtml(txt)}</span>`;
+        };
+        const staffPill = (val, cls) => {
+          const txt = String(val || "").trim();
+          if (!txt || txt === "—") return `<span style="color:#9ca3af;">—</span>`;
+          return `<span class="${cls}">${escapeHtml(txt)}</span>`;
+        };
+
         const tableView = `
-          <div class="card">
+          <div class="card ops-card">
             <div class="card-header">
               <div>
                 <h2 class="card-title">${escapeHtml(tr.opsSpreadsheetTitle)} (${records.length})</h2>
@@ -4224,7 +4262,7 @@
               </div>
             </div>
             <div class="table-wrap">
-              <table class="data-table" style="min-width:1280px;">
+              <table class="data-table ops-table" style="min-width:1320px;">
                 <thead><tr>
                   <th>${escapeHtml(c13.stt)}</th><th>${escapeHtml(c13.date)}</th><th>${escapeHtml(c13.time)}</th>
                   <th>${escapeHtml(c13.org)}</th><th>${escapeHtml(c13.count)}</th><th>${escapeHtml(c13.lang)}</th>
@@ -4238,16 +4276,16 @@
                     const safeUrl = sanitizeHttpUrl(b.mediaLink);
                     return `
                       <tr>
-                        <td>${escapeHtml(b.sourceStt || String(idx + 1))}</td>
-                        <td style="white-space:nowrap;"><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong></td>
-                        <td style="white-space:nowrap;">${ints.map((i) => `<div>${timeLabel(i)}</div>`).join("")}</td>
-                        <td><strong>${escapeHtml(b.organizationName || b.fullName)}</strong><div style="font-size:0.73rem;color:var(--text-muted);">${ints.length > 1 ? `${ints.length} intervals` : ""}</div></td>
-                        <td style="white-space:nowrap;"><strong>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</strong></td>
-                        <td>${escapeHtml(b.visitorLanguageRaw || b.visitorLanguage || "—")}</td>
+                        <td><span class="ops-stt">${escapeHtml(b.sourceStt || String(idx + 1))}</span></td>
+                        <td style="white-space:nowrap;"><span class="ops-date">${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</span></td>
+                        <td style="white-space:nowrap;">${ints.map((i) => `<div><span class="ops-time">${timeLabel(i)}</span></div>`).join("")}</td>
+                        <td><div class="ops-org">${escapeHtml(b.organizationName || b.fullName)}</div><div style="font-size:0.73rem;color:var(--text-muted);">${ints.length > 1 ? `${ints.length} intervals` : ""}</div></td>
+                        <td style="white-space:nowrap;"><span class="ops-count">${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</span></td>
+                        <td>${langPill(b.visitorLanguageRaw || b.visitorLanguage)}</td>
                         <td>${escapeHtml(b.visitArea || "—")}</td>
                         <td>${escapeHtml(b.coordinatorLead || b.representativeName || "—")}</td>
-                        <td>${escapeHtml(b.pic || "—")}</td>
-                        <td>${escapeHtml(b.exhibitionGuide || "—")}</td>
+                        <td>${staffPill(b.pic, "ops-pic")}</td>
+                        <td>${staffPill(b.exhibitionGuide, "ops-guide")}</td>
                         <td>${escapeHtml(b.infoSource || "—")}</td>
                         <td>${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml((b.mediaLinkLabel || safeUrl).slice(0, 28))}</a>` : escapeHtml((b.mediaLink || "—").slice(0, 28))}</td>
                         <td>${escapeHtml(b.notes || "—")}</td>
@@ -4264,26 +4302,26 @@
 
         const staffDays = CalendarService.getDailyStaffSchedule();
         const staffView = `
-          <div class="card">
+          <div class="card ops-card">
             <div class="card-header"><h2 class="card-title">${escapeHtml(tr.opsStaffScheduleTitle)}</h2></div>
-            <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card-body" style="display:flex;flex-direction:column;gap:18px;">
               ${staffDays.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noUpcomingItems)}</p>` : staffDays.map((day) => `
-                <div style="border:1px solid var(--border-light);border-radius:var(--radius-sm);overflow:hidden;">
-                  <div style="padding:10px 14px;background:var(--navy-100);font-weight:700;color:var(--navy-900);display:flex;justify-content:space-between;">
+                <div class="ops-staff-day">
+                  <div class="ops-staff-day-hd">
                     <span>${escapeHtml(formatDisplayDate(day.date, AppState.lang))} (${day.date})</span>
-                    <span>${day.entries.length} ${escapeHtml(tr.unitSlots)}</span>
+                    <span class="ops-staff-day-pill">${day.entries.length} ${escapeHtml(tr.unitSlots)}</span>
                   </div>
-                  <div class="table-wrap"><table class="data-table">
+                  <div class="table-wrap"><table class="data-table ops-table">
                     <thead><tr><th>${escapeHtml(c13.time)}</th><th>${escapeHtml(c13.org)}</th><th>${escapeHtml(c13.count)}</th><th>${escapeHtml(c13.lang)}</th><th>${escapeHtml(c13.area)}</th><th>${escapeHtml(c13.pic)}</th><th>${escapeHtml(c13.guide)}</th><th></th></tr></thead>
                     <tbody>${day.entries.map(({ booking, interval }) => `
                       <tr>
-                        <td style="white-space:nowrap;"><strong>${timeLabel(interval)}</strong></td>
-                        <td><strong>${escapeHtml(booking.organizationName || booking.fullName)}</strong></td>
-                        <td>${escapeHtml(formatVisitorDisplay(booking, AppState.lang))}</td>
-                        <td><span class="badge badge-neutral">${escapeHtml(booking.visitorLanguage || "—")}</span></td>
+                        <td style="white-space:nowrap;"><span class="ops-time">${timeLabel(interval)}</span></td>
+                        <td><div class="ops-org">${escapeHtml(booking.organizationName || booking.fullName)}</div></td>
+                        <td style="white-space:nowrap;"><span class="ops-count">${escapeHtml(formatVisitorDisplay(booking, AppState.lang))}</span></td>
+                        <td>${langPill(booking.visitorLanguage)}</td>
                         <td>${escapeHtml(booking.visitArea || "—")}</td>
-                        <td><strong>${escapeHtml(booking.pic || "—")}</strong></td>
-                        <td><strong>${escapeHtml(booking.exhibitionGuide || "—")}</strong></td>
+                        <td>${staffPill(booking.pic, "ops-pic")}</td>
+                        <td>${staffPill(booking.exhibitionGuide, "ops-guide")}</td>
                         <td><button type="button" class="btn btn-secondary btn-sm" data-edit-record="${escapeHtml(booking.id)}">${escapeHtml(tr.btnEdit)}</button></td>
                       </tr>
                     `).join("")}</tbody>
@@ -4295,7 +4333,7 @@
         `;
 
         return `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="ops-subtabs">
             <button type="button" class="btn btn-sm ${AppState.opsSubTab === "table" ? "btn-primary" : "btn-secondary"}" data-ops-subtab="table">${ICONS.table} ${escapeHtml(tr.opsSubTabTable)}</button>
             <button type="button" class="btn btn-sm ${AppState.opsSubTab === "staff" ? "btn-primary" : "btn-secondary"}" data-ops-subtab="staff">${ICONS.users} ${escapeHtml(tr.opsSubTabStaff)}</button>
           </div>
