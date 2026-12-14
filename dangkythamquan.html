@@ -782,9 +782,7 @@
     .visit .day-other input[type=date]{margin:4px 0 0;padding:6px 8px;min-height:36px;border-radius:9px;border-color:#d8d8de;font-size:14px;background:var(--surface)}
     .visit .day-other input[type=date]:focus{background:#fff}
 
-    .visit .slot-hint{font-size:14px;color:var(--muted);margin:0 0 12px}
-    .visit .slot-rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-    .visit .slot-rule-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--soft-blue);border:1px solid var(--soft-blue-bd);color:var(--blue-deep);font-size:12.5px;font-weight:580}
+    .visit .slot-hint{font-size:14px;color:var(--muted);margin:0 0 18px}
     .visit .periods-stack{display:flex;flex-direction:column;gap:14px}
     .visit .period-card{padding:15px 16px 16px;border-radius:16px;background:#fafafc;border:1px solid var(--hairline);animation:bkFadeSlide .28s cubic-bezier(.22,1,.36,1) both}
     .visit .period-card.is-night{background:#f7f8fb;border-style:dashed}
@@ -3615,11 +3613,6 @@
               </div>
             </div>
             <p class="slot-hint">${approvalNotice()} ${say("Chỉ hiển thị các khung giờ sắp tới. (+1) là ngày kế tiếp.","Only upcoming time slots are shown. (+1) means the next day.")}</p>
-            <div class="slot-rules" aria-label="${say("Quy tắc chọn khung giờ","Slot selection rules")}">
-              <span class="slot-rule-chip">${say("1 khung giờ (60 phút)","1 slot (60 min)")}</span>
-              <span class="slot-rule-chip">${say("Tối đa 2 khung sát nhau (120 phút)","Up to 2 consecutive slots (120 min)")}</span>
-              <span class="slot-rule-chip">${say("Hoặc tối đa 3 khung cách nhau 2–3 tiếng","Or up to 3 slots spaced 2–3h apart")}</span>
-            </div>
             ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
             ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
             ${periods.length?`<div class="periods-stack">
