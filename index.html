@@ -626,11 +626,16 @@
     .visit .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
     /* Subtle Gray Minimalist Kinetic Arc & Footer Wave Motifs */
-    .visit .cover,.visit #visited,.visit #booking,.visit footer{position:relative;overflow:hidden}
+    .visit .cover,.visit #visited,.visit #map,.visit #booking,.visit footer{position:relative;overflow:hidden}
     .visit .cover>*,.visit footer>.wrap{position:relative;z-index:1}
-    .visit .cover::before,.visit #visited::before,.visit #booking::after{content:"";position:absolute;pointer-events:none;z-index:0;background-image:var(--motif-arc);background-repeat:no-repeat;background-size:contain}
-    .visit .cover::before{top:-50px;right:-50px;width:clamp(220px,28vw,380px);aspect-ratio:1;opacity:1}
+    .visit .cover{background-image:var(--motif-arc),var(--motif-arc);background-repeat:no-repeat;background-size:clamp(200px,24vw,330px) auto,clamp(190px,22vw,310px) auto;background-position:left -65px top 48%,right -60px bottom 60px}
+    .visit #map{background-image:var(--motif-arc),var(--motif-arc);background-repeat:no-repeat;background-size:clamp(210px,25vw,340px) auto,clamp(200px,24vw,320px) auto;background-position:right -60px top 60px,left -65px bottom 40px}
+    .visit .cover::before,.visit .cover::after,.visit #visited::before,.visit #map::before,.visit #map::after,.visit #booking::after{content:"";position:absolute;pointer-events:none;z-index:0;background-image:var(--motif-arc);background-repeat:no-repeat;background-size:contain}
+    .visit .cover::before{top:-48px;right:-46px;width:clamp(220px,28vw,380px);aspect-ratio:1;opacity:1}
+    .visit .cover::after{top:8px;left:-52px;width:clamp(210px,26vw,360px);aspect-ratio:1;transform:scaleX(-1) rotate(-8deg);opacity:.95}
     .visit #visited::before{top:-54px;right:-50px;width:clamp(200px,25vw,340px);aspect-ratio:1;transform:rotate(-16deg);opacity:.9}
+    .visit #map::before{top:36px;left:-54px;width:clamp(220px,26vw,360px);aspect-ratio:1;transform:scaleX(-1) rotate(12deg);opacity:1}
+    .visit #map::after{bottom:24px;right:-54px;width:clamp(225px,27vw,370px);aspect-ratio:1;transform:rotate(-16deg);opacity:1}
     .visit #booking::after{bottom:-54px;right:-48px;width:clamp(210px,26vw,350px);aspect-ratio:1;transform:rotate(-22deg);opacity:.9}
     .visit footer::before{content:"";position:absolute;inset:auto 0 -4px 0;height:clamp(160px,18vw,220px);pointer-events:none;z-index:0;background-image:var(--motif-wave);background-repeat:no-repeat;background-size:100% 100%;opacity:1}
 
