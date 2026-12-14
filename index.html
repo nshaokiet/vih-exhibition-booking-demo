@@ -612,13 +612,14 @@
     .visit h2 .hl-accent{color:var(--blue)}
     .visit h2 .hl-muted{color:var(--muted);font-weight:600}
     .visit h3{font-size:clamp(22px,2.4vw,28px);font-weight:650;letter-spacing:-.024em}
-    .visit p{max-width:62ch;color:var(--muted);font-size:clamp(16px,1.35vw,18px);line-height:1.52;margin:12px 0 32px;text-wrap:pretty}
+    .visit p{max-width:62ch;color:var(--muted);font-size:clamp(16px,1.35vw,18px);line-height:1.5;margin:10px 0 22px;text-wrap:pretty}
     .visit :is(a,button,summary){cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--blue);transition:background-color .2s cubic-bezier(.25,.1,.25,1),border-color .2s ease,color .2s ease,transform .22s cubic-bezier(.25,.1,.25,1),box-shadow .22s ease,opacity .18s ease}
     .visit button{border:none;padding:0;background:none}
     .visit :disabled{cursor:not-allowed;opacity:.45}
     .visit :focus-visible{outline:2.5px solid var(--sky);outline-offset:2px}
     .visit section[tabindex="-1"]:focus,.visit section[tabindex="-1"]:focus-visible{outline:none}
-    .visit :is(section,footer){padding:clamp(60px,7.2vw,108px) 0;scroll-margin-top:60px}
+    .visit section{padding:clamp(40px,4.6vw,64px) 0;scroll-margin-top:60px}
+    .visit footer{padding:clamp(36px,4.2vw,54px) 0;scroll-margin-top:60px}
     .visit .wrap{width:min(1120px,90%);margin:auto}
     .visit .paper{background:var(--surface)}
     .visit .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -640,12 +641,12 @@
     .visit #menu:hover{background:var(--surface)}
 
     /* Editorial Hero */
-    .visit .cover{text-align:center;padding:clamp(54px,6vw,92px) 5% 0}
-    .visit .hero-eyebrow{display:inline-block;font-family:var(--font-display);font-size:clamp(14px,1.2vw,17px);font-weight:600;letter-spacing:-.012em;color:var(--muted);margin-bottom:14px}
-    .visit h1{font-size:clamp(32px,4.5vw,60px);font-weight:700;letter-spacing:-.036em;line-height:1.08;max-width:980px;margin:auto;color:var(--ink)}
-    .visit h1 strong{display:block;font-size:clamp(22px,2.5vw,34px);letter-spacing:-.024em;line-height:1.18;margin:14px 0 0;font-weight:640;color:var(--blue)}
-    .visit .cover p{margin:18px auto 28px;max-width:52ch;font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:var(--muted)}
-    .visit .cover .row{justify-content:center;gap:12px 24px;margin-bottom:44px}
+    .visit .cover{text-align:center;padding:clamp(34px,4vw,58px) 5% 0}
+    .visit .hero-eyebrow{display:inline-block;font-family:var(--font-display);font-size:clamp(14px,1.2vw,16.5px);font-weight:600;letter-spacing:-.012em;color:var(--muted);margin-bottom:10px}
+    .visit h1{font-size:clamp(32px,4.5vw,58px);font-weight:700;letter-spacing:-.036em;line-height:1.08;max-width:980px;margin:auto;color:var(--ink)}
+    .visit h1 strong{display:block;font-size:clamp(22px,2.5vw,32px);letter-spacing:-.024em;line-height:1.18;margin:10px 0 0;font-weight:640;color:var(--blue)}
+    .visit .cover p{margin:14px auto 22px;max-width:52ch;font-size:clamp(16.5px,1.45vw,20px);line-height:1.45;color:var(--muted)}
+    .visit .cover .row{justify-content:center;gap:12px 24px;margin-bottom:28px}
     .visit .pill{border-radius:999px;padding:12px 26px;background:var(--blue);color:#fff;font-size:16px;font-weight:560;letter-spacing:-.01em;text-decoration:none}
     .visit .pill:hover:not(:disabled){background:var(--blue-deep);text-decoration:none;transform:scale(1.015)}
     .visit .pill:active:not(:disabled){transform:scale(.99)}
@@ -655,8 +656,8 @@
     .visit .link-arrow:hover{text-decoration:underline;text-underline-offset:3px}
     .visit .link-arrow .arr{display:inline-block;transition:transform .18s ease}
     .visit .link-arrow:hover .arr{transform:translateX(3px)}
-    .visit .ceremony-wrap{width:min(1320px,94%);margin:0 auto}
-    .visit .ceremony{width:100%;height:clamp(240px,38vw,540px);object-fit:cover;object-position:center 64%;border-radius:clamp(16px,2vw,28px);box-shadow:0 20px 52px rgba(0,0,0,.08)}
+    .visit .ceremony-wrap{width:min(1320px,94%);margin:0 auto;padding-bottom:clamp(28px,3.2vw,44px)}
+    .visit .ceremony{width:100%;height:clamp(240px,36vw,500px);object-fit:cover;object-position:center 64%;border-radius:clamp(16px,2vw,28px);box-shadow:0 20px 52px rgba(0,0,0,.08)}
 
     /* Photo Galleries */
     .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,2.2vw,24px)}
@@ -739,8 +740,8 @@
     @keyframes bkPulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.42)}50%{box-shadow:0 0 0 6px rgba(16,185,129,0)}}
 
     .visit #booking{background:var(--surface)}
-    .visit .sheet{padding:clamp(24px,4.2vw,52px);background:#fff;border-radius:28px;box-shadow:0 8px 36px rgba(0,0,0,.05);margin:auto;max-width:960px;position:relative}
-    .visit .sheet p,.visit footer p,.visit .bodycopy{font-size:15.5px;margin:10px 0 20px}
+    .visit .sheet{padding:clamp(22px,3.2vw,40px);background:#fff;border-radius:28px;box-shadow:0 8px 36px rgba(0,0,0,.05);margin:auto;max-width:960px;position:relative}
+    .visit .sheet p,.visit footer p,.visit .bodycopy{font-size:15.5px;margin:8px 0 16px}
     .visit .bk-stage{animation:bkFadeSlide .32s cubic-bezier(.22,1,.36,1) both}
     .visit .booking-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:22px}
     .visit .booking-head h3{font-size:clamp(23px,2.8vw,32px);font-weight:700;letter-spacing:-.03em}
