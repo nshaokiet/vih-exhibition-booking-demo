@@ -673,18 +673,18 @@
     .visit .office button{height:100%}
     .visit .office img{height:100%;aspect-ratio:4/3;object-fit:cover}
 
-    /* Visited Organizations Section */
-    .visit .visited-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
-    .visit .visited-grid.is-single{grid-template-columns:minmax(0,680px)}
+    /* Visited Organizations Section (Clean Text-Only Cards) */
+    .visit .visited-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,20px)}
+    .visit .visited-grid.is-single{grid-template-columns:minmax(0,560px)}
     .visit .visited-grid.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .visit .visited-card{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:20px;overflow:hidden;background:#dce4ef;cursor:pointer;text-align:left;box-shadow:0 4px 16px rgba(0,38,82,.08);transition:transform .28s ease,box-shadow .28s ease}
-    .visit .visited-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,38,82,.16)}
-    .visit .visited-card img{width:100%;height:100%;object-fit:cover;transition:transform .48s cubic-bezier(.2,.7,.2,1)}
-    .visit .visited-card:hover img{transform:scale(1.03)}
-    .visit .visited-badge{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--blue);font-size:12.5px;font-weight:650;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-    .visit .visited-overlay{position:absolute;inset:auto 0 0 0;z-index:2;padding:44px 18px 16px;background:linear-gradient(to top,rgba(0,22,48,.88) 0%,rgba(0,22,48,.52) 55%,rgba(0,22,48,0) 100%);display:flex;flex-direction:column;gap:4px}
-    .visit .visited-name{color:#fff;font-size:clamp(16px,1.45vw,19px);font-weight:700;line-height:1.28;letter-spacing:-.015em;text-shadow:0 1px 6px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .visit .visited-meta{color:rgba(255,255,255,.86);font-size:13px;font-weight:520;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .visit .visited-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:20px 22px;border-radius:18px;background:#fff;border:1px solid var(--hairline);box-shadow:0 2px 10px rgba(0,38,82,.04);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+    .visit .visited-card:hover{transform:translateY(-2px);border-color:var(--soft-blue-bd);box-shadow:0 10px 26px rgba(0,38,82,.08)}
+    .visit .visited-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .visit .visited-ico{width:36px;height:36px;border-radius:10px;background:var(--soft-blue);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .visit .visited-date{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+    .visit .visited-name{color:var(--ink);font-size:clamp(16px,1.35vw,18px);font-weight:680;line-height:1.35;letter-spacing:-.015em}
+    .visit .visited-status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#0e6245}
+    .visit .visited-status-dot{width:7px;height:7px;border-radius:50%;background:#10b981}
 
     /* Interactive Floor Map & 20-Location Legend */
     .visit .map{border:1px solid var(--hairline);background:#fff}
@@ -3388,13 +3388,6 @@
         return `${formatDisplayDate(first.date, AppState.lang)} · ${times} UTC+7 · ${slots.length} ${say("khung giờ","slots")} (${slots.length * 60} ${say("phút","min")})`;
       }
       const approvalNotice = () => say("Chọn khung giờ để gửi yêu cầu. Lịch chỉ được xác nhận sau khi VIH duyệt.","Choosing time slot(s) submits a request. Your visit is confirmed only after VIH approval.");
-      const VISITED_COVER = "assets/visited-cover.webp";
-      const VISITED_ALBUM = [
-        { src: "assets/visited-photo-1.webp", vi: "Đoàn khách chụp ảnh lưu niệm tại khu triển lãm", en: "Delegation group photo at the exhibition" },
-        { src: "assets/visited-photo-2.webp", vi: "Đoàn tham quan tiến vào không gian trưng bày", en: "Delegation entering the exhibition hall" },
-        { src: "assets/visited-photo-3.webp", vi: "Tham quan các gian trưng bày công nghệ", en: "Exploring technology exhibition booths" },
-        { src: "assets/visited-photo-4.webp", vi: "Trải nghiệm trình diễn robot cùng nhóm nghiên cứu", en: "Hands-on robot demonstration with researchers" }
-      ];
       function getVisitedOrganizations() {
         const out = [], seen = new Set();
         let src = null;
@@ -3414,13 +3407,6 @@
             seen.add(key);
             out.push({ id: b.id || key, organizationName: org, visitDate: b.visitDate || "" });
           }
-        }
-        if (!out.length) {
-          out.push({
-            id: "featured_eureka_xxviii",
-            organizationName: say("Đoàn thí sinh & giảng viên Vòng chung kết Euréka lần XXVIII", "Euréka XXVIII Finalists & Faculty Delegation"),
-            visitDate: ""
-          });
         }
         return out;
       }
@@ -3485,19 +3471,19 @@
             <section id="visited" class="paper"><div class="wrap">
               <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Ghi nhận thực tế","Highlights")}</span></div>
               <h2>${say("Các đơn vị đã tham quan","Visited Organizations")}</h2>
-              <p>${say("Các đoàn và đơn vị đã hoàn thành chuyến tham quan triển lãm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM. Nhấn vào từng ảnh để xem thêm hình ảnh hoạt động.","Delegations and organizations that have completed their visit to VNUHCM Innovation Hub. Select a card to view more photos from the visit.")}</p>
-              <div class="visited-grid ${visitedGridCls}">
+              <p>${say("Các đoàn và đơn vị đã hoàn thành chuyến tham quan triển lãm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Delegations and organizations that have completed their visit to VNUHCM Innovation Hub.")}</p>
+              ${visitedOrgs.length?`<div class="visited-grid ${visitedGridCls}">
                 ${visitedOrgs.map(org=>`
-                  <button type="button" class="visited-card" data-visited-org="${esc(org.organizationName)}" aria-label="${esc(org.organizationName)} · ${say("Xem thêm ảnh","View more photos")}">
-                    <img src="${VISITED_COVER}" alt="${esc(org.organizationName)}" loading="lazy" decoding="async">
-                    <span class="visited-badge" aria-hidden="true">${VISITED_ALBUM.length} ${say("ảnh","photos")} ↗</span>
-                    <span class="visited-overlay">
-                      <span class="visited-name">${esc(org.organizationName)}</span>
-                      <span class="visited-meta">${org.visitDate?`<span>${dateLabel(org.visitDate)}</span><span>·</span>`:""}<span>${say("Nhấn để xem thêm hình ảnh","Select to view visit gallery")}</span></span>
-                    </span>
-                  </button>
+                  <article class="visited-card">
+                    <div class="visited-top">
+                      <span class="visited-ico" aria-hidden="true">${ICONS.building}</span>
+                      ${org.visitDate?`<span class="visited-date">${dateLabel(org.visitDate)}</span>`:""}
+                    </div>
+                    <div class="visited-name">${esc(org.organizationName)}</div>
+                    <div class="visited-status"><span class="visited-status-dot" aria-hidden="true"></span><span>${say("Đã hoàn thành tham quan","Visit completed")}</span></div>
+                  </article>
                 `).join("")}
-              </div>
+              </div>`:`<p class="bodycopy" style="color:var(--muted);">${say("Danh sách các đơn vị đã tham quan sẽ tự động cập nhật sau khi hoàn thành lịch hẹn.","Completed visiting organizations will appear here automatically.")}</p>`}
             </div></section>
             <section id="map"><div class="wrap">
               <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span><span>${say("Bản đồ tham quan","Wayfinding")}</span></div>
@@ -5018,12 +5004,6 @@
           }
         }
         each("[data-photo]",el=>openPhotoEl(el));
-        each("[data-visited-org]",el=>{
-          viewerPrefix=el.dataset.visitedOrg||"";
-          viewerShowThumbs=true;
-          viewerSlides=VISITED_ALBUM.map(item=>({src:item.src,alt:say(item.vi,item.en),caption:say(item.vi,item.en)}));
-          showSlide(0);
-        });
         on("viewer-prev","click",()=>{if(viewerSlides.length>1)showSlide(viewerIdx-1);});
         on("viewer-next","click",()=>{if(viewerSlides.length>1)showSlide(viewerIdx+1);});
         each("[data-scale]",el=>resize(el.dataset.scale==="0"?1:Math.max(1,Math.min(8,zoom*1.5**Number(el.dataset.scale)))));
