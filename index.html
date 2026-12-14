@@ -1022,21 +1022,23 @@
     .ops-card{font-family:"SF Pro Text","Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,sans-serif}
     .ops-card .card-header{background:linear-gradient(135deg,#f4f9ff 0%,#ffffff 55%,#fff7f2 100%);border-bottom:1px solid rgba(0,80,160,.08)}
     .ops-card .card-title{font-family:"SF Pro Display","Segoe UI Variable Display","Bahnschrift",-apple-system,sans-serif;font-size:1.28rem;font-weight:760;letter-spacing:-.024em;color:#003875}
-    .ops-table{border-collapse:separate;border-spacing:0;font-size:.89rem}
-    .ops-table thead th{background:linear-gradient(90deg,#00468f 0%,#0066be 55%,#1090d0 100%);color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display",-apple-system,sans-serif;font-size:.75rem;font-weight:720;letter-spacing:.06em;padding:14px;border:none}
-    .ops-table tbody td{padding:14px;border-bottom:1px solid #edf1f7;vertical-align:middle;transition:background-color .16s ease}
+    .ops-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.78rem;table-layout:auto}
+    .ops-table thead th{background:linear-gradient(90deg,#00468f 0%,#0066be 55%,#1090d0 100%);color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display",-apple-system,sans-serif;font-size:.66rem;font-weight:720;letter-spacing:.03em;line-height:1.25;padding:9px 6px;border:none;white-space:normal;vertical-align:middle;text-wrap:balance}
+    .ops-table tbody td{padding:9px 6px;border-bottom:1px solid #edf1f7;line-height:1.35;vertical-align:middle;word-break:break-word;transition:background-color .16s ease}
     .ops-table tbody tr:nth-child(even) td{background:#f8fbff}
     .ops-table tbody tr:hover td{background:#eaf4ff}
-    .ops-stt{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:#e8f2ff;color:#0050a0;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:760;font-size:.82rem;font-variant-numeric:tabular-nums}
-    .ops-date{font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:740;color:#003875;font-size:.94rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-    .ops-time{display:inline-block;padding:4px 11px;border-radius:999px;background:#fff2ea;color:#d94e0f;border:1px solid #ffd2b5;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:720;font-size:.81rem;font-variant-numeric:tabular-nums;margin:2px 0}
-    .ops-org{font-family:"SF Pro Display","Segoe UI Variable Display","Bahnschrift",-apple-system,sans-serif;font-weight:740;font-size:.97rem;color:#111827;letter-spacing:-.015em;line-height:1.35}
-    .ops-count{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#e6faf2;color:#047857;border:1px solid #a7f3d0;font-weight:720;font-size:.82rem;font-variant-numeric:tabular-nums}
-    .ops-lang{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;font-weight:680;font-size:.8rem;white-space:nowrap}
+    .ops-stt{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:#e8f2ff;color:#0050a0;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:760;font-size:.73rem;font-variant-numeric:tabular-nums}
+    .ops-date{font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:740;color:#003875;font-size:.79rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .ops-time{display:inline-block;padding:2px 7px;border-radius:999px;background:#fff2ea;color:#d94e0f;border:1px solid #ffd2b5;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:720;font-size:.72rem;font-variant-numeric:tabular-nums;margin:1px 0}
+    .ops-org{font-family:"SF Pro Display","Segoe UI Variable Display","Bahnschrift",-apple-system,sans-serif;font-weight:740;font-size:.82rem;color:#111827;letter-spacing:-.012em;line-height:1.28;min-width:105px}
+    .ops-count{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#e6faf2;color:#047857;border:1px solid #a7f3d0;font-weight:720;font-size:.72rem;font-variant-numeric:tabular-nums}
+    .ops-lang{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-weight:680;font-size:.72rem;white-space:normal;text-align:center}
     .ops-lang.is-en{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
     .ops-lang.is-vi{background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe}
-    .ops-pic{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#e0f7fa;color:#0e7490;border:1px solid #a5f3fc;font-weight:700;font-size:.81rem;white-space:nowrap}
-    .ops-guide{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;font-weight:700;font-size:.81rem;white-space:nowrap}
+    .ops-pic{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#e0f7fa;color:#0e7490;border:1px solid #a5f3fc;font-weight:700;font-size:.72rem;white-space:normal;text-align:center}
+    .ops-guide{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;font-weight:700;font-size:.72rem;white-space:normal;text-align:center}
+    .ops-table .badge{font-size:.7rem;padding:3px 7px;white-space:normal;text-align:center}
+    .ops-table .btn-sm{padding:4px 10px;font-size:.73rem}
     .ops-staff-day{border:1px solid rgba(0,80,160,.12);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(0,30,70,.05)}
     .ops-staff-day-hd{padding:13px 18px;background:linear-gradient(90deg,#0050a0 0%,#1090d0 100%);color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:740;font-size:.98rem;display:flex;justify-content:space-between;align-items:center;gap:12px}
     .ops-staff-day-pill{background:rgba(255,255,255,.22);color:#fff;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700}
@@ -4267,7 +4269,7 @@
               </div>
             </div>
             <div class="table-wrap">
-              <table class="data-table ops-table" style="min-width:1320px;">
+              <table class="data-table ops-table">
                 <thead><tr>
                   <th>${escapeHtml(c13.stt)}</th><th>${escapeHtml(c13.date)}</th><th>${escapeHtml(c13.time)}</th>
                   <th>${escapeHtml(c13.org)}</th><th>${escapeHtml(c13.count)}</th><th>${escapeHtml(c13.lang)}</th>
