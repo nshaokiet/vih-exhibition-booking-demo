@@ -692,6 +692,7 @@
     .visit .visited-status-dot{width:7px;height:7px;border-radius:50%;background:#10b981}
 
     /* Interactive Floor Map & 20-Location Legend */
+    .visit #map h2{margin-bottom:20px}
     .visit .map{border:1px solid var(--hairline);background:#fff}
     .visit .map-card{background:#fff;border:1px solid var(--hairline);border-radius:20px;margin-top:20px;overflow:hidden}
     .visit .map-card details{width:100%}
@@ -3529,7 +3530,6 @@
             </div></section>
             <section id="map"><div class="wrap">
               <h2><span class="hl-accent">${floor}.</span> <span class="hl-muted">${say("Khám phá 20 trạm trưng bày.","Explore all 20 stations.")}</span></h2>
-              <p>${say("Chạm sơ đồ để mở toàn màn hình. Dùng nút + để phóng to, sau đó kéo để xem từng vị trí.","Tap the map for full screen. Use + to zoom in, then drag to explore the 20 locations.")}</p>
               ${picture("floorplan-exhibition",floor+" · "+say("20 vị trí, danh sách bên dưới","20 locations listed below"),"map",say("Sơ đồ 20 vị trí trưng bày","Interactive map · 20 exhibition stations"))}
               <div class="map-card"><details id="map-legend-details"><summary><span class="summary-left"><span>${say("Chú giải 20 vị trí","All 20 locations")}</span><span class="count-pill">20</span></span></summary>
                 <div class="legend-body">
