@@ -1041,6 +1041,7 @@
     .ops-lang.is-vi{background:#f5f3fb;color:#5a4496;border:1px solid #e2dcf5}
     .ops-pic{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#eff7f9;color:#1c6173;border:1px solid #d3eaf0;font-weight:640;font-size:.72rem;white-space:normal;text-align:center}
     .ops-guide{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#fdf8ec;color:#8a5d19;border:1px solid #f1e3c2;font-weight:640;font-size:.72rem;white-space:normal;text-align:center}
+    .ops-dash{display:inline-block;text-align:center;font-weight:750;color:#475569;font-size:.96rem;line-height:1}
     .ops-table .badge{font-size:.7rem;padding:3px 7px;white-space:normal;text-align:center}
     .ops-table .btn-sm{padding:4px 10px;font-size:.73rem}
     .ops-staff-day{border:1px solid #e5ebf2;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(0,25,60,.035)}
@@ -4248,15 +4249,20 @@
         const c13 = tr.col13;
         const records = getFilteredBookings().filter((b) => b.status !== "archived");
 
+        const emptyDash = `<span class="ops-dash">—</span>`;
+        const cellOrDash = (val) => {
+          const txt = String(val || "").trim();
+          return (!txt || txt === "—") ? emptyDash : escapeHtml(txt);
+        };
         const langPill = (raw) => {
           const txt = String(raw || "").trim();
-          if (!txt || txt === "—") return "—";
+          if (!txt || txt === "—") return emptyDash;
           const isEn = /anh|english|\ben\b/i.test(txt);
           return `<span class="ops-lang ${isEn ? "is-en" : "is-vi"}">${escapeHtml(txt)}</span>`;
         };
         const staffPill = (val, cls) => {
           const txt = String(val || "").trim();
-          if (!txt || txt === "—") return `<span style="color:#9ca3af;">—</span>`;
+          if (!txt || txt === "—") return emptyDash;
           return `<span class="${cls}">${escapeHtml(txt)}</span>`;
         };
 
@@ -4293,13 +4299,13 @@
                         <td><div class="ops-org">${escapeHtml(b.organizationName || b.fullName)}</div><div style="font-size:0.73rem;color:var(--text-muted);">${ints.length > 1 ? `${ints.length} intervals` : ""}</div></td>
                         <td style="white-space:nowrap;"><span class="ops-count">${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</span></td>
                         <td>${langPill(b.visitorLanguageRaw || b.visitorLanguage)}</td>
-                        <td>${escapeHtml(b.visitArea || "—")}</td>
-                        <td>${escapeHtml(b.coordinatorLead || b.representativeName || "—")}</td>
+                        <td>${cellOrDash(b.visitArea)}</td>
+                        <td>${cellOrDash(b.coordinatorLead || b.representativeName)}</td>
                         <td>${staffPill(b.pic, "ops-pic")}</td>
                         <td>${staffPill(b.exhibitionGuide, "ops-guide")}</td>
-                        <td>${escapeHtml(b.infoSource || "—")}</td>
-                        <td>${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml((b.mediaLinkLabel || safeUrl).slice(0, 28))}</a>` : escapeHtml((b.mediaLink || "—").slice(0, 28))}</td>
-                        <td>${escapeHtml(b.notes || "—")}</td>
+                        <td>${cellOrDash(b.infoSource)}</td>
+                        <td>${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml((b.mediaLinkLabel || safeUrl).slice(0, 28))}</a>` : cellOrDash((b.mediaLink || "").slice(0, 28))}</td>
+                        <td>${cellOrDash(b.notes)}</td>
                         <td>${renderStatusBadge(b.status)}</td>
                         <td style="white-space:nowrap;"><button type="button" class="btn btn-secondary btn-sm" data-edit-record="${escapeHtml(b.id)}">${escapeHtml(tr.btnEdit)}</button></td>
                       </tr>
@@ -4330,7 +4336,7 @@
                         <td><div class="ops-org">${escapeHtml(booking.organizationName || booking.fullName)}</div></td>
                         <td style="white-space:nowrap;"><span class="ops-count">${escapeHtml(formatVisitorDisplay(booking, AppState.lang))}</span></td>
                         <td>${langPill(booking.visitorLanguage)}</td>
-                        <td>${escapeHtml(booking.visitArea || "—")}</td>
+                        <td>${cellOrDash(booking.visitArea)}</td>
                         <td>${staffPill(booking.pic, "ops-pic")}</td>
                         <td>${staffPill(booking.exhibitionGuide, "ops-guide")}</td>
                         <td><button type="button" class="btn btn-secondary btn-sm" data-edit-record="${escapeHtml(booking.id)}">${escapeHtml(tr.btnEdit)}</button></td>
