@@ -3680,7 +3680,6 @@
                 <label class="day-other"><span>${say("Ngày khác","Other date")}</span><input type="date" min="${today}" max="9999-12-30" value="${esc(day)}" id="day" aria-label="${say("Ngày tham quan","Visit date")}"></label>
               </div>
             </div>
-            <p class="slot-hint">${approvalNotice()} ${say("Chỉ hiển thị các khung giờ sắp tới. (+1) là ngày kế tiếp.","Only upcoming time slots are shown. (+1) means the next day.")}</p>
             ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
             ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
             ${periods.length?`<div class="periods-stack">
