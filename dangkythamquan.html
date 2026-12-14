@@ -987,9 +987,13 @@
     .admin-nav-btn.active{background:linear-gradient(135deg,#0050a0,#0c68c4);color:#fff!important;border-color:transparent;transform:scale(1.025) translateX(6px);opacity:1;box-shadow:0 8px 20px rgba(0,80,160,.26);animation:navPop .34s cubic-bezier(.22,1,.36,1) both;z-index:2;position:relative}
     .admin-nav-btn.active .nav-count{background:rgba(255,255,255,.22);color:#fff}
     .admin-nav-btn:not(.active) .nav-count{background:#edf4ff;color:#0050a0}
-    .admin-sidebar-footer{margin-top:auto;padding:10px 12px;gap:6px;border:1px solid rgba(0,0,0,.055);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(0,25,60,.04)}
-    .admin-sidebar-footer div{color:#45454a!important}
-    .admin-sidebar-footer #btn-admin-logout{color:#a02020!important;border-color:#ebc7c7!important}
+    .admin-sidebar-footer{margin-top:auto;padding:10px 12px;gap:6px;border:1px solid rgba(0,0,0,.055);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(0,25,60,.04);text-align:center;align-items:center}
+    .admin-sidebar-footer div{color:#45454a!important;text-align:center}
+    .admin-sidebar-footer .btn{width:100%;justify-content:center;padding:5px 10px;font-size:.74rem;min-height:30px}
+    .admin-sidebar-footer #btn-admin-to-public{background:#f5f5f7!important;color:#0050a0!important;border-color:rgba(0,80,160,.16)!important}
+    .admin-sidebar-footer #btn-admin-to-public:hover{background:#edf5fd!important}
+    .admin-sidebar-footer #btn-admin-logout{background:#fff5f5!important;color:#b42318!important;border-color:#f3c6c6!important}
+    .admin-sidebar-footer #btn-admin-logout:hover{background:#fee2e2!important}
     .admin-topbar{position:sticky;top:12px;z-index:30;margin:14px 26px 0;border-radius:22px;padding:16px 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 28px rgba(0,25,60,.07)}
     .admin-topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
     .admin-sidebar-toggle{width:42px;height:42px;border-radius:14px;border:1px solid rgba(0,0,0,.08);background:#f5f5f7;color:#1d1d1f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s cubic-bezier(.22,1,.36,1)}
@@ -3923,12 +3927,12 @@
                 `).join("")}
               </nav>
               <div class="admin-sidebar-footer">
-                <div style="font-size:0.78rem;color:#9CB6D4;">
-                  <div style="font-weight:700;color:#fff;">${escapeHtml(say(AppState.adminSession.name,"VIH Administrator"))}</div>
-                  <div>@${escapeHtml(AppState.adminSession.username || AppState.adminSession.email)}</div>
+                <div style="font-size:0.74rem;line-height:1.35;">
+                  <div style="font-weight:700;">${escapeHtml(say(AppState.adminSession.name,"VIH Administrator"))}</div>
+                  <div style="opacity:.75;">@${escapeHtml(AppState.adminSession.username || AppState.adminSession.email)}</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-to-public" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);">← ${escapeHtml(tr.btnBackPublic)}</button>
-                <button type="button" class="btn btn-outline-danger btn-sm" id="btn-admin-logout" style="background:transparent;color:#FEB2B2;border-color:rgba(254,178,178,0.4);">${ICONS.logout} ${escapeHtml(tr.btnLogout)}</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-to-public">← ${escapeHtml(tr.btnBackPublic)}</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" id="btn-admin-logout">${ICONS.logout} ${escapeHtml(tr.btnLogout)}</button>
               </div>
             </aside>
             <div class="admin-main">
