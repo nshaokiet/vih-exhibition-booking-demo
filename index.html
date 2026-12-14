@@ -873,16 +873,27 @@
     .visit .lookup-ref-code{font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--blue-deep)}
     .visit .lookup-meta{font-size:14.5px;color:var(--muted);margin:0}
 
-    /* Footer */
-    .visit footer{border-top:1px solid var(--hairline)}
-    .visit footer .wrap{display:flex;justify-content:space-between;gap:28px 40px;flex-wrap:wrap}
-    .visit footer .footer-col{max-width:460px}
-    .visit footer a{margin-right:18px;font-weight:560}
-    .visit footer .footer-org{margin:14px 0 0;line-height:1.65;color:var(--muted);font-size:15.5px}
-    .visit footer .footer-contact{margin:10px 0 0;line-height:1.7;color:var(--muted);font-size:15.5px}
-    .visit footer .footer-contact a{display:inline;min-height:0;margin-right:0;color:var(--blue);text-decoration:none}
-    .visit footer .footer-contact a:hover{text-decoration:underline}
-    .visit footer .footer-links{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:8px}
+    /* Footer — Apple-Style 3-Column Minimalist Layout */
+    .visit footer{border-top:1px solid var(--hairline);background:var(--surface);padding:clamp(36px,4vw,52px) 0 clamp(24px,3vw,34px)}
+    .visit .footer-grid{display:grid;grid-template-columns:1.35fr 1fr .85fr;gap:28px 40px;align-items:start}
+    .visit .footer-heading{font-family:var(--font-display);font-size:13px;font-weight:660;letter-spacing:-.005em;color:var(--ink);margin:0 0 12px}
+    .visit .footer-org-name{font-family:var(--font-display);font-size:15px;font-weight:640;color:var(--ink);margin:14px 0 4px;line-height:1.35}
+    .visit .footer-org-sub{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0}
+    .visit .footer-contact-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+    .visit .footer-contact-list li{display:flex;align-items:center;gap:9px;color:var(--muted);line-height:1.4}
+    .visit .footer-contact-list .fc-ico{width:24px;height:24px;border-radius:7px;background:#fff;border:1px solid var(--hairline);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .visit .footer-contact-list .fc-ico svg{width:13px;height:13px}
+    .visit .footer-contact-list .fc-name{color:var(--ink);font-weight:580}
+    .visit .footer-contact-list a{display:inline;min-height:0;margin:0;color:var(--blue);font-weight:540;text-decoration:none}
+    .visit .footer-contact-list a:hover{text-decoration:underline;text-underline-offset:2px}
+    .visit .footer-nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+    .visit .footer-nav-list a{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin:0;font-size:14px;font-weight:520;color:#424247;text-decoration:none}
+    .visit .footer-nav-list a:hover{color:var(--blue);text-decoration:none}
+    .visit .footer-nav-list a .f-arr{opacity:.5;transition:transform .16s ease,opacity .16s ease}
+    .visit .footer-nav-list a:hover .f-arr{opacity:1;transform:translateX(2px)}
+    .visit .footer-bottom{margin-top:28px;padding-top:18px;border-top:1px solid rgba(0,0,0,.08);display:flex;align-items:flex-start;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;font-size:12.5px;line-height:1.55;color:#86868b}
+    .visit .footer-bottom p{margin:0;font-size:12.5px;color:#86868b;max-width:72ch}
+    .visit .footer-copy{white-space:nowrap;font-weight:520;color:#6e6e73}
 
     @media(max-width:850px){
       .visit .top>.wrap{gap:6px}
@@ -899,9 +910,10 @@
       .visit .ceremony-wrap{padding:0}
       .visit .legend{grid-template-columns:1fr}
       .visit .visited-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .visit .footer-grid{grid-template-columns:1fr 1fr;gap:24px}
     }
     @media(max-width:620px){
-      .visit .photos,.visit .inputs,.visit .visited-grid,.visit .visited-grid.is-two,.visit .visited-grid.is-single{grid-template-columns:minmax(0,1fr)}
+      .visit .photos,.visit .inputs,.visit .visited-grid,.visit .visited-grid.is-two,.visit .visited-grid.is-single,.visit .footer-grid{grid-template-columns:minmax(0,1fr)}
       .visit .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
       .visit .times button{font-size:clamp(11px,3.1vw,13.5px);min-height:46px}
       .visit .office{grid-template-columns:1fr}
@@ -3544,10 +3556,33 @@
             </section>
           </main>
           <footer class="paper"><div class="wrap">
-            <div class="footer-col">${logo}<p class="footer-org">${esc(vi?s.venueVi:s.venueEn)}<br>${esc(vi?s.addressVi:s.addressEn)}</p>${contactLines?`<p class="footer-contact">${contactLines}</p>`:""}</div>
-            <div class="footer-col"><strong>${say("Hỗ trợ đăng ký","Booking help")}</strong>
+            <div class="footer-grid">
+              <div>
+                ${logo}
+                <div class="footer-org-name">${esc(vi?s.venueVi:s.venueEn)}</div>
+                <p class="footer-org-sub">${esc(vi?s.addressVi:s.addressEn)}${(vi?s.hoursVi:s.hoursEn)?"<br>"+esc(vi?s.hoursVi:s.hoursEn):""}</p>
+              </div>
+              <div>
+                <div class="footer-heading">${say("Liên hệ phụ trách","Contact")}</div>
+                <ul class="footer-contact-list">
+                  ${s.contactPerson?`<li><span class="fc-ico" aria-hidden="true">${ICONS.user}</span><span class="fc-name">${esc(s.contactPerson)}</span></li>`:""}
+                  ${s.contactPhone?`<li><span class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><a href="tel:${esc(phoneHref)}">${esc(s.contactPhone)}</a></li>`:""}
+                  ${s.contactEmail?`<li><span class="fc-ico" aria-hidden="true">${ICONS.mail}</span><a href="mailto:${esc(s.contactEmail)}">${esc(s.contactEmail)}</a></li>`:""}
+                </ul>
+              </div>
+              <div>
+                <div class="footer-heading">${say("Hỗ trợ đăng ký","Booking Help")}</div>
+                <ul class="footer-nav-list">
+                  <li><a href="#booking"><span>${book}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
+                  <li><a href="#lookup"><span>${track}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
+                  <li><a href="#map"><span>${floor}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
+                  <li><a href="#admin"><span>${say("Quản trị","Administration")}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="footer-bottom">
               <p>${say("Hãy giữ riêng mã đăng ký và email để tra cứu. VIH dùng thông tin liên hệ để xử lý yêu cầu và điều phối chuyến tham quan.","Keep your reference and email private. VIH uses your contact details to manage your request and coordinate your visit.")}</p>
-              <div class="footer-links"><a href="#booking">${book}</a><a href="#lookup">${track}</a><a href="#admin">${say("Quản trị","Administration")}</a></div>
+              <span class="footer-copy">© ${new Date().getFullYear()} VNUHCM Innovation Hub</span>
             </div>
           </div></footer>
           <dialog id="viewer" aria-label="${say("Xem ảnh","Image viewer")}">
