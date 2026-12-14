@@ -84,6 +84,25 @@ const calWithDone=post({action:'calendar'});
 assert.equal(calWithDone.visitedOrgs.length,1);
 assert.equal(calWithDone.visitedOrgs[0].organizationName,'ĐH Bách Khoa TP.HCM');
 assert(!JSON.stringify(calWithDone).includes('secret@hcmut.edu.vn')&&!JSON.stringify(calWithDone).includes('Secret Lead'));
+// Busy lock check before multi-slot tests
+const origLock=ctx.LockService.getScriptLock;
 ctx.LockService.getScriptLock=()=>({tryLock:()=>false,hasLock:()=>false});
 assert.equal(send(week[9]).error,'busy');ctx.processVIHQueue();assert.equal(sentEmails.length,3);
+ctx.LockService.getScriptLock=origLock;
 console.log('PASS reschedule suppresses stale mail, authenticated retry capped at 3, crash recovery, busy lock');
+// Multi-slot rules: max 2 adjacent OR max 3 spaced 2-3h apart
+const sDay=plus(day,3), sHours=ctx.hoursFor_(sDay,[]);
+const sendMulti=(hrs)=>post({action:'register',nonce:crypto.randomUUID(),lang:'vi',input:{
+  selectedDate:sDay,selectedSlotId:sHours[hrs[0]].id,selectedSlotIds:hrs.map(h=>sHours[h].id),
+  visitorType:'individual',fullName:'Multi Slot Tester',email:'multi@example.org',phone:'0900000000',visitorCount:2,visitorLanguage:'VI'}});
+const adj2=sendMulti([9,10]);
+assert(adj2.ok && adj2.booking.startTime==='09:00' && adj2.booking.endTime==='11:00' && adj2.booking.intervals.length===1);
+assert(sentEmails.at(-1).body.includes('09:00 – 11:00'));
+assert.equal(sendMulti([9,10,11]).error,'slot'); // 3 adjacent denied
+assert.equal(sendMulti([8,9,11]).error,'slot');  // mixed adjacent + spaced denied
+assert.equal(sendMulti([8,12]).error,'slot');    // 4h gap denied
+const sp3=sendMulti([8,10,13]);                  // +2h, +3h allowed
+assert(sp3.ok && sp3.booking.intervals.length===3 && sp3.booking.intervals[2].startTime==='13:00');
+assert(sentEmails.at(-1).body.includes('08:00 – 09:00, 10:00 – 11:00, 13:00 – 14:00'));
+assert.equal(sendMulti([8,10,12,14]).error,'slot'); // 4 slots denied
+console.log('PASS multi-slot rules (max 2 adjacent merged, max 3 spaced 2-3h, invalid combos denied)');

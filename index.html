@@ -782,7 +782,9 @@
     .visit .day-other input[type=date]{margin:4px 0 0;padding:6px 8px;min-height:36px;border-radius:9px;border-color:#d8d8de;font-size:14px;background:var(--surface)}
     .visit .day-other input[type=date]:focus{background:#fff}
 
-    .visit .slot-hint{font-size:14px;color:var(--muted);margin:0 0 18px}
+    .visit .slot-hint{font-size:14px;color:var(--muted);margin:0 0 12px}
+    .visit .slot-rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+    .visit .slot-rule-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--soft-blue);border:1px solid var(--soft-blue-bd);color:var(--blue-deep);font-size:12.5px;font-weight:580}
     .visit .periods-stack{display:flex;flex-direction:column;gap:14px}
     .visit .period-card{padding:15px 16px 16px;border-radius:16px;background:#fafafc;border:1px solid var(--hairline);animation:bkFadeSlide .28s cubic-bezier(.22,1,.36,1) both}
     .visit .period-card.is-night{background:#f7f8fb;border-style:dashed}
@@ -796,6 +798,9 @@
     .visit .times button{position:relative;border:1px solid #d5d5dc;border-radius:12px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;background:#fff;color:var(--ink);min-height:46px;padding:0 6px;animation:bkChipIn .24s cubic-bezier(.22,1,.36,1) both;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease}
     .visit .times button:hover:not(:disabled){border-color:var(--blue);background:var(--soft-blue);color:var(--blue);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,80,160,.11)}
     .visit .times button:active:not(:disabled){transform:scale(.96)}
+    .visit .times button.is-compatible{border-color:#72b2eb;background:#f7fbff;color:var(--blue-deep)}
+    .visit .times button.is-dimmed{opacity:.42;background:#f8f8fa;border-color:#e4e4ea;color:#7a7a82}
+    .visit .times button.is-dimmed:hover:not(:disabled){opacity:.75;transform:none;box-shadow:none;background:#f2f2f6;border-color:#c9c9d2;color:var(--ink)}
     .visit .times button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 18px rgba(0,80,160,.26);animation:bkPop .26s cubic-bezier(.22,1,.36,1)}
     .visit .times :disabled{background:#f2f2f5;border-color:#e5e5ea;color:#8e8e93;text-decoration:line-through;opacity:1;transform:none;box-shadow:none}
 
@@ -3106,7 +3111,7 @@
         calYear: nowVN.getFullYear(),
         calMonth: nowVN.getMonth(),
         draft: {
-          visitorType: "individual", selectedDate: "", selectedSlotId: "",
+          visitorType: "individual", selectedDate: "", selectedSlotId: "", selectedSlotIds: [],
           fullName: "", organizationName: "", representativeName: "",
           email: "", phone: "", visitorCount: 1, visitorLanguage: savedPrefs.language === "en" ? "EN" : "VI",
           purpose: "", notes: ""
@@ -3320,7 +3325,52 @@
       const dateLabel = date => esc(formatDisplayDate(date, AppState.lang));
       const durationLabel = () => say("60 phút","60 minutes");
       const timeLabel = s => esc(s.startTime+"–"+s.endTime+(s.endTime==="00:00"?" (+1)":""));
-      const approvalNotice = () => say("Chọn giờ để gửi yêu cầu. Lịch chỉ được xác nhận sau khi VIH duyệt.","Choosing a time submits a request. Your visit is confirmed only after VIH approval.");
+      const bookingTimeLabel = b => {
+        const ints = Array.isArray(b.intervals) && b.intervals.length ? b.intervals : [b];
+        return ints.map(timeLabel).join(", ");
+      };
+      const slotHourOf = id => Number(String(id || "").slice(14, 16));
+      function isValidSlotHours(hours) {
+        if (!Array.isArray(hours) || hours.length < 1 || hours.length > 3) return false;
+        for (let i = 0; i < hours.length; i++) {
+          if (!Number.isInteger(hours[i]) || hours[i] < 0 || hours[i] > 23) return false;
+          if (i > 0 && hours[i] <= hours[i - 1]) return false;
+        }
+        if (hours.length === 1) return true;
+        if (hours.length === 2) { const d = hours[1] - hours[0]; return d === 1 || d === 2 || d === 3; }
+        const d1 = hours[1] - hours[0], d2 = hours[2] - hours[1];
+        return (d1 === 2 || d1 === 3) && (d2 === 2 || d2 === 3);
+      }
+      function getSelectedSlotIds(draft) {
+        const raw = Array.isArray(draft.selectedSlotIds) && draft.selectedSlotIds.length
+          ? draft.selectedSlotIds
+          : (draft.selectedSlotId ? [draft.selectedSlotId] : []);
+        return [...new Set(raw.filter(Boolean))].sort();
+      }
+      function getSelectedSlots(draft) {
+        return getSelectedSlotIds(draft)
+          .map(id => CalendarService.getSlotById(id))
+          .filter(Boolean)
+          .sort((a, b) => a.startTime.localeCompare(b.startTime));
+      }
+      function canAddSlotId(currentIds, candidateId) {
+        if (!candidateId || currentIds.includes(candidateId)) return false;
+        if (currentIds.length && String(currentIds[0]).slice(3, 13) !== String(candidateId).slice(3, 13)) return false;
+        const nextHours = [...currentIds, candidateId].map(slotHourOf).sort((a, b) => a - b);
+        return isValidSlotHours(nextHours);
+      }
+      function formatSelectedSummary(slots) {
+        if (!slots.length) return "";
+        const first = slots[0], last = slots[slots.length - 1];
+        const hours = slots.map(s => Number(s.startTime.slice(0, 2)));
+        if (slots.length === 1) return `${formatDisplayDate(first.date, AppState.lang)} · ${first.startTime}–${first.endTime}${first.endTime==="00:00"?" (+1)":""} UTC+7 · ${durationLabel()}`;
+        if (slots.length === 2 && hours[1] - hours[0] === 1) {
+          return `${formatDisplayDate(first.date, AppState.lang)} · ${first.startTime}–${last.endTime}${last.endTime==="00:00"?" (+1)":""} UTC+7 · ${say("120 phút (2 khung sát nhau)","120 min (2 consecutive slots)")}`;
+        }
+        const times = slots.map(s => s.startTime + "–" + s.endTime + (s.endTime === "00:00" ? " (+1)" : "")).join(", ");
+        return `${formatDisplayDate(first.date, AppState.lang)} · ${times} UTC+7 · ${slots.length} ${say("khung giờ","slots")} (${slots.length * 60} ${say("phút","min")})`;
+      }
+      const approvalNotice = () => say("Chọn khung giờ để gửi yêu cầu. Lịch chỉ được xác nhận sau khi VIH duyệt.","Choosing time slot(s) submits a request. Your visit is confirmed only after VIH approval.");
       const VISITED_COVER = "assets/visited-cover.webp";
       const VISITED_ALBUM = [
         { src: "assets/visited-photo-1.webp", vi: "Đoàn khách chụp ảnh lưu niệm tại khu triển lãm", en: "Delegation group photo at the exhibition" },
@@ -3458,7 +3508,7 @@
                   <label>${say("Email đăng ký","Registered email")}<input id="lookup-email" placeholder="name@example.com" required type="email" value="${esc(AppState.lookupEmail)}"></label></div>
                   <button class="pill">${say("Tra cứu","Check status")}</button>
                 </form>
-                <div role="status" id="result">${result?`<div class="lookup-result"><div class="lookup-result-top"><span class="lookup-ref-code">${esc(result.reference)}</span>${renderStatusBadge(result.status)}</div><p class="lookup-meta">${dateLabel(result.visitDate)} · ${timeLabel(result)} UTC+7 · ${esc(result.visitorCount)} ${say("khách","visitors")}</p></div>`:result===null?`<div class="lookup-result is-miss">${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</div>`:""}</div>
+                <div role="status" id="result">${result?`<div class="lookup-result"><div class="lookup-result-top"><span class="lookup-ref-code">${esc(result.reference)}</span>${renderStatusBadge(result.status)}</div><p class="lookup-meta">${dateLabel(result.visitDate)} · ${bookingTimeLabel(result)} UTC+7 · ${esc(result.visitorCount)} ${say("khách","visitors")}</p></div>`:result===null?`<div class="lookup-result is-miss">${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</div>`:""}</div>
               </div>
             </section>
           </main>
@@ -3497,8 +3547,9 @@
       }
       function bookingView(){
         const a=AppState,d=a.draft,n=a.bookingStep,group=d.visitorType==="group";
-        const slot=CalendarService.getSlotById(d.selectedSlotId);
-        const summary=slot?`${dateLabel(slot.date)} · ${timeLabel(slot)} UTC+7 · ${durationLabel()}`:"";
+        const selectedSlots=getSelectedSlots(d);
+        const selectedIds=selectedSlots.map(s=>s.id);
+        const summary=esc(formatSelectedSummary(selectedSlots));
         const name=`<p class="bodycopy">${esc(titleText())}</p>`;
         if(a.lastConfirmed){
           const b=a.lastConfirmed.booking;
@@ -3509,7 +3560,7 @@
             <div class="ref-card">
               <span class="ref-label">${say("Mã đăng ký của bạn","Your booking reference")}</span>
               <strong id="reference">${esc(b.reference)}</strong>
-              <span class="ref-slot">${dateLabel(b.visitDate)} · ${timeLabel(b)} UTC+7</span>
+              <span class="ref-slot">${dateLabel(b.visitDate)} · ${bookingTimeLabel(b)} UTC+7</span>
               <button type="button" class="copy-btn" id="copy-ref" data-ref="${esc(b.reference)}">${say("Sao chép mã","Copy reference")}</button>
             </div>
             <p>${say("Hãy lưu mã này. VIH sẽ gửi thư xác nhận qua email ngay sau khi duyệt.","Keep this reference. VIH will send a confirmation email after approval.")}</p>
@@ -3534,7 +3585,12 @@
           const closed=CalendarService.getHolidayByDate(day);
           const isOpenSlot=s=>revision&&!closed&&s.status==="open";
           const openCount=upcomingSlots.filter(isOpenSlot).length;
-          const renderSlotBtn=(s,idx)=>`<button type="button" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!isOpenSlot(s)?"disabled":""} aria-pressed="${d.selectedSlotId===s.id}">${timeLabel(s)}</button>`;
+          const renderSlotBtn=(s,idx)=>{
+            const isSel=selectedIds.includes(s.id);
+            const open=isOpenSlot(s);
+            const stateCls=open&&selectedIds.length&&!isSel?(canAddSlotId(selectedIds,s.id)?"is-compatible":"is-dimmed"):"";
+            return `<button type="button" class="${stateCls}" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!open?"disabled":""} aria-pressed="${isSel}">${timeLabel(s)}</button>`;
+          };
           const periods=[
             {key:"morning",ico:pIcons.morning,label:say("Buổi sáng (06:00 – 12:00)","Morning (06:00 – 12:00)"),items:upcomingSlots.filter(s=>s.startTime>="06:00"&&s.startTime<"12:00")},
             {key:"afternoon",ico:pIcons.afternoon,label:say("Buổi chiều (12:00 – 18:00)","Afternoon (12:00 – 18:00)"),items:upcomingSlots.filter(s=>s.startTime>="12:00"&&s.startTime<"18:00")},
@@ -3559,6 +3615,11 @@
               </div>
             </div>
             <p class="slot-hint">${approvalNotice()} ${say("Chỉ hiển thị các khung giờ sắp tới. (+1) là ngày kế tiếp.","Only upcoming time slots are shown. (+1) means the next day.")}</p>
+            <div class="slot-rules" aria-label="${say("Quy tắc chọn khung giờ","Slot selection rules")}">
+              <span class="slot-rule-chip">${say("1 khung giờ (60 phút)","1 slot (60 min)")}</span>
+              <span class="slot-rule-chip">${say("Tối đa 2 khung sát nhau (120 phút)","Up to 2 consecutive slots (120 min)")}</span>
+              <span class="slot-rule-chip">${say("Hoặc tối đa 3 khung cách nhau 2–3 tiếng","Or up to 3 slots spaced 2–3h apart")}</span>
+            </div>
             ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
             ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
             ${periods.length?`<div class="periods-stack">
@@ -3573,6 +3634,7 @@
             </div>`}
             <div class="selected-bar ${summary?"has-slot":""}" id="summary-bar">
               <div class="selected-bar-left"><span class="open-dot ${summary?"":"is-off"}" aria-hidden="true"></span><strong id="summary" aria-live="polite">${summary||say("Chọn một khung giờ còn mở để tiếp tục.","Choose an open time slot to continue.")}</strong></div>
+              <button type="button" class="inline-link ${selectedIds.length?"":"hidden"}" id="clear-slots">${say("Bỏ chọn","Clear")}</button>
             </div>`;
         }else if(n===2){
           const field=(key,label,type="text",ph="")=>`<label>${label}<input name="${key}" type="${type}" ${type==="number"?'min="1" step="1"':''} ${ph?`placeholder="${esc(ph)}"`:''} maxlength="${key==="purpose"?2000:254}" value="${esc(d[key])}" required aria-invalid="${!!a.draftErrors[key]}"><span class="warn">${esc(a.draftErrors[key]||"")}</span></label>`;
@@ -4819,9 +4881,13 @@
       function validateBookingDetailsForm() {
         const tr = I18N[AppState.lang];
         const d = AppState.draft, errs = {}, isGroup = d.visitorType === "group";
-        const slot = CalendarService.getSlotById(d.selectedSlotId);
-        const stats = slot ? Availability.computeSlotStats(slot) : null;
-        if (!slot || !stats || (!attempt && !stats.bookable)) errs._general = tr.valSlotUnavailable;
+        const slots = getSelectedSlots(d);
+        const hours = slots.map(s => Number(s.startTime.slice(0, 2)));
+        const validSlots = slots.length > 0 && isValidSlotHours(hours) && slots.every(s => {
+          const st = Availability.computeSlotStats(s);
+          return st && (attempt || st.bookable);
+        });
+        if (!validSlots) errs._general = tr.valSlotUnavailable;
         if (isGroup) {
           if (!String(d.organizationName || "").trim()) errs.organizationName = tr.valRequired;
           if (!String(d.representativeName || "").trim()) errs.representativeName = tr.valRequired;
@@ -4973,24 +5039,71 @@
           });
           by("legend-empty")?.classList?.toggle("hidden",shown>0);
         });
-        on("day","change",e=>{if(e.target.value){d.selectedDate=e.target.value;d.selectedSlotId="";go(1);}});
+        const clearDraftSlots=()=>{d.selectedSlotId="";d.selectedSlotIds=[];};
+        on("day","change",e=>{if(e.target.value){d.selectedDate=e.target.value;clearDraftSlots();go(1);}});
         each("[data-quick-day]",el=>{
           const ymd=el.dataset.quickDay;
-          if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;d.selectedSlotId="";go(1);}
+          if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;clearDraftSlots();go(1);}
         });
         each("[data-jump-step]",el=>{
           const target=Number(el.dataset.jumpStep);
           if(target>=1&&target<a.bookingStep)go(target);
         });
         on("reload","click",()=>refresh(true));
-        each("[data-hour]",el=>{
-          d.selectedSlotId=el.dataset.hour;d.selectedDate=d.selectedSlotId.slice(3,13);
-          document.querySelectorAll("[data-hour]").forEach(b=>b.setAttribute("aria-pressed",b===el));
-          by("summary").textContent=formatDisplayDate(d.selectedDate,a.lang)+" · "+el.textContent+" UTC+7 · "+durationLabel();
+        function syncSlotButtonsUI(){
+          const picked=getSelectedSlots(d);
+          const ids=picked.map(s=>s.id);
+          d.selectedSlotIds=ids;
+          d.selectedSlotId=ids[0]||"";
+          document.querySelectorAll("[data-hour]").forEach(b=>{
+            const id=b.dataset.hour, isSel=ids.includes(id);
+            b.setAttribute("aria-pressed",String(isSel));
+            if(b.disabled)return;
+            if(!ids.length||isSel){b.classList.remove("is-compatible","is-dimmed");}
+            else if(canAddSlotId(ids,id)){b.classList.add("is-compatible");b.classList.remove("is-dimmed");}
+            else{b.classList.add("is-dimmed");b.classList.remove("is-compatible");}
+          });
+          const sumTxt=formatSelectedSummary(picked);
+          const sumEl=by("summary");
+          if(sumEl)sumEl.textContent=sumTxt||say("Chọn một khung giờ còn mở để tiếp tục.","Choose an open time slot to continue.");
           const bar=by("summary-bar");
-          bar?.classList?.add("has-slot");
-          bar?.querySelector?.(".open-dot")?.classList?.remove("is-off");
-          by("notice").textContent="";
+          bar?.classList?.toggle("has-slot",!!sumTxt);
+          bar?.querySelector?.(".open-dot")?.classList?.toggle("is-off",!sumTxt);
+          by("clear-slots")?.classList?.toggle("hidden",!ids.length);
+        }
+        on("clear-slots","click",()=>{
+          clearDraftSlots();
+          syncSlotButtonsUI();
+          if(by("notice"))by("notice").textContent="";
+        });
+        each("[data-hour]",el=>{
+          const id=el.dataset.hour;
+          const ids=getSelectedSlotIds(d);
+          const noticeEl=by("notice");
+          if(ids.includes(id)){
+            d.selectedSlotIds=ids.filter(x=>x!==id);
+            d.selectedSlotId=d.selectedSlotIds[0]||"";
+            if(noticeEl)noticeEl.textContent="";
+            syncSlotButtonsUI();
+            return;
+          }
+          if(!ids.length || canAddSlotId(ids,id)){
+            const next=[...ids,id].sort();
+            d.selectedSlotIds=next;
+            d.selectedSlotId=next[0];
+            d.selectedDate=id.slice(3,13);
+            if(noticeEl)noticeEl.textContent="";
+            syncSlotButtonsUI();
+            return;
+          }
+          const curHours=ids.map(slotHourOf).sort((x,y)=>x-y);
+          let msg=say("Chỉ được chọn tối đa 2 khung giờ sát nhau hoặc 3 khung giờ cách nhau 2–3 tiếng. Nhấn lại khung đã chọn hoặc bấm 'Bỏ chọn' để đổi.","Select up to 2 consecutive slots, or up to 3 slots spaced 2–3 hours apart. Click a selected slot or 'Clear' to change.");
+          if(ids.length===2&&curHours[1]-curHours[0]===1){
+            msg=say("Bạn đã chọn tối đa 2 khung giờ sát nhau. Nhấn lại khung đã chọn hoặc bấm 'Bỏ chọn' nếu muốn chọn kiểu khác.","Maximum of 2 consecutive slots selected. Deselect one or click 'Clear' to pick differently.");
+          }else if(ids.length>=3){
+            msg=say("Bạn đã chọn đủ tối đa 3 khung giờ cách nhau 2–3 tiếng. Nhấn lại một khung để bỏ chọn.","Maximum of 3 spaced slots selected. Click any selected slot to deselect it.");
+          }
+          if(noticeEl)noticeEl.textContent=msg;
         });
         each("[data-type]",el=>{d.visitorType=el.dataset.type;go(2);});
         on("visit-form","input",e=>{
@@ -5019,26 +5132,28 @@
         on("visit-form","submit",async e=>{
           e.preventDefault();
           if(a.isSubmitting)return;
-          const s=CalendarService.getSlotById(d.selectedSlotId);
-          if(!s || (!attempt && !Availability.computeSlotStats(s).bookable))return go(1,{_general:I18N[a.lang].valSelectDateSlot});
+          const picked=getSelectedSlots(d);
+          const pickedHours=picked.map(s=>Number(s.startTime.slice(0,2)));
+          const slotsOk=picked.length>0 && isValidSlotHours(pickedHours) && picked.every(s=>attempt||Availability.computeSlotStats(s).bookable);
+          if(!slotsOk)return go(1,{_general:I18N[a.lang].valSelectDateSlot});
           if(a.bookingStep===1)return go(2);
           if(!validateBookingDetailsForm())return go(2,a.draftErrors);
           if(a.bookingStep===2)return go(3);
           a.isSubmitting=true;by("advance").textContent=say("Đang gửi…","Submitting…");
-          const input={...d};
+          const input={...d,selectedSlotId:picked[0].id,selectedSlotIds:picked.map(s=>s.id)};
           if(input.visitorType==="individual")input.organizationName=input.representativeName=input.purpose="";
           else input.fullName="";
           const res=await register(input);
           a.isSubmitting=false;
           if(!res.ok){
-            if(res.code==="slot"){d.selectedSlotId="";await refresh(true);}
+            if(res.code==="slot"){clearDraftSlots();await refresh(true);}
             return go(res.code==="slot"?1:res.code==="invalid"?2:3,{_general:res.error});
           }
           a.lastConfirmed=res;go(3);
         });
         on("again","click",()=>{
           a.lastConfirmed=null;a.lookupEmail=a.lookupRef="";a.lookupResult=undefined;
-          a.draft={visitorType:"individual",selectedDate:"",selectedSlotId:"",fullName:"",organizationName:"",representativeName:"",email:"",phone:"",visitorCount:1,visitorLanguage:a.lang.toUpperCase(),purpose:"",notes:""};
+          a.draft={visitorType:"individual",selectedDate:"",selectedSlotId:"",selectedSlotIds:[],fullName:"",organizationName:"",representativeName:"",email:"",phone:"",visitorCount:1,visitorLanguage:a.lang.toUpperCase(),purpose:"",notes:""};
           go(1);refresh(true);
         });
         on("track","click",()=>{
@@ -5256,8 +5371,14 @@
       refresh(true);
       setInterval(()=>{
         if(AppState.mode==="public" && AppState.bookingStep===1 && !editing() && !document.hidden){
-          const selected=CalendarService.getSlotById(AppState.draft.selectedSlotId);
-          if(selected && isSlotInPast(selected.date,selected.startTime))AppState.draft.selectedSlotId="";
+          const keptIds=getSelectedSlotIds(AppState.draft).filter(id=>{
+            const sl=CalendarService.getSlotById(id);
+            return sl && !isSlotInPast(sl.date,sl.startTime);
+          });
+          if(keptIds.length!==getSelectedSlotIds(AppState.draft).length){
+            AppState.draft.selectedSlotIds=keptIds;
+            AppState.draft.selectedSlotId=keptIds[0]||"";
+          }
           const day=AppState.draft.selectedDate||getTodayVN();
           const visibleSlots=CalendarService.slotsFor(day).filter(s=>!isSlotInPast(day,s.startTime));
           if(document.getElementById("day")?.value!==day || document.querySelectorAll("[data-hour]").length!==visibleSlots.length || document.querySelectorAll("[data-hour]:disabled").length!==visibleSlots.filter(s=>s.status==="closed"||CalendarService.getHolidayByDate(day)).length)render();

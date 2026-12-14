@@ -120,12 +120,36 @@ function fmtVerifiedLocation_(settings, isEn) {
   return [venue, addr].filter(Boolean).join(' — ');
 }
 
+function fmtIntervalLabel_(i, includeDate) {
+  const s = (i.startTime || '') + ' – ' + (i.endTime || '');
+  if (i.endTime === '00:00') return s + (includeDate ? ' (+1, ' + fmtDateVN_(i.endDate) + ')' : ' (+1)');
+  return s;
+}
+function fmtBookingTimeStr_(b, includeDate) {
+  const ints = Array.isArray(b.intervals) && b.intervals.length ? b.intervals : (b.startTime ? [{ startTime: b.startTime, endTime: b.endTime, endDate: b.endDate }] : []);
+  return ints.map(i => fmtIntervalLabel_(i, includeDate)).join(', ');
+}
+function isValidSlotHours_(hours) {
+  if (!Array.isArray(hours) || hours.length < 1 || hours.length > 3) return false;
+  for (let i = 0; i < hours.length; i++) {
+    if (!Number.isInteger(hours[i]) || hours[i] < 0 || hours[i] > 23) return false;
+    if (i > 0 && hours[i] <= hours[i - 1]) return false;
+  }
+  if (hours.length === 1) return true;
+  if (hours.length === 2) {
+    const d = hours[1] - hours[0];
+    return d === 1 || d === 2 || d === 3;
+  }
+  const d1 = hours[1] - hours[0], d2 = hours[2] - hours[1];
+  return (d1 === 2 || d1 === 3) && (d2 === 2 || d2 === 3);
+}
+
 // Workflow 1: NEW BOOKING -> NOTIFY ADMIN
 function buildAdminNewBookingEmail_(b, settings, siteUrl) {
   const orgOrVisitor = fmtDisplayName_(b);
   const contactLead = b.visitorType === 'group' ? (b.representativeName || b.coordinatorLead || b.fullName || '—') : (b.fullName || '—');
   const dateStr = fmtDateVN_(b.visitDate);
-  const timeStr = (b.startTime || '') + ' – ' + (b.endTime || '') + (b.endTime==='00:00'?' (+1, '+fmtDateVN_(b.endDate)+')':'');
+  const timeStr = fmtBookingTimeStr_(b, true);
   const countStr = b.visitorCountUnknown ? 'Chưa rõ' : (String(b.visitorCountRaw || b.visitorCount || 1) + ' khách');
   const langStr = fmtLangLabel_(b, false);
   const adminUrl = String(siteUrl || VIH_DEFAULT_SITE_URL).replace(/#.*$/, '') + '#admin';
@@ -212,7 +236,7 @@ function buildCustomerApprovedEmail_(b, settings, siteUrl) {
   const isEn = String(b.language || 'vi').toLowerCase() === 'en';
   const orgOrVisitor = fmtDisplayName_(b);
   const dateStr = fmtDateVN_(b.visitDate);
-  const timeStr = (b.startTime || '') + ' – ' + (b.endTime || '') + (b.endTime==='00:00'?' (+1, '+fmtDateVN_(b.endDate)+')':'');
+  const timeStr = fmtBookingTimeStr_(b, true);
   const countStr = b.visitorCountUnknown
     ? (isEn ? 'To be confirmed' : 'Chưa rõ')
     : (String(b.visitorCountRaw || b.visitorCount || 1) + (isEn ? ' visitor(s)' : ' khách'));
@@ -436,7 +460,12 @@ function save_(sheet,state,rev) {
   const rows = [['Loại','Mã đăng ký','Đoàn / Khách','Ngày','Giờ','Số khách','Trạng thái','Cập nhật',JSON.stringify({rev,settings:state.settings})]];
   const safe = value => value == null ? '' : /^[\s]*[=+@-]/.test(String(value)) ? "'"+value : String(value);
   for(const key of lists) for(const item of state[key]) {
-    const row = [key,item.reference||item.bookingReference,item.organizationName||item.fullName||item.recipient||item.to,item.visitDate||item.date,item.startTime ? item.startTime+'–'+item.endTime+(item.endTime==='00:00'?' (+1)':'') : item.type,
+    const timeCol = item.startTime
+      ? ((Array.isArray(item.intervals) && item.intervals.length > 1)
+          ? item.intervals.map(i => i.startTime + '–' + i.endTime + (i.endTime === '00:00' ? ' (+1)' : '')).join(', ')
+          : item.startTime + '–' + item.endTime + (item.endTime === '00:00' ? ' (+1)' : ''))
+      : item.type;
+    const row = [key,item.reference||item.bookingReference,item.organizationName||item.fullName||item.recipient||item.to,item.visitDate||item.date,timeCol,
       item.visitorCountRaw||item.visitorCount||'',item.deliveryStatus||item.status,item.updatedAt||item.timestamp||item.sentAt].map(safe);
     rows.push(row.concat(JSON.stringify(item)));
   }
@@ -501,7 +530,9 @@ function calendar_(state) {
   };
 }
 function receipt_(b) {
-  return pick_(b,'id reference status visitorType visitDate startTime endTime endDate visitorCount visitorCountMin visitorCountMax visitorCountRaw visitorLanguage visitorLanguageRaw updatedAt');
+  const r=pick_(b,'id reference status visitorType visitDate startTime endTime endDate visitorCount visitorCountMin visitorCountMax visitorCountRaw visitorLanguage visitorLanguageRaw updatedAt');
+  if(Array.isArray(b.intervals)&&b.intervals.length) r.intervals=b.intervals.map(i=>pick_(i,'date startTime endTime endDate'));
+  return r;
 }
 function register_(q,state) {
   const input=q.input;
@@ -518,26 +549,41 @@ function register_(q,state) {
   if(!['individual','group'].includes(b.visitorType)|| !b.fullName || (group && (!b.organizationName||!b.purpose)) ||
     !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(b.email)|| !/^[+\d\s().-]{8,20}$/.test(b.phone) ||
     !/^\d{8,15}$/.test(b.phone.replace(/\D/g,'')) || !Number.isSafeInteger(b.visitorCount)|| b.visitorCount<1) return {error:'invalid'};
+  const rawSlotIds=Array.isArray(input.selectedSlotIds)&&input.selectedSlotIds.length
+    ? input.selectedSlotIds.map(x=>String(x||'').trim()).filter(Boolean)
+    : (input.selectedSlotId?[String(input.selectedSlotId).trim()]:[]);
+  const uniqueSlotIds=[...new Set(rawSlotIds)].sort();
+  if(!uniqueSlotIds.length || uniqueSlotIds.length>3) return {error:'slot'};
   const fingerprint=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
-    JSON.stringify([b,input.selectedSlotId,input.selectedDate,input.visitorLanguage])));
+    JSON.stringify([b,uniqueSlotIds.length===1?uniqueSlotIds[0]:uniqueSlotIds,input.selectedDate,input.visitorLanguage])));
   const old=state.bookings.find(x=>x.nonce===q.nonce);
   if(old) return old.fingerprint===fingerprint ? {booking:receipt_(old)} : {error:'invalid'};
-  const slot=hoursFor_(input.selectedDate,state.slots).find(s=>s.id===input.selectedSlotId);
+  const daySlots=hoursFor_(input.selectedDate,state.slots);
+  const picked=uniqueSlotIds.map(id=>daySlots.find(s=>s.id===id)).filter(Boolean);
   const now=localTime_(Date.now());
-  if(!slot || slot.status!=='open' || slot.date+'T'+slot.startTime<=now.slice(0,16) ||
-    state.holidays.some(h=>h.date===slot.date)) return {error:'slot'};
+  if(picked.length!==uniqueSlotIds.length || state.holidays.some(h=>h.date===input.selectedDate)) return {error:'slot'};
+  picked.sort((a,c)=>a.startTime.localeCompare(c.startTime));
+  const pickedHours=picked.map(s=>Number(s.startTime.slice(0,2)));
+  if(!isValidSlotHours_(pickedHours)) return {error:'slot'};
+  for(const s of picked){
+    if(s.status!=='open' || s.date+'T'+s.startTime<=now.slice(0,16)) return {error:'slot'};
+  }
   if(q.legacyRef && (!/^VIH-[0-9]{8}-[0-9]{4,14}$/.test(q.legacyRef) || state.bookings.some(x=>x.reference===q.legacyRef))) return {error:'invalid'};
   const language=q.lang==='en'?'en':'vi';
   const vLangRaw=String(input.visitorLanguage||'').trim().toUpperCase();
   const visitorLanguage=(vLangRaw==='EN'||vLangRaw==='VI')?vLangRaw:language.toUpperCase();
-  const interval=pick_(slot,'date startTime endTime endDate');
+  const first=picked[0], last=picked[picked.length-1];
+  const isAdjacent=picked.length===2 && pickedHours[1]-pickedHours[0]===1;
+  const intervals=isAdjacent
+    ? [{date:first.date,startTime:first.startTime,endTime:last.endTime,endDate:last.endDate,id:Utilities.getUuid()}]
+    : picked.map(s=>Object.assign(pick_(s,'date startTime endTime endDate'),{id:Utilities.getUuid()}));
   Object.assign(b,{id:'bk_'+Utilities.getUuid(),nonce:q.nonce,fingerprint,
-    reference:q.legacyRef||'VIH-'+slot.date.replace(/-/g,'')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,20).toUpperCase(),
-    status:'pending',sourceType:'online',createdAt:now,updatedAt:now,slotId:slot.id,visitDate:slot.date,
-    startTime:slot.startTime,endTime:slot.endTime,endDate:slot.endDate,language,visitorLanguage,
+    reference:q.legacyRef||'VIH-'+first.date.replace(/-/g,'')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,20).toUpperCase(),
+    status:'pending',sourceType:'online',createdAt:now,updatedAt:now,slotId:first.id,slotIds:picked.map(s=>s.id),visitDate:first.date,
+    startTime:intervals[0].startTime,endTime:intervals[0].endTime,endDate:intervals[intervals.length-1].endDate,language,visitorLanguage,
     visitorLanguageRaw:visitorLanguage==='EN'?'English':'Tiếng Việt',visitorCountMin:b.visitorCount,visitorCountMax:b.visitorCount,
     visitorCountRaw:String(b.visitorCount),visitorCountUnknown:false,internalNotes:'',infoSource:'Online Booking Portal',
-    coordinatorLead:b.representativeName,intervals:[Object.assign(interval,{id:Utilities.getUuid()})]});
+    coordinatorLead:b.representativeName,intervals});
   state.bookings.unshift(b);
   state.history.push({id:Utilities.getUuid(),bookingId:b.id,fromStatus:null,toStatus:'pending',timestamp:now,actor:b.fullName,note:''});
   return {booking:receipt_(b),created:true,createdBooking:b};
