@@ -656,7 +656,7 @@ function doPost(e) {
     const props=PropertiesService.getScriptProperties();
     const cache=CacheService.getScriptCache();
     const key=props.getProperty('VIH_ADMIN_KEY');
-    if(!key || key.length<32) return reply_({error:'setup'});
+    if(!key || key.length<8) return reply_({error:'setup'});
     if(!['calendar','register','lookup','login','logout','admin','save','retry_email'].includes(q.action)) return reply_({error:'invalid'});
     if(q.action==='login'){
       const count=Number(cache.get('bad-login')||0);
