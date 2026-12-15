@@ -1072,6 +1072,10 @@
     .ops-pic{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#eff7f9;color:#1c6173;border:1px solid #d3eaf0;font-weight:640;font-size:.72rem;white-space:normal;text-align:center}
     .ops-guide{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#fdf8ec;color:#8a5d19;border:1px solid #f1e3c2;font-weight:640;font-size:.72rem;white-space:normal;text-align:center}
     .ops-dash{display:inline-block;text-align:center;font-weight:750;color:#475569;font-size:.96rem;line-height:1}
+    .eml-type-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:660;line-height:1.25}
+    .eml-type-pill.is-admin{background:#fff5ee;color:#c25724;border:1px solid #f5dfd0}
+    .eml-type-pill.is-approved{background:#eff9f4;color:#1d6b4e;border:1px solid #d2eedf}
+    .eml-type-pill.is-other{background:#f0f6fc;color:#1e5896;border:1px solid #d5e6f7}
     .ops-table .badge{font-size:.7rem;padding:3px 7px;white-space:normal;text-align:center}
     .ops-table .btn-sm{padding:4px 10px;font-size:.73rem}
     .ops-staff-day{border:1px solid #e5ebf2;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(0,25,60,.035)}
@@ -4740,7 +4744,7 @@
                     <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(cleanTs)}</td>
                     <td><code>${escapeHtml(em.bookingReference || em.reference || "")}</code></td>
                     <td><div style="font-weight:600;">${escapeHtml(em.recipientName || "")}</div><div style="font-size:0.77rem;color:var(--text-muted);">${escapeHtml(em.to || em.recipient || "")}</div></td>
-                    <td>${escapeHtml(typeLabels[t] || t)} ${em.language ? `<span class="badge badge-neutral">${escapeHtml(String(em.language).toUpperCase())}</span>` : ""}</td>
+                    <td><span class="eml-type-pill ${t === "admin_new_booking" ? "is-admin" : t === "customer_booking_approved" ? "is-approved" : "is-other"}">${escapeHtml(typeLabels[t] || t)}</span> ${em.language ? `<span class="badge badge-neutral">${escapeHtml(String(em.language).toUpperCase())}</span>` : ""}</td>
                     <td>${badgeFor(em)}</td>
                     <td style="white-space:nowrap;">
                       <button type="button" class="btn btn-secondary btn-sm" data-preview-email="${escapeHtml(em.id)}" ${em.body?"":"disabled"}>${escapeHtml(tr.btnPreview)}</button>
