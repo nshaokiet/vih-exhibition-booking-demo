@@ -1124,7 +1124,7 @@
         });
       }
       const CLOUD_SYNC_API_URL = "https://script.google.com/macros/s/AKfycbxt_UhTVgwttiSojqkHQQfTPdwnqlLgDSfCMqmT96WwkgTlOwBeIp0B0Ziybs15agti/exec";
-      const OFFICIAL_VIH_LOGO_SRC = "assets/vih-logo.png";
+      const OFFICIAL_VIH_LOGO_SRC = "assets/vih-logo.png?v=2";
       const STORAGE_PREFIX = "vih_ebs_v1_";
       const TZ_OFFSET_MIN = 7 * 60; // Asia/Ho_Chi_Minh (UTC+7)
 
@@ -3578,7 +3578,7 @@
         const visitedGridCls=visitedOrgs.length===1?"is-single":visitedOrgs.length===2?"is-two":"";
         const zoomLabel=say("Phóng to","Zoom");
         const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls?"4/3":"3/2"}"></button>`;
-        const logo='<img class="brand" src="assets/vih-logo.png" alt="VNUHCM Innovation Hub">';
+        const logo='<img class="brand" src="assets/vih-logo.png?v=2" alt="VNUHCM Innovation Hub">';
         const result=AppState.lookupResult;
         const phoneHref=String(s.contactPhone||"").replace(/[^+\d]/g,"");
         const venueViText=String(s.venueVi||"Trung tâm Đổi mới sáng tạo, ĐHQG-HCM").replace(/Trung tâm Đổi mới sáng tạo\s+ĐHQG-HCM/i,"Trung tâm Đổi mới sáng tạo, ĐHQG-HCM");
