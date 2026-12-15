@@ -5103,8 +5103,9 @@
           const vals = [r.date, null, r.org, r.countLabel, r.lang, r.area, r.coordinator, r.pic, r.guide, r.source];
           return `<tr style="background:${bg};">${vals.map((v, ci) => {
             const inner = ci === 1 ? timeHtml : escapeHtml(v);
+            const cellAlign = (ci !== 1 && v === "—") ? "center" : cols[ci].align;
             const extra = ci === 0 ? "white-space:nowrap;" : ci === 2 ? "font-weight:bold;color:#0F172A;" : "";
-            return `<td style="border:1px solid #94A3B8;padding:6px 7px;text-align:${cols[ci].align};vertical-align:middle;mso-number-format:'\\@';${extra}">${inner}</td>`;
+            return `<td style="border:1px solid #94A3B8;padding:6px 7px;text-align:${cellAlign};vertical-align:middle;mso-number-format:'\\@';${extra}">${inner}</td>`;
           }).join("")}</tr>`;
         }).join("") : `<tr><td colspan="10" style="border:1px solid #94A3B8;padding:18px;text-align:center;color:#64748B;">Không có lịch tham quan nào trong ${escapeHtml(monthTitle)}.</td></tr>`;
 
