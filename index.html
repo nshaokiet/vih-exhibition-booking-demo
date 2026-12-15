@@ -3830,13 +3830,54 @@
         `;
       }
 
+      const _seenMem = { bookings: new Set(), emails: new Set() };
+      function getSeenSet(kind) {
+        const key = kind === "emails" ? "vih_admin_seen_emails_v1" : "vih_admin_seen_bookings_v1";
+        try {
+          if (typeof localStorage !== "undefined") {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+              const arr = JSON.parse(raw);
+              if (Array.isArray(arr)) return new Set(arr);
+            }
+          }
+        } catch (_) {}
+        return _seenMem[kind] || new Set();
+      }
+      function saveSeenSet(kind, set) {
+        _seenMem[kind] = new Set(set);
+        const key = kind === "emails" ? "vih_admin_seen_emails_v1" : "vih_admin_seen_bookings_v1";
+        try {
+          if (typeof localStorage !== "undefined") localStorage.setItem(key, JSON.stringify([...set].slice(-500)));
+        } catch (_) {}
+      }
+      function markTabSeen(tabId) {
+        if (tabId === "bookings" || tabId === "operations") {
+          const seen = getSeenSet("bookings");
+          BookingService.getAll().filter((b) => b.status === "pending").forEach((b) => seen.add(b.id));
+          saveSeenSet("bookings", seen);
+        } else if (tabId === "emails") {
+          const seen = getSeenSet("emails");
+          EmailService.getAll().forEach((e) => seen.add(e.id));
+          saveSeenSet("emails", seen);
+        }
+      }
+      function getUnreadNotifyCounts() {
+        const seenB = getSeenSet("bookings");
+        const seenE = getSeenSet("emails");
+        const bookings = BookingService.getAll().filter((b) => b.status === "pending" && !seenB.has(b.id)).length;
+        const emails = EmailService.getAll().filter((e) => !seenE.has(e.id)).length;
+        return { bookings, emails, total: bookings + emails };
+      }
+
       function renderAdminShell() {
         const tr = I18N[AppState.lang];
         const kpis = BookingService.computeKPIs();
-        const allEmails = EmailService.getAll();
-        const emailCount = allEmails.length;
-        const pendingCount = Number(kpis.pendingApprovals) || 0;
-        const totalNotify = pendingCount + emailCount;
+        markTabSeen(AppState.adminTab);
+        const unread = getUnreadNotifyCounts();
+        const pendingCount = unread.bookings;
+        const emailCount = unread.emails;
+        const totalNotify = unread.total;
         const bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
         const navItems = [
           { id: "dashboard", icon: ICONS.dashboard, label: tr.navDash },
@@ -3870,8 +3911,7 @@
                   let badgeHtml = "";
                   if (item.notifyBell) {
                     const cnt = Number(item.badge) || 0;
-                    if (cnt > 0) badgeHtml = `<span class="nav-notify-pill is-alert" data-nav-badge="${item.id}">${bellSvg}<span>${cnt}</span></span>`;
-                    else badgeHtml = `<span class="nav-notify-pill is-muted" data-nav-badge="${item.id}">${bellSvg}<span>0</span></span>`;
+                    badgeHtml = `<span class="nav-notify-pill is-alert${cnt > 0 ? "" : " hidden"}" data-nav-badge="${item.id}">${bellSvg}<span>${cnt}</span></span>`;
                   } else if (item.badge !== undefined && item.badge !== "") {
                     badgeHtml = `<span class="nav-count" data-nav-badge="${item.id}">${escapeHtml(item.badge)}</span>`;
                   }
@@ -3913,20 +3953,20 @@
                           <span class="notify-item-ico">${ICONS.list}</span>
                           <span>
                             <div class="notify-item-name">${escapeHtml(tr.navBookings)}</div>
-                            <div class="notify-item-sub">${pendingCount > 0 ? say(`${pendingCount} đoàn chờ phê duyệt`,`${pendingCount} pending approval`) : say("Không có đoàn chờ duyệt","No pending approvals")}</div>
+                            <div class="notify-item-sub">${pendingCount > 0 ? say(`${pendingCount} đoàn mới chờ duyệt`,`${pendingCount} new pending`) : say("Đã xem hết","All caught up")}</div>
                           </span>
                         </span>
-                        <span class="nav-notify-pill ${pendingCount > 0 ? "is-alert" : "is-muted"}">${pendingCount}</span>
+                        ${pendingCount > 0 ? `<span class="nav-notify-pill is-alert">${pendingCount}</span>` : ""}
                       </button>
                       <button type="button" class="notify-item ${emailCount > 0 ? "is-alert" : ""}" data-notify-jump="emails">
                         <span class="notify-item-left">
                           <span class="notify-item-ico">${ICONS.mail}</span>
                           <span>
                             <div class="notify-item-name">${escapeHtml(tr.navEmails)}</div>
-                            <div class="notify-item-sub">${emailCount > 0 ? say(`${emailCount} thông báo email`,`${emailCount} email logs`) : say("Chưa có email","No emails")}</div>
+                            <div class="notify-item-sub">${emailCount > 0 ? say(`${emailCount} thông báo email mới`,`${emailCount} new emails`) : say("Đã xem hết","All caught up")}</div>
                           </span>
                         </span>
-                        <span class="nav-notify-pill ${emailCount > 0 ? "is-alert" : "is-muted"}">${emailCount}</span>
+                        ${emailCount > 0 ? `<span class="nav-notify-pill is-alert">${emailCount}</span>` : ""}
                       </button>
                     </div>
                   </div>
@@ -5587,13 +5627,14 @@
             existingShell.querySelectorAll(".admin-sidebar [data-admin-tab]").forEach((b) => {
               b.classList.toggle("active", b.getAttribute("data-admin-tab") === AppState.adminTab);
             });
-            const liveKpis = BookingService.computeKPIs();
-            const liveCounts = { bookings: Number(liveKpis.pendingApprovals) || 0, emails: EmailService.getAll().length };
-            Object.entries(liveCounts).forEach(([id, cnt]) => {
+            markTabSeen(AppState.adminTab);
+            const liveCounts = getUnreadNotifyCounts();
+            ["bookings", "emails"].forEach((id) => {
+              const cnt = liveCounts[id] || 0;
               const pill = existingShell.querySelector(`[data-nav-badge="${id}"]`);
               if (pill) {
+                pill.classList.toggle("hidden", cnt <= 0);
                 pill.classList.toggle("is-alert", cnt > 0);
-                pill.classList.toggle("is-muted", cnt <= 0);
                 const numEl = pill.querySelector("span");
                 if (numEl) numEl.textContent = String(cnt);
               }
