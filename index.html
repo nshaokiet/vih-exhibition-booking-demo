@@ -4824,7 +4824,11 @@
           <div class="modal-body">
             <table class="summary-table"><tbody>
               <tr><th>${escapeHtml(tr.col13.org)}</th><td><strong>${escapeHtml(b.organizationName || b.fullName)}</strong></td></tr>
-              <tr><th>${escapeHtml(tr.colSchedule)}</th><td><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong> • ${ints.map((i) => `${timeLabel(i)}`).join(", ")}</td></tr>
+              <tr><th>${escapeHtml(tr.colSchedule)}</th><td><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                  ${ints.map((i, idx) => `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#edf5fd;color:#003875;border:1px solid #c5ddf7;font-size:0.82rem;font-weight:650;"><span>${timeLabel(i)}</span>${ints.length > 1 ? `<button type="button" data-rm-interval="${idx}" title="${say("Xóa khung giờ này","Remove this time slot")}" aria-label="${say("Xóa khung giờ","Remove slot")} ${timeLabel(i)}" style="border:none;background:rgba(220,38,38,.12);color:#b91c1c;width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;font-weight:700;line-height:1;padding:0;">×</button>` : ""}</span>`).join("")}
+                </div>
+              </td></tr>
               <tr><th>${escapeHtml(tr.col13.count)}</th><td><strong>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</strong></td></tr>
               <tr><th>${escapeHtml(tr.col13.lang)}</th><td>${escapeHtml(b.visitorLanguageRaw || b.visitorLanguage || "—")}</td></tr>
               <tr><th>${escapeHtml(tr.col13.area)}</th><td>${escapeHtml(b.visitArea || "—")}</td></tr>
@@ -4867,6 +4871,39 @@
           BookingService.saveInternalNote(b.id, document.getElementById("bk-internal-note").value, actor);
           showToast(tr.toastSaved, "success"); render(); openBookingDetailModal(b.id);
         });
+        document.querySelectorAll("[data-rm-interval]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-rm-interval"));
+            const curInts = getBookingIntervals(b);
+            if (curInts.length <= 1 || idx < 0 || idx >= curInts.length) return;
+            const remaining = curInts.filter((_, i) => i !== idx);
+            const intsText = remaining.map((i) => `${i.startTime}-${i.endTime}`).join("\n");
+            const r = BookingService.saveAdminRecord({
+              id: b.id,
+              sourceStt: b.sourceStt || "",
+              visitDate: b.visitDate,
+              organizationName: b.organizationName || b.fullName,
+              intervalsText: intsText,
+              visitorCountRaw: b.visitorCountUnknown ? "" : String(b.visitorCountRaw || b.visitorCount || ""),
+              visitorLanguageRaw: b.visitorLanguageRaw || b.visitorLanguage || "Tiếng Việt",
+              visitArea: b.visitArea || "",
+              coordinatorLead: b.coordinatorLead || b.representativeName || "",
+              pic: b.pic || "",
+              exhibitionGuide: b.exhibitionGuide || "",
+              infoSource: b.infoSource || "",
+              mediaLink: b.mediaLink || "",
+              notes: b.notes || "",
+              internalNotes: b.internalNotes || ""
+            }, actor, AppState.lang);
+            if (r.ok) {
+              showToast(say("Đã xóa 1 khung giờ, các khung giờ còn lại được giữ nguyên.", "Removed 1 time slot; remaining slots kept."), "success");
+              render();
+              openBookingDetailModal(b.id);
+            } else {
+              showToast(r.error || "Error", "error");
+            }
+          });
+        });
         document.getElementById("bk-act-edit-full")?.addEventListener("click", () => openFullRecordEditorModal(b.id));
         document.getElementById("bk-act-approve")?.addEventListener("click", () => openConfirmModal({
           title: tr.btnApprove, message: tr.confirmApproveMsg, confirmLabel: tr.btnApprove,
@@ -4902,7 +4939,7 @@
           return `${String(h).padStart(2, "0")}:00-${String(h + 1).padStart(2, "0")}:00`;
         });
         const initInts = b ? getBookingIntervals(b).map((i) => `${i.startTime}-${i.endTime}`) : ["09:00-10:00"];
-        const customInts = initInts.filter((x) => !stdSlots.includes(x));
+        const customSet = new Set(initInts.filter((x) => !stdSlots.includes(x)));
         const selectedSlotsSet = new Set(initInts.filter((x) => stdSlots.includes(x)));
         const isEnInit = b && /anh|english|\ben\b/i.test(String(b.visitorLanguageRaw || b.visitorLanguage || ""));
 
@@ -4921,7 +4958,7 @@
                 <div class="modal-slots-grid" id="rec-slot-grid">
                   ${stdSlots.map((slotStr) => `<button type="button" class="modal-slot-btn ${selectedSlotsSet.has(slotStr) ? "is-selected" : ""}" data-rec-slot="${slotStr}" aria-pressed="${selectedSlotsSet.has(slotStr)}">${slotStr.replace("-", "–")}</button>`).join("")}
                 </div>
-                ${customInts.length ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:6px;">${say("Khung giờ hiện có","Existing custom slot")}: <strong>${escapeHtml(customInts.join(", "))}</strong></div>` : ""}
+                ${customSet.size ? `<div id="rec-custom-slots" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;"><span style="font-size:0.76rem;color:var(--text-muted);">${say("Khung giờ khác","Other slots")}:</span>${[...customSet].map((cs) => `<span data-custom-chip="${escapeHtml(cs)}" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#0050a0;color:#fff;font-size:0.78rem;font-weight:600;"><span>${escapeHtml(cs.replace("-", "–"))}</span><button type="button" data-rm-custom="${escapeHtml(cs)}" title="${say("Xóa khung giờ này","Remove this slot")}" style="border:none;background:rgba(255,255,255,.22);color:#fff;width:16px;height:16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;font-weight:700;line-height:1;padding:0;">×</button></span>`).join("")}</div>` : ""}
               </div>
               <div class="form-group"><label class="form-label" for="rec-count">${say("Số lượng khách","Visitor count")}</label><input id="rec-count" class="form-control" value="${escapeHtml(b ? (b.visitorCountUnknown ? "" : (b.visitorCountRaw || b.visitorCount || "")) : "")}" /></div>
               <div class="form-group">
@@ -4955,9 +4992,18 @@
           });
         });
 
+        document.querySelectorAll("[data-rm-custom]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-rm-custom");
+            customSet.delete(val);
+            const chip = btn.closest("[data-custom-chip]");
+            if (chip) chip.remove();
+          });
+        });
+
         document.getElementById("btn-save-full-record").addEventListener("click", () => {
           const pickedList = stdSlots.filter((s) => selectedSlotsSet.has(s));
-          const finalInts = pickedList.length ? pickedList : customInts;
+          const finalInts = [...new Set([...customSet, ...pickedList])].sort();
           const langChecked = document.querySelector('input[name="rec-lang"]:checked');
           const res = BookingService.saveAdminRecord({
             id: b ? b.id : null,
