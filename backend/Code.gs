@@ -23,8 +23,8 @@ function hoursFor_(date,stored){
 // VIH booking API (v0.4.4 — Google Sheets Cloud Sync + Automatic MailApp Email Notifications).
 // Existing deployment: keep the current workbook and properties. Never publish Script Properties.
 const lists = ['bookings','slots','holidays','history','activity_logs','emails'];
-const VIH_LOGO_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/assets/vih-logo.png';
-const VIH_DEFAULT_SITE_URL = 'https://nshaokiet.github.io/vih-exhibition-booking-demo/';
+const VIH_LOGO_URL = 'https://exhibition.innovationhub.vnuhcm.edu.vn/assets/vih-logo.png';
+const VIH_DEFAULT_SITE_URL = 'https://exhibition.innovationhub.vnuhcm.edu.vn/';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
