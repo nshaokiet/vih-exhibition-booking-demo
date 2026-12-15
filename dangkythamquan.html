@@ -5085,33 +5085,46 @@
         const mm = String(nowVn.getMonth() + 1).padStart(2, "0");
         const yyyy = nowVn.getFullYear();
         const cols = [
-          { label: "Ngày", w: "86px", align: "center" },
-          { label: "Giờ", w: "94px", align: "center" },
-          { label: "Đoàn / đơn vị", w: "200px", align: "left" },
+          { label: "Ngày", w: "84px", align: "center" },
+          { label: "Giờ", w: "102px", align: "center" },
+          { label: "Đoàn / đơn vị", w: "195px", align: "left" },
           { label: "Số lượng", w: "86px", align: "center" },
-          { label: "Ngôn ngữ", w: "86px", align: "center" },
+          { label: "Ngôn ngữ", w: "82px", align: "center" },
           { label: "Khu vực", w: "145px", align: "left" },
-          { label: "Đầu mối phối hợp / trưởng đoàn", w: "150px", align: "left" },
-          { label: "PIC", w: "95px", align: "center" },
-          { label: "Thuyết minh triển lãm", w: "110px", align: "center" },
-          { label: "Nguồn thông tin", w: "120px", align: "left" }
+          { label: "Đầu mối phối hợp / trưởng đoàn", w: "145px", align: "left" },
+          { label: "PIC", w: "92px", align: "center" },
+          { label: "Thuyết minh triển lãm", w: "105px", align: "center" },
+          { label: "Nguồn thông tin", w: "115px", align: "left" }
         ];
         const bodyRows = rows.length ? rows.map((r, i) => {
           const bg = i % 2 === 1 ? "#F8FAFC" : "#FFFFFF";
-          const vals = [r.date, r.time, r.org, r.countLabel, r.lang, r.area, r.coordinator, r.pic, r.guide, r.source];
-          return `<tr style="background:${bg};">${vals.map((v, ci) => `<td style="border:1px solid #CBD5E1;padding:7px 8px;text-align:${cols[ci].align};vertical-align:middle;mso-number-format:'\\@';white-space:pre-line;${ci === 2 ? "font-weight:bold;color:#0F172A;" : ""}">${escapeHtml(v)}</td>`).join("")}</tr>`;
-        }).join("") : `<tr><td colspan="10" style="border:1px solid #CBD5E1;padding:18px;text-align:center;color:#64748B;">Không có lịch tham quan nào trong ${escapeHtml(monthTitle)}.</td></tr>`;
+          const timeHtml = r.time.split("\n").map((line) => `<div style="white-space:nowrap;">${escapeHtml(line)}</div>`).join("");
+          const vals = [r.date, null, r.org, r.countLabel, r.lang, r.area, r.coordinator, r.pic, r.guide, r.source];
+          return `<tr style="background:${bg};">${vals.map((v, ci) => {
+            const inner = ci === 1 ? timeHtml : escapeHtml(v);
+            const extra = ci === 0 ? "white-space:nowrap;" : ci === 2 ? "font-weight:bold;color:#0F172A;" : "";
+            return `<td style="border:1px solid #94A3B8;padding:6px 7px;text-align:${cols[ci].align};vertical-align:middle;mso-number-format:'\\@';${extra}">${inner}</td>`;
+          }).join("")}</tr>`;
+        }).join("") : `<tr><td colspan="10" style="border:1px solid #94A3B8;padding:18px;text-align:center;color:#64748B;">Không có lịch tham quan nào trong ${escapeHtml(monthTitle)}.</td></tr>`;
+
+        const thStyle = forExcel
+          ? "border:1px solid #003875;padding:9px 7px;text-align:center;vertical-align:middle;font-weight:bold;font-size:10.5pt;background:#0050A0;color:#FFFFFF;"
+          : "border:1px solid #1E3A5F;padding:8px 6px;text-align:center;vertical-align:middle;font-weight:bold;font-size:10pt;background:#E6F0FA;color:#003875;";
 
         const excelXml = forExcel ? `<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>BaoCao_T${mo}_${yr}</x:Name><x:WorksheetOptions><x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->` : "";
         const ns = forExcel ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"' : "";
 
         return `<!DOCTYPE html><html lang="vi"${ns}><head><meta charset="UTF-8">${excelXml}<title>Báo cáo tham quan triển lãm ${escapeHtml(monthTitle)}</title><style>
-          @page{size:A4 landscape;margin:12mm}
-          body{font-family:"Times New Roman",Times,serif;color:#0F172A;margin:0;padding:${forExcel ? "0" : "18px 22px"};font-size:12pt;line-height:1.38}
+          *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          @page{size:A4 landscape;margin:0}
+          body{font-family:"Times New Roman",Times,serif;color:#0F172A;margin:0;padding:${forExcel ? "0" : "12mm 14mm"};font-size:11pt;line-height:1.35}
           table{border-collapse:collapse;width:100%}
+          thead{display:table-header-group}
+          tr{break-inside:avoid;page-break-inside:avoid}
+          .sig-block{break-inside:avoid;page-break-inside:avoid;margin-top:20px}
           .no-print{margin-bottom:14px;display:flex;justify-content:flex-end;gap:10px}
           .no-print button{font-family:system-ui,-apple-system,sans-serif;padding:8px 18px;border-radius:999px;border:none;background:#0050A0;color:#fff;font-weight:600;cursor:pointer;font-size:13px}
-          @media print{.no-print{display:none!important}body{padding:0}}
+          @media print{.no-print{display:none!important}body{padding:11mm 13mm}}
         </style></head><body>
           ${forExcel ? "" : `<div class="no-print"><button onclick="window.print()">In / Lưu PDF (A4 ngang)</button></div>`}
           <table style="margin-bottom:10px;">
@@ -5122,17 +5135,17 @@
               </td>
               <td colspan="5" style="text-align:center;vertical-align:top;padding:2px 4px;">
                 <div style="font-size:11pt;font-weight:bold;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
-                <div style="font-size:11pt;font-weight:bold;text-decoration:underline;">Độc lập - Tự do - Hạnh phúc</div>
+                <div style="font-size:11pt;font-weight:bold;display:inline-block;border-bottom:1px solid #0F172A;padding-bottom:2px;">Độc lập - Tự do - Hạnh phúc</div>
               </td>
             </tr>
             <tr><td colspan="10" style="height:10px;"></td></tr>
             <tr>
               <td colspan="10" style="text-align:center;padding:4px 0;">
-                <div style="font-size:15pt;font-weight:bold;color:#003875;letter-spacing:0.3px;">BÁO CÁO TỔNG HỢP LỊCH THAM QUAN TRIỂN LÃM ${escapeHtml(monthTitle)}</div>
+                <div style="font-size:14.5pt;font-weight:bold;color:#003875;letter-spacing:0.3px;">BÁO CÁO TỔNG HỢP LỊCH THAM QUAN TRIỂN LÃM ${escapeHtml(monthTitle)}</div>
                 <div style="font-size:11pt;font-style:italic;color:#334155;margin-top:3px;">Triển lãm Khoa học công nghệ và Đổi mới sáng tạo "Made by VNUHCM"</div>
               </td>
             </tr>
-            <tr><td colspan="10" style="height:8px;"></td></tr>
+            <tr><td colspan="10" style="height:6px;"></td></tr>
             <tr>
               <td colspan="10" style="font-size:11pt;padding:4px 0 8px;">
                 <strong>Tổng số đoàn:</strong> ${rows.length} đoàn &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Tổng lượt khách (ước tính):</strong> ${totalVisitors.toLocaleString("vi-VN")} khách
@@ -5142,20 +5155,20 @@
           <table>
             <colgroup>${cols.map((c) => `<col style="width:${c.w};">`).join("")}</colgroup>
             <thead>
-              <tr style="background:#0050A0;color:#FFFFFF;">
-                ${cols.map((c) => `<th style="border:1px solid #003875;padding:9px 7px;text-align:center;vertical-align:middle;font-weight:bold;font-size:10.5pt;background:#0050A0;color:#FFFFFF;">${escapeHtml(c.label)}</th>`).join("")}
+              <tr>
+                ${cols.map((c) => `<th style="${thStyle}">${escapeHtml(c.label)}</th>`).join("")}
               </tr>
             </thead>
-            <tbody style="font-size:10.5pt;">
+            <tbody style="font-size:10pt;">
               ${bodyRows}
               <tr style="background:#EDF5FD;font-weight:bold;">
-                <td colspan="3" style="border:1px solid #94A3B8;padding:8px;text-align:right;color:#003875;">TỔNG CỘNG (${rows.length} đoàn)</td>
-                <td style="border:1px solid #94A3B8;padding:8px;text-align:center;color:#003875;">${totalVisitors.toLocaleString("vi-VN")} khách</td>
-                <td colspan="6" style="border:1px solid #94A3B8;padding:8px;"></td>
+                <td colspan="3" style="border:1px solid #64748B;padding:7px 8px;text-align:right;color:#003875;">TỔNG CỘNG (${rows.length} đoàn)</td>
+                <td style="border:1px solid #64748B;padding:7px 8px;text-align:center;color:#003875;white-space:nowrap;">${totalVisitors.toLocaleString("vi-VN")} khách</td>
+                <td colspan="6" style="border:1px solid #64748B;padding:7px 8px;"></td>
               </tr>
             </tbody>
           </table>
-          <table style="margin-top:22px;">
+          <table class="sig-block">
             <tr>
               <td colspan="5" style="text-align:center;vertical-align:top;padding-top:18px;">
                 <div style="font-weight:bold;font-size:11pt;">NGƯỜI LẬP BIỂU</div>
