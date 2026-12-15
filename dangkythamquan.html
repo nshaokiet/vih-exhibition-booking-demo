@@ -3971,6 +3971,7 @@
                     </div>
                   </div>
                   ${CloudSyncService.isConfigured() ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-admin-sync-now">${ICONS.check} ${AppState.lang === "en" ? "Sync Now" : "Đồng bộ ngay"}</button>` : ""}
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-admin-monthly-report">${ICONS.download} ${say("Báo cáo tháng","Monthly Report")}</button>
                   <span class="badge badge-teal">${escapeHtml(tr.adminRoleBadge)}</span>
                 </div>
               </header>
@@ -4140,7 +4141,8 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary btn-sm" id="btn-add-manual-record">+ ${escapeHtml(tr.btnAddManualRecord)}</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-bk-filters">${escapeHtml(tr.btnClearFilters)}</button>
-                <button type="button" class="btn btn-accent btn-sm" id="btn-export-csv">${ICONS.download} ${escapeHtml(tr.btnExportCSV)}</button>
+                <button type="button" class="btn btn-accent btn-sm" id="btn-bk-monthly-report">${ICONS.download} ${say("Xuất báo cáo tháng","Monthly Report")}</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">${ICONS.download} ${escapeHtml(tr.btnExportCSV)}</button>
               </div>
             </div>
             <div class="filter-bar">
@@ -5044,6 +5046,238 @@
         });
       }
 
+      function getMonthlyReportRows(ym, approvedOnly) {
+        const list = BookingService.getAll().filter((b) => {
+          if (!b || !String(b.visitDate || "").startsWith(ym)) return false;
+          if (["rejected", "cancelled", "archived"].includes(b.status)) return false;
+          if (approvedOnly && !["approved", "completed", "imported_unverified"].includes(b.status)) return false;
+          return true;
+        });
+        list.sort((a, b) => String(a.visitDate || "").localeCompare(String(b.visitDate || "")) || String(a.startTime || "").localeCompare(String(b.startTime || "")));
+        return list.map((b) => {
+          const ints = getBookingIntervals(b);
+          const timeText = ints.map((i) => `${i.startTime}–${i.endTime}${i.endTime === "00:00" ? " (+1)" : ""}`).join("\n");
+          const countNum = b.visitorCountUnknown ? 0 : Number(b.visitorCountMax ?? b.visitorCount ?? 0);
+          const langRaw = String(b.visitorLanguageRaw || b.visitorLanguage || "").trim();
+          const langText = /^en$/i.test(langRaw) ? "Tiếng Anh" : /^vi$/i.test(langRaw) ? "Tiếng Việt" : (langRaw || "Tiếng Việt");
+          return {
+            date: formatDisplayDate(b.visitDate, "vi"),
+            time: timeText || "—",
+            org: String(b.organizationName || b.fullName || "").trim() || "—",
+            countLabel: formatVisitorDisplay(b, "vi"),
+            countNum,
+            lang: langText,
+            area: String(b.visitArea || "").trim() || "—",
+            coordinator: String(b.coordinatorLead || b.representativeName || "").trim() || "—",
+            pic: String(b.pic || "").trim() || "—",
+            guide: String(b.exhibitionGuide || "").trim() || "—",
+            source: String(b.infoSource || "").trim() || "—"
+          };
+        });
+      }
+
+      function buildMonthlyReportHtml(ym, rows, forExcel) {
+        const [yr, mo] = ym.split("-");
+        const monthTitle = `THÁNG ${mo}/${yr}`;
+        const totalVisitors = rows.reduce((s, r) => s + (r.countNum || 0), 0);
+        const nowVn = getNowVNDateObj();
+        const dd = String(nowVn.getDate()).padStart(2, "0");
+        const mm = String(nowVn.getMonth() + 1).padStart(2, "0");
+        const yyyy = nowVn.getFullYear();
+        const cols = [
+          { label: "Ngày", w: "86px", align: "center" },
+          { label: "Giờ", w: "94px", align: "center" },
+          { label: "Đoàn / đơn vị", w: "200px", align: "left" },
+          { label: "Số lượng", w: "86px", align: "center" },
+          { label: "Ngôn ngữ", w: "86px", align: "center" },
+          { label: "Khu vực", w: "145px", align: "left" },
+          { label: "Đầu mối phối hợp / trưởng đoàn", w: "150px", align: "left" },
+          { label: "PIC", w: "95px", align: "center" },
+          { label: "Thuyết minh triển lãm", w: "110px", align: "center" },
+          { label: "Nguồn thông tin", w: "120px", align: "left" }
+        ];
+        const bodyRows = rows.length ? rows.map((r, i) => {
+          const bg = i % 2 === 1 ? "#F8FAFC" : "#FFFFFF";
+          const vals = [r.date, r.time, r.org, r.countLabel, r.lang, r.area, r.coordinator, r.pic, r.guide, r.source];
+          return `<tr style="background:${bg};">${vals.map((v, ci) => `<td style="border:1px solid #CBD5E1;padding:7px 8px;text-align:${cols[ci].align};vertical-align:middle;mso-number-format:'\\@';white-space:pre-line;${ci === 2 ? "font-weight:bold;color:#0F172A;" : ""}">${escapeHtml(v)}</td>`).join("")}</tr>`;
+        }).join("") : `<tr><td colspan="10" style="border:1px solid #CBD5E1;padding:18px;text-align:center;color:#64748B;">Không có lịch tham quan nào trong ${escapeHtml(monthTitle)}.</td></tr>`;
+
+        const excelXml = forExcel ? `<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>BaoCao_T${mo}_${yr}</x:Name><x:WorksheetOptions><x:FitToPage/><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->` : "";
+        const ns = forExcel ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"' : "";
+
+        return `<!DOCTYPE html><html lang="vi"${ns}><head><meta charset="UTF-8">${excelXml}<title>Báo cáo tham quan triển lãm ${escapeHtml(monthTitle)}</title><style>
+          @page{size:A4 landscape;margin:12mm}
+          body{font-family:"Times New Roman",Times,serif;color:#0F172A;margin:0;padding:${forExcel ? "0" : "18px 22px"};font-size:12pt;line-height:1.38}
+          table{border-collapse:collapse;width:100%}
+          .no-print{margin-bottom:14px;display:flex;justify-content:flex-end;gap:10px}
+          .no-print button{font-family:system-ui,-apple-system,sans-serif;padding:8px 18px;border-radius:999px;border:none;background:#0050A0;color:#fff;font-weight:600;cursor:pointer;font-size:13px}
+          @media print{.no-print{display:none!important}body{padding:0}}
+        </style></head><body>
+          ${forExcel ? "" : `<div class="no-print"><button onclick="window.print()">In / Lưu PDF (A4 ngang)</button></div>`}
+          <table style="margin-bottom:10px;">
+            <tr>
+              <td colspan="5" style="text-align:center;vertical-align:top;padding:2px 4px;">
+                <div style="font-size:11pt;font-weight:normal;">ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH</div>
+                <div style="font-size:11.5pt;font-weight:bold;color:#003875;">TRUNG TÂM ĐỔI MỚI SÁNG TẠO</div>
+              </td>
+              <td colspan="5" style="text-align:center;vertical-align:top;padding:2px 4px;">
+                <div style="font-size:11pt;font-weight:bold;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                <div style="font-size:11pt;font-weight:bold;text-decoration:underline;">Độc lập - Tự do - Hạnh phúc</div>
+              </td>
+            </tr>
+            <tr><td colspan="10" style="height:10px;"></td></tr>
+            <tr>
+              <td colspan="10" style="text-align:center;padding:4px 0;">
+                <div style="font-size:15pt;font-weight:bold;color:#003875;letter-spacing:0.3px;">BÁO CÁO TỔNG HỢP LỊCH THAM QUAN TRIỂN LÃM ${escapeHtml(monthTitle)}</div>
+                <div style="font-size:11pt;font-style:italic;color:#334155;margin-top:3px;">Triển lãm Khoa học công nghệ và Đổi mới sáng tạo "Made by VNUHCM"</div>
+              </td>
+            </tr>
+            <tr><td colspan="10" style="height:8px;"></td></tr>
+            <tr>
+              <td colspan="10" style="font-size:11pt;padding:4px 0 8px;">
+                <strong>Tổng số đoàn:</strong> ${rows.length} đoàn &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Tổng lượt khách (ước tính):</strong> ${totalVisitors.toLocaleString("vi-VN")} khách
+              </td>
+            </tr>
+          </table>
+          <table>
+            <colgroup>${cols.map((c) => `<col style="width:${c.w};">`).join("")}</colgroup>
+            <thead>
+              <tr style="background:#0050A0;color:#FFFFFF;">
+                ${cols.map((c) => `<th style="border:1px solid #003875;padding:9px 7px;text-align:center;vertical-align:middle;font-weight:bold;font-size:10.5pt;background:#0050A0;color:#FFFFFF;">${escapeHtml(c.label)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody style="font-size:10.5pt;">
+              ${bodyRows}
+              <tr style="background:#EDF5FD;font-weight:bold;">
+                <td colspan="3" style="border:1px solid #94A3B8;padding:8px;text-align:right;color:#003875;">TỔNG CỘNG (${rows.length} đoàn)</td>
+                <td style="border:1px solid #94A3B8;padding:8px;text-align:center;color:#003875;">${totalVisitors.toLocaleString("vi-VN")} khách</td>
+                <td colspan="6" style="border:1px solid #94A3B8;padding:8px;"></td>
+              </tr>
+            </tbody>
+          </table>
+          <table style="margin-top:22px;">
+            <tr>
+              <td colspan="5" style="text-align:center;vertical-align:top;padding-top:18px;">
+                <div style="font-weight:bold;font-size:11pt;">NGƯỜI LẬP BIỂU</div>
+                <div style="font-style:italic;font-size:10pt;color:#475569;">(Ký và ghi rõ họ tên)</div>
+              </td>
+              <td colspan="5" style="text-align:center;vertical-align:top;">
+                <div style="font-style:italic;font-size:10.5pt;margin-bottom:4px;">TP. Hồ Chí Minh, ngày ${dd} tháng ${mm} năm ${yyyy}</div>
+                <div style="font-weight:bold;font-size:11pt;">GIÁM ĐỐC TRUNG TÂM</div>
+                <div style="font-style:italic;font-size:10pt;color:#475569;">(Ký duyệt và đóng dấu)</div>
+              </td>
+            </tr>
+          </table>
+        </body></html>`;
+      }
+
+      function openMonthlyReportModal() {
+        const defaultYM = getTodayVN().slice(0, 7);
+        const renderPreview = (ym, approvedOnly) => {
+          const rows = getMonthlyReportRows(ym, approvedOnly);
+          const totalVisitors = rows.reduce((s, r) => s + (r.countNum || 0), 0);
+          const sumEl = document.getElementById("rep-summary");
+          if (sumEl) {
+            sumEl.innerHTML = `<strong>${rows.length}</strong> ${say("đoàn","groups")} &nbsp;·&nbsp; <strong>${totalVisitors.toLocaleString("vi-VN")}</strong> ${say("khách (ước tính)","estimated visitors")}`;
+          }
+          const tbody = document.getElementById("rep-preview-body");
+          if (tbody) {
+            tbody.innerHTML = rows.length ? rows.map((r) => `
+              <tr>
+                <td style="white-space:nowrap;"><strong>${escapeHtml(r.date)}</strong></td>
+                <td style="white-space:nowrap;white-space:pre-line;">${escapeHtml(r.time)}</td>
+                <td><strong>${escapeHtml(r.org)}</strong></td>
+                <td style="white-space:nowrap;">${escapeHtml(r.countLabel)}</td>
+                <td>${escapeHtml(r.lang)}</td>
+                <td>${escapeHtml(r.area)}</td>
+                <td>${escapeHtml(r.coordinator)}</td>
+                <td>${escapeHtml(r.pic)}</td>
+                <td>${escapeHtml(r.guide)}</td>
+                <td>${escapeHtml(r.source)}</td>
+              </tr>
+            `).join("") : `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--text-muted);">${say("Không có lịch tham quan nào trong tháng này.","No visits found in this month.")}</td></tr>`;
+          }
+        };
+
+        openModal(`
+          <div class="modal-header">
+            <div>
+              <h3 class="modal-title">${say("Xuất báo cáo tổng hợp theo tháng","Monthly Executive Report Export")}</h3>
+              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">${say("Định dạng chuẩn nộp báo cáo Giám đốc (10 cột, đầy đủ tiêu đề & chữ ký)","Director-ready formatted report (10 columns, official header & signatures)")}</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal>×</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#f8fafc;padding:12px 16px;border-radius:14px;border:1px solid var(--border-light);">
+              <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" for="rep-month">${say("Chọn tháng báo cáo","Select report month")}</label>
+                  <input id="rep-month" type="month" class="form-control" value="${escapeHtml(defaultYM)}" style="min-width:170px;" />
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:560;color:#334155;cursor:pointer;padding-bottom:9px;">
+                  <input type="checkbox" id="rep-approved-only" checked style="width:16px;height:16px;accent-color:#0050a0;" />
+                  <span>${say("Chỉ lấy đoàn đã xác nhận / hoàn thành","Confirmed & completed visits only")}</span>
+                </label>
+              </div>
+              <div id="rep-summary" style="font-size:0.88rem;color:#003875;padding-bottom:8px;"></div>
+            </div>
+            <div class="table-wrap" style="max-height:360px;overflow:auto;border:1px solid var(--border-light);border-radius:14px;">
+              <table class="data-table ops-table">
+                <thead><tr>
+                  <th>Ngày</th><th>Giờ</th><th>Đoàn / đơn vị</th><th>Số lượng</th><th>Ngôn ngữ</th>
+                  <th>Khu vực</th><th>Đầu mối phối hợp / trưởng đoàn</th><th>PIC</th><th>Thuyết minh triển lãm</th><th>Nguồn thông tin</th>
+                </tr></thead>
+                <tbody id="rep-preview-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-secondary" data-close-modal>${say("Đóng","Close")}</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" id="btn-rep-print-pdf">🖨️ ${say("In / Lưu PDF (A4 ngang)","Print / Save PDF (A4)")}</button>
+              <button type="button" class="btn btn-primary" id="btn-rep-export-xls">${ICONS.download} ${say("Tải Excel báo cáo (.xls)","Download Excel Report (.xls)")}</button>
+            </div>
+          </div>
+        `);
+
+        const monthInp = document.getElementById("rep-month");
+        const apprChk = document.getElementById("rep-approved-only");
+        const update = () => renderPreview(monthInp.value || defaultYM, !!apprChk.checked);
+        monthInp.addEventListener("change", update);
+        apprChk.addEventListener("change", update);
+        update();
+
+        document.getElementById("btn-rep-export-xls").addEventListener("click", () => {
+          const ym = monthInp.value || defaultYM;
+          const rows = getMonthlyReportRows(ym, !!apprChk.checked);
+          const [yr, mo] = ym.split("-");
+          const htmlDoc = "\uFEFF" + buildMonthlyReportHtml(ym, rows, true);
+          const blob = new Blob([htmlDoc], { type: "application/vnd.ms-excel;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `Bao_cao_tham_quan_VIH_Thang_${mo}_${yr}.xls`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(say(`Đã xuất file Excel báo cáo tháng ${mo}/${yr}.`, `Exported Excel report for ${mo}/${yr}.`), "success");
+        });
+
+        document.getElementById("btn-rep-print-pdf").addEventListener("click", () => {
+          const ym = monthInp.value || defaultYM;
+          const rows = getMonthlyReportRows(ym, !!apprChk.checked);
+          const htmlDoc = buildMonthlyReportHtml(ym, rows, false);
+          const win = window.open("", "_blank");
+          if (!win) { showToast(say("Vui lòng cho phép mở cửa sổ mới để in/lưu PDF.", "Please allow pop-ups to print/save PDF."), "error"); return; }
+          win.document.open();
+          win.document.write(htmlDoc);
+          win.document.close();
+          win.focus();
+          setTimeout(() => { try { win.print(); } catch (_) {} }, 300);
+        });
+      }
+
       function validateBookingDetailsForm() {
         const tr = I18N[AppState.lang];
         const d = AppState.draft, errs = {}, isGroup = d.visitorType === "group";
@@ -5495,6 +5729,8 @@
           showToast(r.ok ? (AppState.lang === "en" ? "Synced with shared database." : "Đã đồng bộ dữ liệu mới nhất.") : (r.error || "Sync failed"), r.ok ? "success" : "error");
           render();
         });
+        document.getElementById("btn-admin-monthly-report")?.addEventListener("click", () => openMonthlyReportModal());
+        document.getElementById("btn-bk-monthly-report")?.addEventListener("click", () => openMonthlyReportModal());
         document.querySelectorAll("[data-edit-record]").forEach((el) => el.addEventListener("click", () => openFullRecordEditorModal(el.getAttribute("data-edit-record"))));
 
         // Bookings & Operations controls
