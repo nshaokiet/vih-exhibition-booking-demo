@@ -611,6 +611,7 @@
     .visit :is(h1,h2,h3){font-family:var(--font-display);color:var(--ink);line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
     .visit h2{font-size:clamp(28px,3.4vw,44px);font-weight:660;line-height:1.12;letter-spacing:-.028em}
     .visit h2 .hl-accent{color:var(--blue)}
+    .visit h2 .hl-orange{color:var(--orange)}
     .visit h2 .hl-muted{color:var(--muted);font-weight:600}
     .visit h3{font-size:clamp(22px,2.4vw,28px);font-weight:650;letter-spacing:-.024em}
     .visit p{max-width:62ch;color:var(--muted);font-size:clamp(16px,1.35vw,18px);line-height:1.5;margin:10px 0 22px;text-wrap:pretty}
@@ -666,6 +667,9 @@
     .visit .pill{border-radius:999px;padding:12px 26px;background:var(--blue);color:#fff;font-size:16px;font-weight:560;letter-spacing:-.01em;text-decoration:none}
     .visit .pill:hover:not(:disabled){background:var(--blue-deep);text-decoration:none;transform:scale(1.015)}
     .visit .pill:active:not(:disabled){transform:scale(.99)}
+    .visit .pill-orange{border-radius:999px;padding:12px 26px;background:var(--orange);color:#fff;font-size:16px;font-weight:560;letter-spacing:-.01em;text-decoration:none}
+    .visit .pill-orange:hover:not(:disabled){background:#d94f15;text-decoration:none;transform:scale(1.015)}
+    .visit .pill-orange:active:not(:disabled){transform:scale(.99)}
     .visit .pill-secondary{border-radius:999px;padding:11px 22px;background:#fff;color:var(--ink);border:1px solid #d2d2d7;font-size:15.5px;font-weight:540;text-decoration:none}
     .visit .pill-secondary:hover:not(:disabled){border-color:#a1a1a6;background:var(--surface);text-decoration:none}
     .visit .link-arrow{gap:4px;padding:8px 14px;border-radius:999px;font-size:16.5px;font-weight:540;text-decoration:none}
@@ -673,10 +677,12 @@
     .visit .link-arrow .arr{display:inline-block;transition:transform .18s ease}
     .visit .link-arrow:hover .arr{transform:translateX(3px)}
     .visit .ceremony-wrap{width:min(1320px,94%);margin:0 auto;padding-bottom:clamp(28px,3.2vw,44px)}
-    .visit .ceremony{width:100%;height:clamp(240px,36vw,500px);object-fit:cover;object-position:center 64%;border-radius:clamp(20px,2.4vw,30px);box-shadow:0 20px 52px rgba(0,0,0,.08)}
+    .visit .ceremony{width:100%;height:clamp(240px,36vw,500px);object-fit:cover;object-position:center center;border-radius:clamp(20px,2.4vw,30px);box-shadow:0 20px 52px rgba(0,0,0,.08)}
 
     /* Photo Galleries */
-    .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,2.2vw,24px)}
+    .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,2.2vw,24px);margin-top:22px}
+    .visit .photos.is-three button:last-child{grid-column:1 / -1}
+    .visit .photos.is-three button:last-child img{aspect-ratio:21/9!important}
     .visit .photos button,.visit .map{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:28px;overflow:hidden;background:#e8e8ed;box-shadow:0 4px 20px rgba(0,0,0,.04);transition:transform .32s cubic-bezier(.25,.1,.25,1),box-shadow .32s ease}
     .visit .photos button:hover,.visit .map:hover{transform:scale(1.012);box-shadow:0 18px 40px rgba(0,0,0,.10)}
     .visit .photos img,.visit .map img{border-radius:28px;width:100%;height:auto;object-fit:cover;transition:transform .5s cubic-bezier(.25,.1,.25,1)}
@@ -890,9 +896,11 @@
     .visit .lookup-ref-code{font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--blue-deep)}
     .visit .lookup-meta{font-size:14.5px;color:var(--muted);margin:0}
 
-    /* Footer — Apple-Style 4-Column Minimalist Layout with Location Map */
+    /* Footer — Apple-Style 3-Column Minimalist Layout with Location Map */
     .visit footer{border-top:1px solid var(--hairline);background:var(--surface);padding:clamp(36px,4vw,52px) 0 clamp(24px,3vw,34px)}
-    .visit .footer-grid{display:grid;grid-template-columns:1.15fr .95fr .72fr 1.18fr;gap:26px 32px;align-items:start}
+    .visit .footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1.25fr;gap:26px 36px;align-items:start}
+    .visit .footer-admin-link{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin-top:14px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+    .visit .footer-admin-link:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
     .visit .footer-map-frame{width:100%;height:158px;border-radius:20px;overflow:hidden;border:1px solid rgba(0,0,0,.08);background:#e8edf3;box-shadow:0 4px 18px rgba(0,0,0,.06)}
     .visit .footer-map-frame iframe{width:100%;height:100%;border:0;display:block}
     .visit .footer-map-link{display:inline-flex;align-items:center;gap:4px;min-height:34px;margin-top:8px;font-size:13.5px;font-weight:560;color:var(--blue);text-decoration:none}
@@ -976,8 +984,8 @@
     .admin-shell .admin-sidebar{background:transparent;border-right:none;color:#1d1d1f;padding:12px 10px;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;transition:opacity .32s ease,transform .38s cubic-bezier(.22,1,.36,1),padding .38s ease}
     .admin-shell .admin-sidebar::-webkit-scrollbar{display:none}
     .admin-shell.is-collapsed .admin-sidebar{opacity:0;pointer-events:none;transform:translateX(-20px);padding-left:0;padding-right:0}
-    .admin-sidebar-header{padding:12px 14px;border:1px solid rgba(0,0,0,.055);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(0,25,60,.04);text-align:center}
-    .admin-sidebar-header .brand-logo-sidebar{height:28px}
+    .admin-sidebar-header{padding:14px 16px;border:1px solid rgba(0,0,0,.055);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(0,25,60,.04);text-align:center}
+    .admin-sidebar-header .brand-logo-sidebar{height:auto;width:100%;max-width:200px;margin:0 auto}
     .admin-nav{padding:2px 4px;gap:6px;flex:0 1 auto}
     .admin-nav-btn{background:#fff;color:#1d1d1f;min-height:40px;padding:8px 13px;border-radius:14px;font-size:.86rem;font-weight:580;border:1px solid rgba(0,0,0,.055);box-shadow:0 2px 6px rgba(0,25,60,.04);transform-origin:left center;will-change:transform,opacity;transition:transform .48s cubic-bezier(.16,1,.3,1),opacity .38s ease,box-shadow .42s ease,background-color .34s ease,color .28s ease,border-color .34s ease}
     .admin-nav-btn:not(.active){transform:scale(.96) translateX(-4px);opacity:.74;box-shadow:0 1px 3px rgba(0,20,50,.03)}
@@ -1005,7 +1013,7 @@
     .admin-shell .btn,.admin-login-card .btn{border-radius:24px}
     .admin-shell .btn-primary,.admin-shell .btn-accent,.admin-login-card .btn-cta{background:#0050a0;color:#fff}
     .admin-shell .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-    .admin-shell .kpi-card{padding:14px 16px;border-radius:18px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:1px solid rgba(0,0,0,.055);box-shadow:0 4px 16px rgba(0,25,60,.04);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;animation:adminCardRise .42s cubic-bezier(.22,1,.36,1) both}
+    .admin-shell .kpi-card{padding:16px 18px;border-radius:18px;min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:#fff;border:1px solid rgba(0,0,0,.055);box-shadow:0 4px 16px rgba(0,25,60,.04);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;animation:adminCardRise .42s cubic-bezier(.22,1,.36,1) both}
     .admin-shell .kpi-card:nth-child(2){animation-delay:.03s}.admin-shell .kpi-card:nth-child(3){animation-delay:.06s}.admin-shell .kpi-card:nth-child(4){animation-delay:.09s}.admin-shell .kpi-card:nth-child(5){animation-delay:.12s}.admin-shell .kpi-card:nth-child(6){animation-delay:.15s}.admin-shell .kpi-card:nth-child(7){animation-delay:.18s}.admin-shell .kpi-card:nth-child(8){animation-delay:.21s}
     .admin-shell .kpi-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,40,90,.08)}
     .admin-shell .kpi-label{font-size:.7rem;font-weight:660;letter-spacing:.04em;color:#6e6e73}
@@ -1047,6 +1055,14 @@
     .ops-staff-day{border:1px solid #e5ebf2;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(0,25,60,.035)}
     .ops-staff-day-hd{padding:12px 18px;background:#eef4fb;color:#1e3a5f;border-bottom:1px solid #d9e5f3;font-family:"SF Pro Display","Segoe UI Variable Display",sans-serif;font-weight:700;font-size:.94rem;display:flex;justify-content:space-between;align-items:center;gap:12px}
     .ops-staff-day-pill{background:#fff;color:#0050a0;border:1px solid #d5e4f5;padding:3px 11px;border-radius:999px;font-size:.76rem;font-weight:660}
+    .modal-slots-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:4px}
+    .modal-slot-btn{padding:9px 6px;border-radius:12px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;font-size:.8rem;font-weight:600;cursor:pointer;text-align:center;font-variant-numeric:tabular-nums;transition:all .16s ease}
+    .modal-slot-btn:hover{border-color:#0050a0;color:#0050a0;background:#f0f7ff}
+    .modal-slot-btn.is-selected{background:#0050a0;color:#fff;border-color:#0050a0;box-shadow:0 4px 12px rgba(0,80,160,.22)}
+    .modal-radio-group{display:flex;align-items:center;gap:20px;min-height:42px;padding:4px 2px}
+    .modal-radio-opt{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:560;color:#1d1d1f;cursor:pointer}
+    .modal-radio-opt input[type=radio]{width:17px;height:17px;accent-color:#0050a0;cursor:pointer;margin:0}
+    @media(max-width:620px){.modal-slots-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:1240px){.admin-shell .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:960px){.admin-shell{grid-template-columns:1fr}.admin-shell .admin-sidebar{position:static;height:auto;padding:12px}.admin-shell.is-collapsed .admin-sidebar{display:none}.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;gap:8px}.admin-nav-btn{font-size:13px;padding:10px 12px;min-height:44px}.admin-nav-left{gap:6px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:14px 16px}.admin-topbar{top:8px;margin:8px 16px 0;padding:12px 16px}.admin-shell .admin-content{padding:16px}}
   </style>
@@ -3539,104 +3555,49 @@
         const visitedOrgs=getVisitedOrganizations();
         const visitedGridCls=visitedOrgs.length===1?"is-single":visitedOrgs.length===2?"is-two":"";
         const zoomLabel=say("Phóng to","Zoom");
-        const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls||name.startsWith("workspace-")?"4/3":"3/2"}"><span class="photo-cap"><span>${esc(cap)}</span><span class="zoom-chip" aria-hidden="true">${cls?say("Mở sơ đồ ↗","Open map ↗"):zoomLabel+" ↗"}</span></span></button>`;
+        const picture=(name,alt,cls="",cap=alt)=>`<button type="button" class="${cls}" data-photo data-caption="${esc(cap)}" aria-label="${say("Phóng to","Enlarge")} · ${esc(alt)}"><img src="assets/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" style="aspect-ratio:${cls?"4/3":"3/2"}"></button>`;
         const logo='<img class="brand" src="assets/vih-logo.png" alt="VNUHCM Innovation Hub">';
         const result=AppState.lookupResult;
         const phoneHref=String(s.contactPhone||"").replace(/[^+\d]/g,"");
-        const contactLines=[
-          s.contactPerson?esc(s.contactPerson):"",
-          s.contactPhone?`<a href="tel:${esc(phoneHref)}">${esc(s.contactPhone)}</a>`:"",
-          s.contactEmail?`<a href="mailto:${esc(s.contactEmail)}">${esc(s.contactEmail)}</a>`:""
-        ].filter(Boolean).join("<br>");
+        const venueViText=String(s.venueVi||"Trung tâm Đổi mới sáng tạo, ĐHQG-HCM").replace(/Trung tâm Đổi mới sáng tạo\s+ĐHQG-HCM/i,"Trung tâm Đổi mới sáng tạo, ĐHQG-HCM");
         return `<div class="visit" id="home">
           <div class="top"><div class="wrap">
             <a href="#home" aria-label="VNUHCM Innovation Hub">${logo}</a>
-            <nav id="sections" aria-label="${say("Điều hướng chính","Primary navigation")}">${[["overview","Giới thiệu","Overview"],["spaces","Không gian","Spaces"],["visited","Đơn vị","Visitors"],["map","Sơ đồ","Floor Map"],["booking","Đăng ký","Book a Visit"],["lookup","Tra cứu","Booking Status"]].map(([id,v,e])=>`<a href="#${id}" data-nav-sec="${id}">${say(v,e)}</a>`).join("")}</nav>
             <div class="langs" role="group" aria-label="${say("Ngôn ngữ","Language")}"><button type="button" data-set-lang="vi" aria-pressed="${vi}">VI</button><button type="button" data-set-lang="en" aria-pressed="${!vi}">EN</button></div>
-            <button type="button" id="menu" aria-controls="sections" aria-expanded="false" aria-label="${say('Điều hướng','Navigation')}">☰</button>
           </div></div>
           <main>
             <div class="cover" id="overview">
-              <div class="hero-eyebrow">${say('Trung tâm Đổi mới sáng tạo <span style="white-space:nowrap">ĐHQG-HCM</span>','VNUHCM Innovation Hub')}</div>
               <h1>${vi
                 ? esc(titleText()).replace("Khoa học công nghệ","<span style='display:inline-block'>Khoa học công nghệ</span>").replace(esc('"Made by VNUHCM"'),'<strong>"Made by VNUHCM"</strong>')
                 : esc(titleText()).replace(esc('"Made by VNUHCM"')+" – ",'<strong>"Made by VNUHCM"</strong>').replace(esc('"Made by VNUHCM"')+" - ",'<strong>"Made by VNUHCM"</strong>')
               }</h1>
               <p>${say("Khám phá các công trình nghiên cứu, sản phẩm công nghệ và ý tưởng đổi mới sáng tạo của ĐHQG-HCM.","Explore research, technology and innovation from Vietnam National University Ho Chi Minh City.")}</p>
-              <div class="row"><a class="pill" href="#booking">${book}</a><a class="link-arrow" href="#lookup"><span>${track}</span><span class="arr" aria-hidden="true">›</span></a></div>
+              <div class="row"><a class="pill" href="#booking">${book}</a><a class="pill-orange" href="#lookup">${track}</a></div>
             </div>
-            <div class="ceremony-wrap"><img class="ceremony" fetchpriority="high" width="1366" height="911" src="assets/hero-ceremony.webp" alt="${say('Lễ cắt băng khai mạc triển lãm','Exhibition opening ceremony')}"></div>
+            <div class="ceremony-wrap"><img class="ceremony" fetchpriority="high" width="1920" height="739" src="assets/hero-led-lobby.webp" alt="${say('Không gian sảnh triển lãm với 2 màn hình LED tại VIH','VIH exhibition lobby with twin LED walls')}"></div>
             <section id="spaces" class="paper"><div class="wrap">
               <h2><span class="hl-accent">${spaces}.</span> <span class="hl-muted">${say("Trải nghiệm công nghệ trực tiếp.","Hands-on research & technology.")}</span></h2>
-              <p>${say("Từ khu trưng bày đến những buổi trải nghiệm cùng nhóm nghiên cứu. Nhấn vào từng ảnh để xem lớn.","From the exhibition galleries to hands-on demonstrations with researchers. Select any photo to enlarge.")}</p>
-              <div class="photos">
+              <div class="photos is-three">
                 ${picture("exhibition-entrance",say("Lối vào khu trưng bày","Gallery entrance"))}
                 ${picture("exhibition-technology",say("Các màn hình công nghệ","Technology displays"))}
                 ${picture("exhibition-panorama",say("Toàn cảnh không gian triển lãm","Wide view of the exhibition"))}
-                ${picture("exhibition-guided",say("Thuyết minh cho đoàn khách","Guided group visit"))}
-                ${picture("exhibition-robot",say("Khách trải nghiệm robot","Visitors interacting with a robot"))}
-                ${picture("exhibition-demo",say("Giới thiệu sản phẩm tại màn hình lớn","Product presentation on a large display"))}
               </div>
-            </div></section>
-            <section class="wrap">
-              <h2><span class="hl-accent">${say("Không gian làm việc.","Working Space.")}</span> <span class="hl-muted">${say("Nơi kết nối và đồng sáng tạo.","Built for collaboration.")}</span></h2>
-              <p>${say("Khu làm việc và trao đổi nhóm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Work and collaboration areas at VNUHCM Innovation Hub.")}</p>
-              <div class="photos office">
-                ${picture("workspace-reception",say("Quầy lễ tân khu làm việc","Workspace reception"))}
-                ${picture("workspace-office",say("Khu bàn làm việc","Open office"))}
-                ${picture("workspace-meeting",say("Khu họp & làm việc chung","Meeting rooms & co-working area"))}
-                ${picture("workspace-lounge",say("Khu trao đổi nhóm","Collaboration lounge"))}
-              </div>
-            </section>
-            <section id="visited" class="paper"><div class="wrap">
-              <h2><span class="hl-accent">${say("Đơn vị đã tham quan.","Visited Organizations.")}</span> <span class="hl-muted">${say("Những đoàn khách đã ghé thăm VIH.","Delegations welcomed at VIH.")}</span></h2>
-              <p>${say("Các đoàn và đơn vị đã hoàn thành chuyến tham quan triển lãm tại Trung tâm Đổi mới sáng tạo ĐHQG-HCM.","Delegations and organizations that have completed their visit to VNUHCM Innovation Hub.")}</p>
-              ${visitedOrgs.length?`<div class="visited-grid ${visitedGridCls}">
-                ${visitedOrgs.map(org=>{
-                  const media=getVisitedMedia(org.organizationName);
-                  if(media){
-                    return `<button type="button" class="visited-card has-photo" data-visited-org="${esc(org.organizationName)}" data-visited-media="${esc(media.key)}" aria-label="${esc(org.organizationName)} · ${say("Xem thêm ảnh","View more photos")}">
-                      <img src="${media.cover}" alt="${esc(org.organizationName)}" loading="lazy" decoding="async">
-                      <span class="visited-badge" aria-hidden="true">${media.album.length} ${say("ảnh","photos")} ↗</span>
-                      <span class="visited-overlay">
-                        <span class="visited-name">${esc(org.organizationName)}</span>
-                        <span class="visited-meta">${org.visitDate?`<span>${dateLabel(org.visitDate)}</span><span>·</span>`:""}<span>${say("Nhấn để xem thêm hình ảnh","Select to view visit gallery")}</span></span>
-                      </span>
-                    </button>`;
-                  }
-                  return `<article class="visited-card">
-                    <div class="visited-top">
-                      <span class="visited-ico" aria-hidden="true">${ICONS.building}</span>
-                      ${org.visitDate?`<span class="visited-date">${dateLabel(org.visitDate)}</span>`:""}
-                    </div>
-                    <div class="visited-name">${esc(org.organizationName)}</div>
-                    <div class="visited-status"><span class="visited-status-dot" aria-hidden="true"></span><span>${say("Đã hoàn thành tham quan","Visit completed")}</span></div>
-                  </article>`;
-                }).join("")}
-              </div>`:`<p class="bodycopy" style="color:var(--muted);">${say("Danh sách các đơn vị đã tham quan sẽ tự động cập nhật sau khi hoàn thành lịch hẹn.","Completed visiting organizations will appear here automatically.")}</p>`}
             </div></section>
             <section id="map"><div class="wrap">
               <h2><span class="hl-accent">${floor}.</span> <span class="hl-muted">${say("Khám phá 20 trạm trưng bày.","Explore all 20 stations.")}</span></h2>
-              ${picture("floorplan-exhibition",floor+" · "+say("20 vị trí, danh sách bên dưới","20 locations listed below"),"map",say("Sơ đồ 20 vị trí trưng bày","Interactive map · 20 exhibition stations"))}
-              <div class="map-card"><details id="map-legend-details"><summary><span class="summary-left"><span>${say("Chú giải 20 vị trí","All 20 locations")}</span><span class="count-pill">20</span></span></summary>
-                <div class="legend-body">
-                  <div class="legend-filter"><input type="search" id="legend-search" placeholder="${say("Tìm nhanh khu trưng bày (VD: AI, Robot, Chip…)","Filter stations (e.g. AI, Robot, Chip…)")}" aria-label="${say("Tìm trong 20 vị trí","Filter 20 locations")}"></div>
-                  <ol class="legend" id="legend-list">${legend.map((pair,idx)=>`<li data-legend-item><span class="legend-num">${String(idx+1).padStart(2,"0")}</span><span>${say(...pair)}</span></li>`).join("")}</ol>
-                  <p class="legend-empty hidden" id="legend-empty">${say("Không tìm thấy vị trí phù hợp.","No matching stations found.")}</p>
-                </div>
-              </details></div>
+              ${picture("floorplan-exhibition",floor+" · "+say("20 vị trí trưng bày","20 exhibition stations"),"map",say("Sơ đồ 20 vị trí trưng bày","Interactive map · 20 exhibition stations"))}
             </div></section>
             <section id="booking" tabindex="-1"><div class="wrap"><div class="sheet">${bookingView()}</div></div></section>
             <section id="lookup" tabindex="-1" class="wrap split">
               <div>
-                <h2><span class="hl-accent">${track}.</span><br><span class="hl-muted">${say("Kiểm tra trong giây lát.","Check status anytime.")}</span></h2>
-                <p class="bodycopy">${say("Nhập mã đăng ký và email bạn đã dùng để kiểm tra trạng thái phê duyệt.","Enter your booking reference and registered email to check your approval status.")}</p>
+                <h2><span class="hl-orange">${track}.</span></h2>
+                <p class="bodycopy">${say("Nhập mã đăng ký và email bạn đã dùng để tra cứu.","Enter your booking reference and registered email to look up your registration.")}</p>
               </div>
               <div class="lookup-card">
                 <form id="lookup-form" novalidate>
-                  <div class="inputs"><label>${say("Mã đăng ký","Booking reference")}<input id="lookup-ref" placeholder="VIH-2026…" required value="${esc(AppState.lookupRef)}"></label>
+                  <div class="inputs"><label>${say("Mã đăng ký","Booking reference")}<input id="lookup-ref" placeholder="VIH-8K4M2P" required value="${esc(AppState.lookupRef)}"></label>
                   <label>${say("Email đăng ký","Registered email")}<input id="lookup-email" placeholder="name@example.com" required type="email" value="${esc(AppState.lookupEmail)}"></label></div>
-                  <button class="pill">${say("Tra cứu","Check status")}</button>
+                  <button class="pill-orange">${say("Tra cứu","Check status")}</button>
                 </form>
                 <div role="status" id="result">${result?`<div class="lookup-result"><div class="lookup-result-top"><span class="lookup-ref-code">${esc(result.reference)}</span>${renderStatusBadge(result.status)}</div><p class="lookup-meta">${dateLabel(result.visitDate)} · ${bookingTimeLabel(result)} UTC+7 · ${esc(result.visitorCount)} ${say("khách","visitors")}</p></div>`:result===null?`<div class="lookup-result is-miss">${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</div>`:""}</div>
               </div>
@@ -3646,7 +3607,7 @@
             <div class="footer-grid">
               <div>
                 ${logo}
-                <div class="footer-org-name">${esc(vi?s.venueVi:s.venueEn)}</div>
+                <div class="footer-org-name">${esc(vi?venueViText:s.venueEn)}</div>
                 <p class="footer-org-sub">${esc(vi?s.addressVi:s.addressEn)}</p>
               </div>
               <div>
@@ -3656,22 +3617,12 @@
                   ${s.contactPhone?`<li><span class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><a href="tel:${esc(phoneHref)}">${esc(s.contactPhone)}</a></li>`:""}
                   ${s.contactEmail?`<li><span class="fc-ico" aria-hidden="true">${ICONS.mail}</span><a href="mailto:${esc(s.contactEmail)}">${esc(s.contactEmail)}</a></li>`:""}
                 </ul>
+                <a class="footer-admin-link" href="#admin">${say("Quản trị","Administration")} ›</a>
               </div>
               <div>
-                <div class="footer-heading">${say("Hỗ trợ đăng ký","Booking Help")}</div>
-                <ul class="footer-nav-list">
-                  <li><a href="#booking"><span>${book}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
-                  <li><a href="#lookup"><span>${track}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
-                  <li><a href="#map"><span>${floor}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
-                  <li><a href="#admin"><span>${say("Quản trị","Administration")}</span><span class="f-arr" aria-hidden="true">›</span></a></li>
-                </ul>
-              </div>
-              <div>
-                <div class="footer-heading">${say("Vị trí","Location")}</div>
                 <div class="footer-map-frame">
                   ${window.location?.hostname==="preview.invalid"?"":`<iframe title="${say("Bản đồ Trung tâm Đổi mới sáng tạo ĐHQG-HCM","VNUHCM Innovation Hub Map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Trung+t%C3%A2m+%C4%90%E1%BB%95i+m%E1%BB%9Bi+s%C3%A1ng+t%E1%BA%A1o+%C4%90HQG-HCM&hl=${vi?"vi":"en"}&z=16&output=embed"></iframe>`}
                 </div>
-                <a class="footer-map-link" href="https://www.google.com/maps/search/?api=1&query=Trung+t%C3%A2m+%C4%90%E1%BB%95i+m%E1%BB%9Bi+s%C3%A1ng+t%E1%BA%A1o+%C4%90HQG-HCM" target="_blank" rel="noopener noreferrer"><span>${say("Mở trên Google Maps","Open in Google Maps")}</span><span class="f-arr" aria-hidden="true">›</span></a>
               </div>
             </div>
             <div class="footer-bottom">
@@ -3729,43 +3680,30 @@
           </div>`;
         }
         const steps=[say("Chọn lịch tham quan","Select Your Visit"),say("Thông tin khách tham quan","Visitor Information"),say("Kiểm tra và gửi đăng ký","Review and Submit")];
-        const shortSteps=[say("Chọn ngày & giờ","Date & Time"),say("Thông tin khách","Visitor Info"),say("Xác nhận","Review")];
-        const pIcons={
-          morning:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 10.93 2.83 2.83"/><path d="M2 18h20"/><path d="m19.07 10.93-2.83 2.83"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>',
-          afternoon:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
-          evening:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
-          early:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>'
-        };
+        const shortSteps=[say("Ngày & giờ","Date & Time"),say("Thông tin khách","Visitor Info"),say("Xác nhận","Review")];
         let view="";
         if(n===1){
           const today=getTodayVN();
           const day=d.selectedDate||today;
           const allSlots=CalendarService.slotsFor(day);
-          const upcomingSlots=allSlots.filter(s=>!isSlotInPast(day,s.startTime));
+          const upcomingSlots=allSlots.filter(s=>s.startTime>="08:00"&&s.startTime<="17:00"&&!isSlotInPast(day,s.startTime));
           const closed=CalendarService.getHolidayByDate(day);
           const isOpenSlot=s=>revision&&!closed&&s.status==="open";
-          const openCount=upcomingSlots.filter(isOpenSlot).length;
           const renderSlotBtn=(s,idx)=>{
             const isSel=selectedIds.includes(s.id);
             const open=isOpenSlot(s);
             const stateCls=open&&selectedIds.length&&!isSel?(canAddSlotId(selectedIds,s.id)?"is-compatible":"is-dimmed"):"";
             return `<button type="button" class="${stateCls}" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!open?"disabled":""} aria-pressed="${isSel}">${timeLabel(s)}</button>`;
           };
-          const periods=[
-            {key:"morning",ico:pIcons.morning,label:say("Buổi sáng (06:00 – 12:00)","Morning (06:00 – 12:00)"),items:upcomingSlots.filter(s=>s.startTime>="06:00"&&s.startTime<"12:00")},
-            {key:"afternoon",ico:pIcons.afternoon,label:say("Buổi chiều (12:00 – 18:00)","Afternoon (12:00 – 18:00)"),items:upcomingSlots.filter(s=>s.startTime>="12:00"&&s.startTime<"18:00")},
-            {key:"evening",ico:pIcons.evening,label:say("Buổi tối (18:00 – 00:00)","Evening (18:00 – 00:00)"),items:upcomingSlots.filter(s=>s.startTime>="18:00")},
-            {key:"early",ico:pIcons.early,night:true,label:say("Rạng sáng (00:00 – 06:00)","Early hours (00:00 – 06:00)"),items:upcomingSlots.filter(s=>s.startTime<"06:00")}
-          ].filter(p=>p.items.length>0);
-          const stripDays=Array.from({length:6},(_,i)=>addDaysYMD(today,i));
+          const stripStart=(day>=today&&day<=addDaysYMD(today,5))?today:day;
+          const stripDays=Array.from({length:6},(_,i)=>addDaysYMD(stripStart,i));
           const tomorrow=addDaysYMD(today,1);
           view=`<div class="date-panel">
               <div class="date-panel-top">
                 <span class="date-panel-title">${say("1. Chọn ngày tham quan","1. Choose a date")}</span>
-                <div class="slot-meta-badge"><span class="open-dot ${closed||!openCount?"is-off":""}" aria-hidden="true"></span><span>${revision?(closed?say("Ngày nghỉ / đóng cửa","Closed / holiday"):`${openCount} ${say("khung giờ còn mở","open slots")}`):say("Đang tải lịch…","Loading schedule…")}</span></div>
               </div>
               <div class="day-strip-row">
-                <div class="day-strip" role="group" aria-label="${say("Chọn nhanh ngày","Quick date selection")}">
+                <div class="day-strip" id="day-strip" role="group" aria-label="${say("Chọn nhanh ngày","Quick date selection")}">
                   ${stripDays.map(ymd=>{
                     const isToday=ymd===today, c=formatChipDay(ymd,isToday);
                     return `<button type="button" class="day-chip ${isToday?"is-today":""}" data-quick-day="${ymd}" aria-pressed="${day===ymd}"><span class="dc-wk">${esc(c.wk)}</span><span class="dc-num">${esc(c.dd)}</span><span class="dc-mo">${esc(c.mo)}</span></button>`;
@@ -3774,33 +3712,32 @@
                 <label class="day-other"><span>${say("Ngày khác","Other date")}</span><input type="date" min="${today}" max="9999-12-30" value="${esc(day)}" id="day" aria-label="${say("Ngày tham quan","Visit date")}"></label>
               </div>
             </div>
-            ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
-            ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
-            ${periods.length?`<div class="periods-stack">
-              ${periods.map((p,pi)=>`<div class="period-card ${p.night?"is-night":""}" style="animation-delay:${pi*55}ms">
-                <div class="period-label"><span class="period-title"><span class="period-ico" aria-hidden="true">${p.ico}</span><span>${p.label}</span></span><span class="period-count">${p.items.filter(isOpenSlot).length} ${say("giờ mở","open")}</span></div>
-                <div class="times">${p.items.map(renderSlotBtn).join("")}</div>
-              </div>`).join("")}
-            </div>`:`<div class="empty-slots">
-              <strong>${say("Các khung giờ hôm nay đã trôi qua","All time slots for today have passed")}</strong>
-              <p>${say("Bạn có thể chọn ngày mai hoặc một ngày khác để tiếp tục đặt lịch tham quan.","Choose tomorrow or another upcoming date to book your visit.")}</p>
-              <button type="button" class="pill" data-quick-day="${tomorrow}">${say("Xem lịch ngày mai →","View tomorrow's slots →")}</button>
-            </div>`}
+            <div id="slots-panel">
+              ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
+              ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
+              ${upcomingSlots.length?`<div class="period-card">
+                <div class="times">${upcomingSlots.map(renderSlotBtn).join("")}</div>
+              </div>`:`<div class="empty-slots">
+                <strong>${say("Các khung giờ hôm nay đã trôi qua","All time slots for today have passed")}</strong>
+                <p>${say("Bạn có thể chọn ngày mai hoặc một ngày khác để tiếp tục đặt lịch tham quan.","Choose tomorrow or another upcoming date to book your visit.")}</p>
+                <button type="button" class="pill" data-quick-day="${tomorrow}">${say("Xem lịch ngày mai →","View tomorrow's slots →")}</button>
+              </div>`}
+            </div>
             <div class="selected-bar ${summary?"has-slot":""}" id="summary-bar">
               <div class="selected-bar-left"><span class="open-dot ${summary?"":"is-off"}" aria-hidden="true"></span><strong id="summary" aria-live="polite">${summary||say("Chọn một khung giờ còn mở để tiếp tục.","Choose an open time slot to continue.")}</strong></div>
               <button type="button" class="inline-link ${selectedIds.length?"":"hidden"}" id="clear-slots">${say("Bỏ chọn","Clear")}</button>
             </div>`;
         }else if(n===2){
-          const field=(key,label,type="text",ph="")=>`<label>${label}<input name="${key}" type="${type}" ${type==="number"?'min="1" step="1"':''} ${ph?`placeholder="${esc(ph)}"`:''} maxlength="${key==="purpose"?2000:254}" value="${esc(d[key])}" required aria-invalid="${!!a.draftErrors[key]}"><span class="warn">${esc(a.draftErrors[key]||"")}</span></label>`;
+          const field=(key,label,type="text",ph="")=>`<label>${label}<input name="${key}" type="${type}" ${type==="number"?'min="1" step="1"':''} ${ph?`placeholder="${esc(ph)}"`:''} maxlength="254" value="${esc(d[key])}" required aria-invalid="${!!a.draftErrors[key]}"><span class="warn">${esc(a.draftErrors[key]||"")}</span></label>`;
           view=`<div class="selected-bar has-slot"><div class="selected-bar-left"><span class="open-dot" aria-hidden="true"></span><strong>${summary}</strong></div><button type="button" class="inline-link" data-jump-step="1">${say("Đổi giờ","Change time")}</button></div>
             <div class="type-cards" role="group" aria-label="${say("Hình thức tham quan","Visitor type")}">
               <button type="button" class="choice-card" data-type="individual" aria-pressed="${!group}">
                 <span class="choice-ico" aria-hidden="true">${ICONS.user}</span>
-                <span class="choice-text"><span class="choice-title">${say("Cá nhân","Individual")}</span><span class="choice-sub">${say("Khách tham quan tự do hoặc nhóm nhỏ","Solo visitor or small party")}</span></span>
+                <span class="choice-text"><span class="choice-title">${say("Cá nhân","Individual")}</span></span>
               </button>
               <button type="button" class="choice-card" data-type="group" aria-pressed="${group}">
                 <span class="choice-ico" aria-hidden="true">${ICONS.users}</span>
-                <span class="choice-text"><span class="choice-title">${say("Đoàn / Đơn vị","Group / Organization")}</span><span class="choice-sub">${say("Trường học, cơ quan, doanh nghiệp","School, institution, or company")}</span></span>
+                <span class="choice-text"><span class="choice-title">${say("Đoàn / Đơn vị","Group / Organization")}</span></span>
               </button>
             </div>
             <div class="inputs">
@@ -3808,7 +3745,6 @@
             ${field("email","Email","email","name@example.com")}${field("phone",say("Điện thoại","Phone"),"tel","090x xxx xxx")}
             ${field("visitorCount",say("Số khách","Number of visitors"),"number")}
             <label>${say("Ngôn ngữ thuyết minh","Tour language")}<select name="visitorLanguage"><option value="VI" ${d.visitorLanguage==="VI"?"selected":""}>${say("Tiếng Việt","Vietnamese")}</option><option value="EN" ${d.visitorLanguage==="EN"?"selected":""}>${say("Tiếng Anh","English")}</option></select></label>
-            ${group?`<div class="full">${field("purpose",say("Mục đích tham quan","Purpose of visit"),"text",say("VD: Tham quan học tập, kết nối nghiên cứu…","e.g. Academic visit, research collaboration…"))}</div>`:""}
             <label class="full">${say("Ghi chú (tùy chọn)","Notes (optional)")}<textarea name="notes" rows="2" maxlength="2000" placeholder="${say("Yêu cầu hỗ trợ thêm nếu có…","Any additional requests…")}">${esc(d.notes)}</textarea></label>
             </div>`;
         }else{
@@ -3816,7 +3752,7 @@
             [say("Đơn vị","Organization"),group&&d.organizationName],[say("Họ và tên","Name"),group?d.representativeName:d.fullName],
             ["Email",d.email],[say("Điện thoại","Phone"),d.phone],[say("Số khách","Visitors"),d.visitorCount],
             [say("Thuyết minh","Tour language"),d.visitorLanguage==="EN"?say("Tiếng Anh","English"):say("Tiếng Việt","Vietnamese")],
-            [say("Mục đích","Purpose"),group&&d.purpose],[say("Ghi chú","Notes"),d.notes||"—"]];
+            [say("Ghi chú","Notes"),d.notes||"—"]];
           view=`<div class="review-card">
               <div class="review-slot"><span>${summary}</span><div class="review-actions-inline"><button type="button" class="inline-link" data-jump-step="1">${say("Đổi lịch","Edit time")}</button><button type="button" class="inline-link" data-jump-step="2">${say("Sửa thông tin","Edit info")}</button></div></div>
               <dl class="facts">${pairs.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
@@ -3835,7 +3771,7 @@
             <div class="step-track" aria-hidden="true"><div class="step-track-fill" style="width:${(n/3*100).toFixed(2)}%"></div></div>
           </div>
           <div class="bk-stage">
-            <div class="booking-head"><div><h3>${steps[n-1]}</h3>${name}</div><span class="step-counter-pill">${say("Bước","Step")} ${n} / 3</span></div>
+            <div class="booking-head"><div><h3>${steps[n-1]}</h3></div><span class="step-counter-pill">${say("Bước","Step")} ${n} / 3</span></div>
             <form id="visit-form" novalidate>${view}
               <div id="notice" role="alert" class="warn">${esc(a.draftErrors._general||"")}</div>
               <div class="row actions">${n>1?`<button type="button" id="back">‹ ${say("Quay lại","Back")}</button>`:"<span></span>"}
@@ -3849,26 +3785,14 @@
         return `
           <div class="admin-login-wrap">
             <div class="admin-login-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;">
-                <div>
-                  <img class="brand-logo-login" src="${OFFICIAL_VIH_LOGO_SRC}" alt="VNUHCM Innovation Hub" />
-                  <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(tr.adminTitle)}</div>
-                </div>
-                <div class="lang-switch light">
-                  <button type="button" class="lang-btn ${AppState.lang === "vi" ? "active" : ""}" data-set-lang="vi">VI</button>
-                  <button type="button" class="lang-btn ${AppState.lang === "en" ? "active" : ""}" data-set-lang="en">EN</button>
-                </div>
-              </div>
-              <div class="alert alert-info" style="margin-bottom:18px;">
-                ${ICONS.shield}
-                <div>
-                  <strong style="display:block;margin-bottom:3px;">${escapeHtml(tr.adminDemoWarningTitle)}</strong>
-                  <span style="font-size:0.82rem;">${escapeHtml(tr.adminDemoWarningDesc)}</span>
-                </div>
+              <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:20px;">
+                <img class="brand-logo-login" src="${OFFICIAL_VIH_LOGO_SRC}" alt="VNUHCM Innovation Hub" style="margin:0 auto;" />
+                <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.4;">${escapeHtml(tr.adminTitle)}</div>
+                <div style="font-size:1.15rem;font-weight:800;letter-spacing:0.06em;color:var(--navy-900);margin-top:8px;">ADMIN LOGIN</div>
               </div>
               <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
                 <div class="form-group">
-                  <label class="form-label" for="adm-email">${escapeHtml(tr.adminEmailLabel)}</label>
+                  <label class="form-label" for="adm-email">${say("Tài khoản","Account")}</label>
                   <input id="adm-email" type="text" class="form-control" required autocomplete="username" />
                 </div>
                 <div class="form-group">
@@ -3876,8 +3800,8 @@
                   <input id="adm-password" type="password" class="form-control" required autocomplete="current-password" />
                 </div>
                 <div id="adm-login-error" class="form-error hidden"></div>
-                <button type="submit" class="btn btn-cta" id="btn-admin-submit">${escapeHtml(tr.btnLogin)}</button>
-                <button type="button" class="btn btn-ghost" id="btn-login-back-public">← ${escapeHtml(tr.btnBackPublic)}</button>
+                <button type="submit" class="btn btn-cta" id="btn-admin-submit">${say("Đăng nhập","Sign In")}</button>
+                <button type="button" class="btn btn-ghost" id="btn-login-back-public">← ${say("Về trang home","Back to home")}</button>
               </form>
             </div>
           </div>
@@ -3890,10 +3814,8 @@
         const navItems = [
           { id: "dashboard", icon: ICONS.dashboard, label: tr.navDash },
           { id: "bookings", icon: ICONS.list, label: tr.navBookings, badge: kpis.pendingApprovals || "" },
-          { id: "operations", icon: ICONS.table, label: tr.navOperations },
           { id: "import", icon: ICONS.upload, label: tr.navImport, badge: kpis.importedReserved || "" },
           { id: "calendar", icon: ICONS.calendar, label: tr.navCalendar },
-          { id: "slots", icon: ICONS.clock, label: tr.navSlots },
           { id: "emails", icon: ICONS.mail, label: tr.navEmails, badge: EmailService.getAll().length },
           { id: "settings", icon: ICONS.settings, label: tr.navSettings }
         ];
@@ -3901,7 +3823,7 @@
         let tabContent = "";
         if (AppState.adminTab === "dashboard") tabContent = renderAdminDashboardTab(kpis);
         else if (AppState.adminTab === "bookings") tabContent = renderAdminBookingsTab();
-        else if (AppState.adminTab === "operations") tabContent = renderAdminOperationsTab();
+        else if (AppState.adminTab === "operations") tabContent = renderAdminBookingsTab();
         else if (AppState.adminTab === "import") tabContent = renderAdminImportTab();
         else if (AppState.adminTab === "calendar") tabContent = renderAdminCalendarTab();
         else if (AppState.adminTab === "slots") tabContent = renderAdminSlotsTab();
@@ -3914,10 +3836,7 @@
           <div class="admin-shell${AppState.adminSidebarCollapsed ? " is-collapsed" : ""}" data-lang="${AppState.lang}">
             <aside class="admin-sidebar" aria-label="${say('Quản trị','Administration')}">
               <div class="admin-sidebar-header">
-                <div style="display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;">
-                  <img class="brand-logo-sidebar" src="${OFFICIAL_VIH_LOGO_SRC}" alt="VNUHCM Innovation Hub" />
-                  <span style="font-size:0.74rem;font-weight:600;color:var(--navy-800);">${escapeHtml(tr.adminRoleBadge)}</span>
-                </div>
+                <img class="brand-logo-sidebar" src="${OFFICIAL_VIH_LOGO_SRC}" alt="VNUHCM Innovation Hub" />
               </div>
               <nav class="admin-nav">
                 ${navItems.map((item) => `
@@ -3932,7 +3851,7 @@
                   <div style="font-weight:700;">${escapeHtml(say(AppState.adminSession.name,"VIH Administrator"))}</div>
                   <div style="opacity:.75;">@${escapeHtml(AppState.adminSession.username || AppState.adminSession.email)}</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-to-public">← ${escapeHtml(tr.btnBackPublic)}</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-admin-to-public">← ${say("Về trang home","Back to home")}</button>
                 <button type="button" class="btn btn-outline-danger btn-sm" id="btn-admin-logout">${ICONS.logout} ${escapeHtml(tr.btnLogout)}</button>
               </div>
             </aside>
@@ -3942,18 +3861,11 @@
                   <button type="button" class="admin-sidebar-toggle" id="btn-admin-toggle-sidebar" aria-expanded="${!AppState.adminSidebarCollapsed}" aria-label="${say('Ẩn/hiện thanh chức năng','Toggle sidebar')}" title="${say('Ẩn/hiện thanh chức năng','Toggle sidebar')}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
                   </button>
-                  <div>
-                    <h1 style="margin:0;font-size:1.22rem;color:var(--navy-900);">${escapeHtml(currentNav.label)}</h1>
-                    <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(tr.adminTitle)} • v${APP_VERSION} • Asia/Ho_Chi_Minh (UTC+7)</div>
-                  </div>
+                  <h1 style="margin:0;font-size:1.28rem;color:var(--navy-900);">${escapeHtml(currentNav.label)}</h1>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                   ${CloudSyncService.isConfigured() ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-admin-sync-now">${ICONS.check} ${AppState.lang === "en" ? "Sync Now" : "Đồng bộ ngay"}</button>` : ""}
                   <span class="badge badge-teal">${escapeHtml(tr.adminRoleBadge)}</span>
-                  <div class="lang-switch light">
-                    <button type="button" class="lang-btn ${AppState.lang === "vi" ? "active" : ""}" data-set-lang="vi">VI</button>
-                    <button type="button" class="lang-btn ${AppState.lang === "en" ? "active" : ""}" data-set-lang="en">EN</button>
-                  </div>
                 </div>
               </header>
               <main class="admin-content">${tabContent}</main>
@@ -3978,7 +3890,7 @@
 
         const chartSeries = [];
         if (AppState.chartGranularity === "daily") {
-          for (let offset = -1; offset <= 6; offset++) {
+          for (let offset = -1; offset <= 3; offset++) {
             const d = addDaysYMD(today, offset);
             const dayB = bookings.filter((b) => b.visitDate === d && b.status !== "archived");
             const appr = dayB.filter((b) => ["approved", "completed", "imported_unverified"].includes(b.status) && !b.visitorCountUnknown)
@@ -4000,23 +3912,12 @@
         }
         const maxChartVal = Math.max(10, ...chartSeries.map((c) => c.total));
 
-        const upcomingSlotStats = slots
-          .filter((s) => s.date >= today && s.status === "open" && !holidayMap[s.date])
-          .slice(0, 8)
-          .map((s) => Availability.computeSlotStats(s, bookings, holidayMap));
-
-        const recentLogs = StorageService.get("activity_logs", []).slice(0, 6);
-
         return `
           <section class="kpi-grid" aria-label="Key Performance Indicators">
-            <div class="kpi-card"><div class="kpi-label">${escapeHtml(tr.kpiTotalBookings)}</div><div class="kpi-value" data-count-up="${kpis.totalBookings}">${kpis.totalBookings}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubAll)}</div></div>
-            <div class="kpi-card teal"><div class="kpi-label">${escapeHtml(tr.kpiTotalVisitors)}</div><div class="kpi-value" data-count-up="${kpis.totalRegisteredVisitors}">${kpis.totalRegisteredVisitors}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubActive)}</div></div>
-            <div class="kpi-card amber"><div class="kpi-label">${escapeHtml(tr.kpiPending)}</div><div class="kpi-value" data-count-up="${kpis.pendingApprovals}">${kpis.pendingApprovals}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubNeedReview)}</div></div>
-            <div class="kpi-card green"><div class="kpi-label">${escapeHtml(tr.kpiApproved)}</div><div class="kpi-value" data-count-up="${kpis.approvedBookings}">${kpis.approvedBookings}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubConfirmed)}</div></div>
-            <div class="kpi-card purple"><div class="kpi-label">${escapeHtml(tr.kpiImported)}</div><div class="kpi-value" data-count-up="${kpis.importedReserved}">${kpis.importedReserved}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubImported)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">${escapeHtml(tr.kpiUpcoming)}</div><div class="kpi-value" data-count-up="${kpis.upcomingVisits}">${kpis.upcomingVisits}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubFromToday)}</div></div>
-            <div class="kpi-card teal"><div class="kpi-label">${escapeHtml(tr.kpiOpenSlots)}</div><div class="kpi-value" data-count-up="${kpis.openSlotsCount}">${kpis.openSlotsCount}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubOpenSlots)}</div></div>
-            <div class="kpi-card blue"><div class="kpi-label">${escapeHtml(tr.kpiCompleted)}</div><div class="kpi-value" data-count-up="${kpis.completedVisits}">${kpis.completedVisits}</div><div class="kpi-sub">${escapeHtml(tr.kpiSubVisited)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">${say("Số Đoàn","Total Groups")}</div><div class="kpi-value" data-count-up="${kpis.totalBookings}">${kpis.totalBookings}</div></div>
+            <div class="kpi-card teal"><div class="kpi-label">${say("Số Khách","Total Visitors")}</div><div class="kpi-value" data-count-up="${kpis.totalRegisteredVisitors}">${kpis.totalRegisteredVisitors}</div></div>
+            <div class="kpi-card amber"><div class="kpi-label">${say("Chờ phê duyệt","Pending Approval")}</div><div class="kpi-value" data-count-up="${kpis.pendingApprovals}">${kpis.pendingApprovals}</div></div>
+            <div class="kpi-card green"><div class="kpi-label">${say("Số Đoàn Sắp tới","Upcoming Groups")}</div><div class="kpi-value" data-count-up="${kpis.upcomingVisits}">${kpis.upcomingVisits}</div></div>
           </section>
 
           <div class="dashboard-grid">
@@ -4059,59 +3960,22 @@
             </div>
           </div>
 
-          <div class="dashboard-grid">
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">${escapeHtml(tr.chartSlotBookingsTitle)}</h2>
-                <button type="button" class="btn btn-ghost btn-sm" data-admin-tab="slots">${escapeHtml(tr.btnViewAll)} →</button>
-              </div>
-              <div class="card-body" style="padding:0;">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">${escapeHtml(tr.upcomingVisitsTitle)}</h2></div>
+            <div class="card-body" style="padding:0;">
+              ${upcomingList.length === 0 ? `<p style="padding:20px;margin:0;color:var(--text-muted);">${escapeHtml(tr.noUpcomingItems)}</p>` : `
                 <div class="table-wrap"><table class="data-table">
-                  <thead><tr><th>${escapeHtml(tr.colSchedule)}</th><th>${escapeHtml(tr.colSlotBookingsInfo)}</th><th>${escapeHtml(tr.colSlotVisitorsInfo)}</th><th>${escapeHtml(tr.colSlotState)}</th></tr></thead>
-                  <tbody>${upcomingSlotStats.map((st) => `
-                    <tr>
-                      <td><strong>${escapeHtml(formatDisplayDate(st.slot.date, AppState.lang))}</strong> • ${timeLabel(st.slot)}</td>
-                      <td>${st.approvedBookingCount} / ${st.pendingBookingCount}</td>
-                      <td><strong>${st.totalVisitorsInfo}</strong> ${escapeHtml(tr.peopleUnit)}</td>
-                      <td>${renderSlotAvailabilityBadge(st.availability, true)}</td>
+                  <thead><tr><th>${say("Ngày & giờ","Date & Time")}</th><th>${say("Đoàn","Group")}</th><th>${escapeHtml(tr.colCount)}</th><th>${escapeHtml(tr.colStatus)}</th></tr></thead>
+                  <tbody>${upcomingList.map((b) => `
+                    <tr style="cursor:pointer;" data-open-booking="${escapeHtml(b.id)}">
+                      <td><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong><div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(getBookingIntervals(b).map((i) => `${i.startTime}–${i.endTime}${i.endTime==="00:00"?" (+1)":""}`).join(", "))}</div></td>
+                      <td>${escapeHtml(b.organizationName || b.fullName)}</td>
+                      <td><strong>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</strong></td>
+                      <td>${renderStatusBadge(b.status)}</td>
                     </tr>
                   `).join("")}</tbody>
-                </table></div>
-              </div>
+                </table></div>`}
             </div>
-
-            <div class="card">
-              <div class="card-header"><h2 class="card-title">${escapeHtml(tr.upcomingVisitsTitle)}</h2></div>
-              <div class="card-body" style="padding:0;">
-                ${upcomingList.length === 0 ? `<p style="padding:20px;margin:0;color:var(--text-muted);">${escapeHtml(tr.noUpcomingItems)}</p>` : `
-                  <div class="table-wrap"><table class="data-table">
-                    <thead><tr><th>${escapeHtml(tr.colSchedule)}</th><th>${escapeHtml(tr.colVisitorOrg)}</th><th>${escapeHtml(tr.colCount)}</th><th>${escapeHtml(tr.colStatus)}</th></tr></thead>
-                    <tbody>${upcomingList.map((b) => `
-                      <tr style="cursor:pointer;" data-open-booking="${escapeHtml(b.id)}">
-                        <td><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong><div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(getBookingIntervals(b).map((i) => `${i.startTime}–${i.endTime}${i.endTime==="00:00"?" (+1)":""}`).join(", "))}</div></td>
-                        <td>${escapeHtml(b.organizationName || b.fullName)}</td>
-                        <td><strong>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</strong></td>
-                        <td>${renderStatusBadge(b.status)}</td>
-                      </tr>
-                    `).join("")}</tbody>
-                  </table></div>`}
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">${escapeHtml(tr.recentActivityTitle)}</h2></div>
-            <div class="card-body" style="padding:0;"><div class="table-wrap"><table class="data-table">
-              <thead><tr><th>${escapeHtml(tr.colTimestamp)}</th><th>${escapeHtml(tr.colActor)}</th><th>${escapeHtml(tr.colAction)}</th><th>${escapeHtml(tr.colDetails)}</th></tr></thead>
-              <tbody>${recentLogs.map((log) => `
-                <tr>
-                  <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(formatDisplayTimestamp(log.timestamp, AppState.lang))}</td>
-                  <td>${escapeHtml(log.actor)}</td>
-                  <td><span class="badge badge-neutral">${escapeHtml(log.action)}</span></td>
-                  <td>${escapeHtml(log.detail)}</td>
-                </tr>
-              `).join("")}</tbody>
-            </table></div></div>
           </div>
         `;
       }
@@ -4144,10 +4008,27 @@
 
       function renderAdminBookingsTab() {
         const tr = I18N[AppState.lang];
+        const c13 = tr.col13;
         const f = AppState.bookingFilters;
         const filtered = getFilteredBookings();
+        const emptyDash = `<span class="ops-dash">—</span>`;
+        const cellOrDash = (val) => {
+          const txt = String(val || "").trim();
+          return (!txt || txt === "—") ? emptyDash : escapeHtml(txt);
+        };
+        const langPill = (raw) => {
+          const txt = String(raw || "").trim();
+          if (!txt || txt === "—") return emptyDash;
+          const isEn = /anh|english|\ben\b/i.test(txt);
+          return `<span class="ops-lang ${isEn ? "is-en" : "is-vi"}">${escapeHtml(txt)}</span>`;
+        };
+        const staffPill = (val, cls) => {
+          const txt = String(val || "").trim();
+          if (!txt || txt === "—") return emptyDash;
+          return `<span class="${cls}">${escapeHtml(txt)}</span>`;
+        };
         return `
-          <div class="card">
+          <div class="card ops-card">
             <div class="card-header">
               <h2 class="card-title">${escapeHtml(tr.navBookings)} (${filtered.length})</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -4160,14 +4041,6 @@
               <div class="form-group" style="flex:2;min-width:200px;">
                 <label class="form-label" for="flt-search">${escapeHtml(tr.searchLabel)}</label>
                 <input id="flt-search" type="search" class="form-control" placeholder="${escapeHtml(tr.searchPlaceholder)}" value="${escapeHtml(f.search)}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="flt-source">${escapeHtml(tr.filterSource)}</label>
-                <select id="flt-source" class="form-control">
-                  <option value="">${escapeHtml(tr.filterAll)}</option>
-                  <option value="online" ${f.sourceType === "online" ? "selected" : ""}>${escapeHtml(tr.sourceTypeLabel.online)}</option>
-                  <option value="imported" ${f.sourceType === "imported" ? "selected" : ""}>${escapeHtml(tr.sourceTypeLabel.imported)}</option>
-                </select>
               </div>
               <div class="form-group">
                 <label class="form-label" for="flt-date">${escapeHtml(tr.filterDate)}</label>
@@ -4203,36 +4076,32 @@
             </div>
             <div class="table-wrap">
               ${filtered.length === 0 ? `<p style="padding:28px;text-align:center;color:var(--text-muted);margin:0;">${escapeHtml(tr.noMatchingBookings)}</p>` : `
-                <table class="data-table">
+                <table class="data-table ops-table">
                   <thead><tr>
-                    <th>${escapeHtml(tr.colRef)}</th><th>${escapeHtml(tr.colVisitorOrg)}</th><th>${escapeHtml(tr.colType)}</th>
-                    <th>${escapeHtml(tr.colSchedule)}</th><th>${escapeHtml(tr.colCount)}</th><th>PIC / ${say("Thuyết minh","Guide")}</th><th>${escapeHtml(tr.colStatus)}</th><th>${escapeHtml(tr.colActions)}</th>
+                    <th>STT</th><th>${escapeHtml(c13.date)}</th><th>${escapeHtml(c13.time)}</th>
+                    <th>${escapeHtml(c13.org)}</th><th>${escapeHtml(c13.count)}</th><th>${escapeHtml(c13.lang)}</th>
+                    <th>${escapeHtml(c13.coordinator)}</th><th>${escapeHtml(c13.pic)}</th><th>${escapeHtml(c13.guide)}</th>
+                    <th>${escapeHtml(tr.colStatus)}</th><th>${escapeHtml(tr.colActions)}</th>
                   </tr></thead>
-                  <tbody>${filtered.map((b) => {
+                  <tbody>${filtered.map((b, idx) => {
                     const ints = getBookingIntervals(b);
                     return `
                       <tr>
-                        <td><code style="font-weight:700;color:var(--navy-900);">${escapeHtml(b.reference)}</code>${b.sourceStt ? `<div style="font-size:0.74rem;color:var(--text-muted);">Stt: ${escapeHtml(b.sourceStt)}</div>` : ""}</td>
-                        <td>
-                          <div style="font-weight:600;color:var(--navy-900);">${escapeHtml(b.organizationName || b.fullName)}</div>
-                          <div style="font-size:0.77rem;color:var(--text-muted);">${escapeHtml(b.coordinatorLead || b.email || "")}${b.visitorLanguage ? ` • <strong>${escapeHtml(b.visitorLanguage)}</strong>` : ""}</div>
-                        </td>
-                        <td>
-                          <span class="badge ${b.sourceType === "imported" ? "badge-imported" : "badge-teal"}">${escapeHtml(tr.sourceTypeLabel[b.sourceType] || b.sourceType)}</span>
-                        </td>
-                        <td style="white-space:nowrap;">
-                          <strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong>
-                          ${ints.map((i) => `<div style="font-size:0.77rem;color:var(--text-secondary);">${timeLabel(i)}</div>`).join("")}
-                        </td>
-                        <td><strong>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</strong></td>
-                        <td style="font-size:0.8rem;">
-                          <div><strong>PIC:</strong> ${escapeHtml(b.pic || "—")}</div>
-                          <div><strong>${say("Thuyết minh","Guide")}:</strong> ${escapeHtml(b.exhibitionGuide || "—")}</div>
-                        </td>
+                        <td><span class="ops-stt">${String(idx + 1)}</span></td>
+                        <td style="white-space:nowrap;"><span class="ops-date">${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</span></td>
+                        <td style="white-space:nowrap;">${ints.map((i) => `<div><span class="ops-time">${timeLabel(i)}</span></div>`).join("")}</td>
+                        <td><div class="ops-org">${escapeHtml(b.organizationName || b.fullName)}</div><div style="font-size:0.71rem;color:var(--text-muted);font-family:var(--font-mono);">${escapeHtml(b.reference)}</div></td>
+                        <td style="white-space:nowrap;"><span class="ops-count">${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</span></td>
+                        <td>${langPill(b.visitorLanguageRaw || b.visitorLanguage)}</td>
+                        <td>${cellOrDash(b.coordinatorLead || b.representativeName)}</td>
+                        <td>${staffPill(b.pic, "ops-pic")}</td>
+                        <td>${staffPill(b.exhibitionGuide, "ops-guide")}</td>
                         <td>${renderStatusBadge(b.status)}</td>
-                        <td style="white-space:nowrap;display:flex;gap:6px;">
-                          <button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(b.id)}">${escapeHtml(tr.btnDetails)}</button>
-                          <button type="button" class="btn btn-secondary btn-sm" data-edit-record="${escapeHtml(b.id)}">${escapeHtml(tr.btnEdit)}</button>
+                        <td style="white-space:nowrap;">
+                          <div style="display:inline-flex;gap:5px;justify-content:center;">
+                            <button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(b.id)}">${escapeHtml(tr.btnDetails)}</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-edit-record="${escapeHtml(b.id)}">${escapeHtml(tr.btnEdit)}</button>
+                          </div>
                         </td>
                       </tr>
                     `;
@@ -4741,31 +4610,26 @@
         };
 
         return `
-          <div class="alert alert-info">${ICONS.mail}<div>
-            <strong>${isEn ? "Automatic Backend Email Notifications (Google Apps Script MailApp)" : "Email thông báo tự động từ máy chủ (Google Apps Script MailApp)"}</strong>
-            <div>${isEn
-              ? "1. New Booking saved -> notifies VIH Administrator automatically. 2. Pending -> Approved -> sends VI/EN confirmation to customer. Duplicate emails are prevented automatically."
-              : "1. Có đăng ký mới lưu thành công -> tự động gửi thông báo tới Quản trị viên. 2. Chuyển Chờ duyệt -> Đã xác nhận -> tự động gửi email xác nhận (VI/EN) tới khách. Tự động chống gửi trùng."}</div>
-          </div></div>
           <div class="card">
             <div class="card-header">
               <h2 class="card-title">${isEn ? "Email Delivery Logs" : "Nhật ký gửi Email"} (${emails.length})</h2>
               ${typeof quota === "number" && quota >= 0 ? `<span class="badge badge-teal">${isEn ? "MailApp Daily Quota Remaining:" : "Hạn mức MailApp còn lại:"} <strong>${quota}</strong></span>` : ""}
             </div>
-            <div style="padding:16px">${Object.keys(states).map(k=>states[k]+" · "+emails.filter(e=>e.deliveryStatus===k).length).join("　")}<br>${say("Lần thử gần nhất","Last attempt")} · ${escapeHtml(emails.map(e=>e.lastAttempt||e.sentAt||"").sort().pop()||"—")}</div>
+            <div style="padding:16px">${Object.keys(states).map(k=>states[k]+" · "+emails.filter(e=>e.deliveryStatus===k).length).join("　")}</div>
             <div class="filter-bar">
-              <div class="form-group" style="flex:2;"><label class="form-label" for="eml-search">${escapeHtml(tr.colRecipient)} / ${escapeHtml(tr.colRef)}</label><input id="eml-search" type="search" class="form-control" value="${escapeHtml(AppState.emailSearch)}" /></div>
+              <div class="form-group" style="flex:2;"><label class="form-label" for="eml-search">${escapeHtml(tr.colRecipient)} / ${say("Mã","Code")}</label><input id="eml-search" type="search" class="form-control" value="${escapeHtml(AppState.emailSearch)}" /></div>
               <div class="form-group"><label class="form-label" for="eml-flt-type">${escapeHtml(tr.colEmailType)}</label><select id="eml-flt-type" class="form-control"><option value="">${escapeHtml(tr.filterAll)}</option><option value="admin_new_booking" ${AppState.emailFilterType === "admin_new_booking" ? "selected" : ""}>${escapeHtml(typeLabels.admin_new_booking)}</option><option value="customer_booking_approved" ${AppState.emailFilterType === "customer_booking_approved" ? "selected" : ""}>${escapeHtml(typeLabels.customer_booking_approved)}</option></select></div>
             </div>
             <div class="table-wrap"><table class="data-table">
-              <thead><tr><th>${escapeHtml(tr.colTimestamp)}</th><th>${escapeHtml(tr.colRef)}</th><th>${escapeHtml(tr.colRecipient)}</th><th>${escapeHtml(tr.colEmailType)}</th><th>${escapeHtml(tr.colDeliveryStatus)}</th><th></th></tr></thead>
+              <thead><tr><th>${say("Thời điểm","Timestamp")}</th><th>${say("Mã","Code")}</th><th>${escapeHtml(tr.colRecipient)}</th><th>${escapeHtml(tr.colEmailType)}</th><th>${escapeHtml(tr.colDeliveryStatus)}</th><th></th></tr></thead>
               <tbody>${emails.length === 0 ? `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">${isEn ? "No email notifications logged yet." : "Chưa có lịch sử gửi email."}</td></tr>` : emails.map((em) => {
                 const t = em.type || em.templateType || "";
                 const st = em.deliveryStatus || em.status || "";
                 const canRetry = ((st === "failed" && em.retryable) || st === "failed_quota" || st==="queued") && (t === "admin_new_booking" || t === "customer_booking_approved");
+                const cleanTs = formatDisplayTimestamp(em.lastAttempt || em.sentAt || em.timestamp, AppState.lang).replace(/\s*\(UTC\+7\)\s*$/i, "");
                 return `
                   <tr>
-                    <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(formatDisplayTimestamp(em.lastAttempt || em.sentAt || em.timestamp, AppState.lang))}</td>
+                    <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(cleanTs)}</td>
                     <td><code>${escapeHtml(em.bookingReference || em.reference || "")}</code></td>
                     <td><div style="font-weight:600;">${escapeHtml(em.recipientName || "")}</div><div style="font-size:0.77rem;color:var(--text-muted);">${escapeHtml(em.to || em.recipient || "")}</div></td>
                     <td>${escapeHtml(typeLabels[t] || t)} ${em.language ? `<span class="badge badge-neutral">${escapeHtml(String(em.language).toUpperCase())}</span>` : ""}</td>
@@ -4817,14 +4681,6 @@
                 <div style="margin-top:20px;"><button type="submit" class="btn btn-primary">${escapeHtml(tr.btnSaveSettings)}</button></div>
               </form>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">${escapeHtml(tr.activityLogTitle)} (${logs.length})</h2></div>
-            <div class="table-wrap"><table class="data-table">
-              <thead><tr><th>${escapeHtml(tr.colTimestamp)}</th><th>${escapeHtml(tr.colActor)}</th><th>${escapeHtml(tr.colAction)}</th><th>${escapeHtml(tr.colDetails)}</th></tr></thead>
-              <tbody>${logs.map((log) => `<tr><td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(formatDisplayTimestamp(log.timestamp, AppState.lang))}</td><td>${escapeHtml(log.actor)}</td><td><span class="badge badge-neutral">${escapeHtml(log.action)}</span></td><td>${escapeHtml(log.detail)}</td></tr>`).join("")}</tbody>
-            </table></div>
           </div>
         `;
       }
@@ -4929,7 +4785,14 @@
         const c13 = tr.col13;
         const b = bookingId ? BookingService.getById(bookingId) : null;
         const actor = AppState.adminSession ? AppState.adminSession.name : "Admin";
-        const intsText = b ? getBookingIntervals(b).map((i) => `${i.startTime}-${i.endTime}${i.endTime==="00:00"?" (+1)":""}`).join("\n") : "09:00-10:00";
+        const stdSlots = Array.from({ length: 10 }, (_, idx) => {
+          const h = 8 + idx;
+          return `${String(h).padStart(2, "0")}:00-${String(h + 1).padStart(2, "0")}:00`;
+        });
+        const initInts = b ? getBookingIntervals(b).map((i) => `${i.startTime}-${i.endTime}`) : ["09:00-10:00"];
+        const customInts = initInts.filter((x) => !stdSlots.includes(x));
+        const selectedSlotsSet = new Set(initInts.filter((x) => stdSlots.includes(x)));
+        const isEnInit = b && /anh|english|\ben\b/i.test(String(b.visitorLanguageRaw || b.visitorLanguage || ""));
 
         openModal(`
           <div class="modal-header">
@@ -4938,20 +4801,27 @@
           </div>
           <div class="modal-body">
             <form id="full-record-form" class="form-grid">
-              <div class="form-group"><label class="form-label" for="rec-stt">${escapeHtml(c13.stt)}</label><input id="rec-stt" class="form-control" value="${escapeHtml(b ? b.sourceStt : "")}" /></div>
+              <div class="form-group"><label class="form-label" for="rec-stt">STT</label><input id="rec-stt" class="form-control" value="${escapeHtml(b ? b.sourceStt : "")}" /></div>
               <div class="form-group"><label class="form-label" for="rec-date">${escapeHtml(c13.date)} <span class="req">*</span></label><input id="rec-date" type="date" class="form-control" value="${escapeHtml(b ? b.visitDate : addDaysYMD(getTodayVN(), 1))}" required /></div>
               <div class="form-group full"><label class="form-label" for="rec-org">${escapeHtml(c13.org)} <span class="req">*</span></label><input id="rec-org" class="form-control" value="${escapeHtml(b ? (b.organizationName || b.fullName) : "")}" required /></div>
-              <div class="form-group full"><label class="form-label" for="rec-ints">${escapeHtml(tr.intervalsFieldLabel)} <span class="req">*</span></label><textarea id="rec-ints" class="form-control" rows="3">${escapeHtml(intsText)}</textarea></div>
-              <div class="form-group"><label class="form-label" for="rec-count">${escapeHtml(tr.visitorRawFieldLabel)}</label><input id="rec-count" class="form-control" value="${escapeHtml(b ? (b.visitorCountUnknown ? "" : (b.visitorCountRaw || b.visitorCount || "")) : "")}" /></div>
-              <div class="form-group"><label class="form-label" for="rec-lang">${escapeHtml(c13.lang)}</label><input id="rec-lang" class="form-control" placeholder="Tiếng Việt / Tiếng Anh" value="${escapeHtml(b ? (b.visitorLanguageRaw || b.visitorLanguage) : "Tiếng Việt")}" /></div>
-              <div class="form-group"><label class="form-label" for="rec-area">${escapeHtml(c13.area)}</label><input id="rec-area" class="form-control" value="${escapeHtml(b ? b.visitArea : "")}" /></div>
+              <div class="form-group full">
+                <label class="form-label">${say("Các khung giờ tham quan","Visit time slots")} <span class="req">*</span></label>
+                <div class="modal-slots-grid" id="rec-slot-grid">
+                  ${stdSlots.map((slotStr) => `<button type="button" class="modal-slot-btn ${selectedSlotsSet.has(slotStr) ? "is-selected" : ""}" data-rec-slot="${slotStr}" aria-pressed="${selectedSlotsSet.has(slotStr)}">${slotStr.replace("-", "–")}</button>`).join("")}
+                </div>
+                ${customInts.length ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:6px;">${say("Khung giờ hiện có","Existing custom slot")}: <strong>${escapeHtml(customInts.join(", "))}</strong></div>` : ""}
+              </div>
+              <div class="form-group"><label class="form-label" for="rec-count">${say("Số lượng khách","Visitor count")}</label><input id="rec-count" class="form-control" value="${escapeHtml(b ? (b.visitorCountUnknown ? "" : (b.visitorCountRaw || b.visitorCount || "")) : "")}" /></div>
+              <div class="form-group">
+                <label class="form-label">${escapeHtml(c13.lang)}</label>
+                <div class="modal-radio-group" role="radiogroup" aria-label="${escapeHtml(c13.lang)}">
+                  <label class="modal-radio-opt"><input type="radio" name="rec-lang" value="Tiếng Việt" ${!isEnInit ? "checked" : ""} /><span>Tiếng Việt</span></label>
+                  <label class="modal-radio-opt"><input type="radio" name="rec-lang" value="Tiếng Anh" ${isEnInit ? "checked" : ""} /><span>Tiếng Anh</span></label>
+                </div>
+              </div>
               <div class="form-group"><label class="form-label" for="rec-coord">${escapeHtml(c13.coordinator)}</label><input id="rec-coord" class="form-control" value="${escapeHtml(b ? (b.coordinatorLead || b.representativeName) : "")}" /></div>
               <div class="form-group"><label class="form-label" for="rec-pic">${escapeHtml(c13.pic)}</label><input id="rec-pic" class="form-control" value="${escapeHtml(b ? b.pic : "")}" /></div>
-              <div class="form-group"><label class="form-label" for="rec-guide">${escapeHtml(c13.guide)}</label><input id="rec-guide" class="form-control" value="${escapeHtml(b ? b.exhibitionGuide : "")}" /></div>
-              <div class="form-group"><label class="form-label" for="rec-source">${escapeHtml(c13.source)}</label><input id="rec-source" class="form-control" value="${escapeHtml(b ? b.infoSource : "")}" /></div>
-              <div class="form-group"><label class="form-label" for="rec-media">${escapeHtml(c13.media)}</label><input id="rec-media" class="form-control" value="${escapeHtml(b ? b.mediaLink : "")}" /></div>
-              <div class="form-group full"><label class="form-label" for="rec-notes">${escapeHtml(c13.notes)}</label><textarea id="rec-notes" class="form-control" rows="2">${escapeHtml(b ? b.notes : "")}</textarea></div>
-              <div class="form-group full"><label class="form-label" for="rec-intnotes">${escapeHtml(tr.internalNotesLabel)}</label><textarea id="rec-intnotes" class="form-control" rows="2">${escapeHtml(b ? b.internalNotes : "")}</textarea></div>
+              <div class="form-group full"><label class="form-label" for="rec-media">${escapeHtml(c13.media)}</label><input id="rec-media" class="form-control" value="${escapeHtml(b ? b.mediaLink : "")}" /></div>
               <div id="rec-err" class="form-error full hidden"></div>
             </form>
           </div>
@@ -4961,23 +4831,37 @@
           </div>
         `);
 
+        document.querySelectorAll("[data-rec-slot]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-rec-slot");
+            if (selectedSlotsSet.has(val)) selectedSlotsSet.delete(val);
+            else selectedSlotsSet.add(val);
+            const active = selectedSlotsSet.has(val);
+            btn.classList.toggle("is-selected", active);
+            btn.setAttribute("aria-pressed", String(active));
+          });
+        });
+
         document.getElementById("btn-save-full-record").addEventListener("click", () => {
+          const pickedList = stdSlots.filter((s) => selectedSlotsSet.has(s));
+          const finalInts = pickedList.length ? pickedList : customInts;
+          const langChecked = document.querySelector('input[name="rec-lang"]:checked');
           const res = BookingService.saveAdminRecord({
             id: b ? b.id : null,
             sourceStt: document.getElementById("rec-stt").value,
             visitDate: document.getElementById("rec-date").value,
             organizationName: document.getElementById("rec-org").value,
-            intervalsText: document.getElementById("rec-ints").value,
+            intervalsText: finalInts.join("\n"),
             visitorCountRaw: document.getElementById("rec-count").value,
-            visitorLanguageRaw: document.getElementById("rec-lang").value,
-            visitArea: document.getElementById("rec-area").value,
+            visitorLanguageRaw: langChecked ? langChecked.value : "Tiếng Việt",
+            visitArea: b ? (b.visitArea || "") : "",
             coordinatorLead: document.getElementById("rec-coord").value,
             pic: document.getElementById("rec-pic").value,
-            exhibitionGuide: document.getElementById("rec-guide").value,
-            infoSource: document.getElementById("rec-source").value,
+            exhibitionGuide: b ? (b.exhibitionGuide || "") : "",
+            infoSource: b ? (b.infoSource || "") : "",
             mediaLink: document.getElementById("rec-media").value,
-            notes: document.getElementById("rec-notes").value,
-            internalNotes: document.getElementById("rec-intnotes").value,
+            notes: b ? (b.notes || "") : "",
+            internalNotes: b ? (b.internalNotes || "") : "",
           }, actor, AppState.lang);
 
           if (!res.ok) {
@@ -5067,7 +4951,6 @@
         if (isGroup) {
           if (!String(d.organizationName || "").trim()) errs.organizationName = tr.valRequired;
           if (!String(d.representativeName || "").trim()) errs.representativeName = tr.valRequired;
-          if (!String(d.purpose || "").trim()) errs.purpose = tr.valRequired;
         } else {
           if (!String(d.fullName || "").trim()) errs.fullName = tr.valRequired;
         }
@@ -5218,7 +5101,63 @@
           by("legend-empty")?.classList?.toggle("hidden",shown>0);
         });
         const clearDraftSlots=()=>{d.selectedSlotId="";d.selectedSlotIds=[];};
-        on("day","change",e=>{if(e.target.value){d.selectedDate=e.target.value;clearDraftSlots();go(1);}});
+        let dayPickerTimer=null;
+        on("day","change",e=>{
+          const val=e.target.value;
+          if(!val||!/^\d{4}-\d{2}-\d{2}$/.test(val))return;
+          d.selectedDate=val;
+          clearDraftSlots();
+          // Update 6-day strip & slots in-place without destroying #day so native month/year->day picker stays open
+          const today=getTodayVN();
+          const stripEl=by("day-strip");
+          if(stripEl){
+            const stripStart=(val>=today&&val<=addDaysYMD(today,5))?today:val;
+            const stripDays=Array.from({length:6},(_,i)=>addDaysYMD(stripStart,i));
+            stripEl.innerHTML=stripDays.map(ymd=>{
+              const isToday=ymd===today, c=formatChipDay(ymd,isToday);
+              return `<button type="button" class="day-chip ${isToday?"is-today":""}" data-quick-day="${ymd}" aria-pressed="${val===ymd}"><span class="dc-wk">${esc(c.wk)}</span><span class="dc-num">${esc(c.dd)}</span><span class="dc-mo">${esc(c.mo)}</span></button>`;
+            }).join("");
+            stripEl.querySelectorAll("[data-quick-day]").forEach(btn=>btn.addEventListener("click",()=>{
+              const ymd=btn.dataset.quickDay;
+              if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;clearDraftSlots();go(1);}
+            }));
+          }
+          const slotsPanel=by("slots-panel");
+          if(slotsPanel){
+            const closed=CalendarService.getHolidayByDate(val);
+            const allSlots=CalendarService.slotsFor(val);
+            const upcomingSlots=allSlots.filter(s=>s.startTime>="08:00"&&s.startTime<="17:00"&&!isSlotInPast(val,s.startTime));
+            const isOpenSlot=s=>revision&&!closed&&s.status==="open";
+            const tomorrow=addDaysYMD(today,1);
+            slotsPanel.innerHTML=`${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}${upcomingSlots.length?`<div class="period-card"><div class="times">${upcomingSlots.map((s,idx)=>`<button type="button" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!isOpenSlot(s)?"disabled":""} aria-pressed="false">${timeLabel(s)}</button>`).join("")}</div></div>`:`<div class="empty-slots"><strong>${say("Các khung giờ hôm nay đã trôi qua","All time slots for today have passed")}</strong><p>${say("Bạn có thể chọn ngày mai hoặc một ngày khác để tiếp tục đặt lịch tham quan.","Choose tomorrow or another upcoming date to book your visit.")}</p><button type="button" class="pill" data-quick-day="${tomorrow}">${say("Xem lịch ngày mai →","View tomorrow's slots →")}</button></div>`}`;
+            slotsPanel.querySelectorAll("[data-hour]").forEach(el=>el.addEventListener("click",()=>{
+              if(el.disabled)return;
+              const id=el.dataset.hour;
+              const ids=getSelectedSlotIds(d);
+              const noticeEl=by("notice");
+              if(ids.includes(id)){
+                d.selectedSlotIds=ids.filter(x=>x!==id);
+                d.selectedSlotId=d.selectedSlotIds[0]||"";
+                if(noticeEl)noticeEl.textContent="";
+                syncSlotButtonsUI();
+                return;
+              }
+              if(!ids.length||canAddSlotId(ids,id)){
+                const next=[...ids,id].sort();
+                d.selectedSlotIds=next;d.selectedSlotId=next[0];d.selectedDate=id.slice(3,13);
+                if(noticeEl)noticeEl.textContent="";
+                syncSlotButtonsUI();
+                return;
+              }
+              if(noticeEl)noticeEl.textContent=say("Chỉ được chọn tối đa 2 khung giờ sát nhau hoặc 3 khung giờ cách nhau 2–3 tiếng. Nhấn lại khung đã chọn hoặc bấm 'Bỏ chọn' để đổi.","Select up to 2 consecutive slots, or up to 3 slots spaced 2–3 hours apart. Click a selected slot or 'Clear' to change.");
+            }));
+            slotsPanel.querySelectorAll("[data-quick-day]").forEach(btn=>btn.addEventListener("click",()=>{
+              const ymd=btn.dataset.quickDay;
+              if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;clearDraftSlots();go(1);}
+            }));
+          }
+          syncSlotButtonsUI();
+        });
         each("[data-quick-day]",el=>{
           const ymd=el.dataset.quickDay;
           if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;clearDraftSlots();go(1);}

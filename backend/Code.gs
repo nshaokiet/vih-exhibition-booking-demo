@@ -575,7 +575,7 @@ function register_(q,state) {
   if(group) b.fullName=b.representativeName;
   else b.organizationName=b.representativeName=b.purpose='';
   b.email=b.email.toLowerCase();
-  if(!['individual','group'].includes(b.visitorType)|| !b.fullName || (group && (!b.organizationName||!b.purpose)) ||
+  if(!['individual','group'].includes(b.visitorType)|| !b.fullName || (group && !b.organizationName) ||
     !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(b.email)|| !/^[+\d\s().-]{8,20}$/.test(b.phone) ||
     !/^\d{8,15}$/.test(b.phone.replace(/\D/g,'')) || !Number.isSafeInteger(b.visitorCount)|| b.visitorCount<1) return {error:'invalid'};
   const rawSlotIds=Array.isArray(input.selectedSlotIds)&&input.selectedSlotIds.length
@@ -606,8 +606,17 @@ function register_(q,state) {
   const intervals=isAdjacent
     ? [{date:first.date,startTime:first.startTime,endTime:last.endTime,endDate:last.endDate,id:Utilities.getUuid()}]
     : picked.map(s=>Object.assign(pick_(s,'date startTime endTime endDate'),{id:Utilities.getUuid()}));
+  const makeShortRef = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let tries = 0; tries < 20; tries++) {
+      let code = 'VIH-';
+      for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      if (!state.bookings.some(x => x.reference === code)) return code;
+    }
+    return 'VIH-' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
+  };
   Object.assign(b,{id:'bk_'+Utilities.getUuid(),nonce:q.nonce,fingerprint,
-    reference:q.legacyRef||'VIH-'+first.date.replace(/-/g,'')+'-'+Utilities.getUuid().replace(/-/g,'').slice(0,20).toUpperCase(),
+    reference:q.legacyRef||makeShortRef(),
     status:'pending',sourceType:'online',createdAt:now,updatedAt:now,slotId:first.id,slotIds:picked.map(s=>s.id),visitDate:first.date,
     startTime:intervals[0].startTime,endTime:intervals[0].endTime,endDate:intervals[intervals.length-1].endDate,language,visitorLanguage,
     visitorLanguageRaw:visitorLanguage==='EN'?'English':'Tiếng Việt',visitorCountMin:b.visitorCount,visitorCountMax:b.visitorCount,
