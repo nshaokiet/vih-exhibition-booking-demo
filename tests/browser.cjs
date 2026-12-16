@@ -142,6 +142,13 @@ async function admin(){
  await tab('bookings');const csv=(await download('#btn-export-csv')).toString();
  assert(csv.includes("'=Demo") && csv.includes('Synthetic'));
  await p.locator('[data-open-booking="'+imported[0].id+'"]').first().click();
+ assert.equal(await p.locator('#bk-act-edit-count').count(),0);
+ await p.click('#bk-act-edit-full');
+ await p.fill('#rec-count','42');
+ await p.locator('#toast-root .toast').last().waitFor({state:'hidden',timeout:6500});
+ await p.click('#btn-save-full-record');await committed();
+ assert.equal(state().bookings.find(b=>b.id===imported[0].id).visitorCount,42);
+ await p.locator('[data-open-booking="'+imported[0].id+'"]').first().click();
  await p.click('#bk-act-cancel');
  await p.fill('#confirm-reason-input','   ');await p.click('#confirm-ok-btn');
  assert(await p.isVisible('#confirm-reason-err'));

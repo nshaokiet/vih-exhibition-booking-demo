@@ -1606,9 +1606,7 @@
           toastRejected: "Đã từ chối đăng ký.",
           toastCancelled: "Đã hủy đăng ký.",
           toastRescheduled: "Đã đổi lịch tham quan.",
-          toastCountUpdated: "Đã cập nhật số lượng khách (thông tin).",
           intervalsFieldLabel: "Các khung giờ tham quan (mỗi dòng 1 khung, VD: 07:00-08:00)",
-          visitorRawFieldLabel: "Số lượng khách (số, khoảng VD: 200-300, hoặc để trống nếu Chưa rõ)",
           confirmArchiveMsg: "Xác nhận LƯU TRỮ hồ sơ này?",
 
           // Import Module
@@ -1645,7 +1643,6 @@
           btnReject: "Từ chối",
           btnCancelBooking: "Hủy đăng ký",
           btnReschedule: "Đổi lịch",
-          btnEditCount: "Sửa số khách",
           btnMarkCompleted: "Đánh dấu hoàn thành",
           reasonInputLabel: "Lý do thực hiện",
           reasonRequiredErr: "Vui lòng nhập lý do từ chối.",
@@ -1657,8 +1654,6 @@
           rescheduleTitle: "Đổi lịch tham quan",
           selectNewSlot: "Chọn giờ mới",
           noEligibleSlots: "Hãy chọn ngày khác.",
-          editCountTitle: "Chỉnh sửa số lượng khách",
-          newVisitorCountLabel: "Số lượng khách mới",
           btnConfirm: "Xác nhận",
           btnCancel: "Hủy bỏ",
           btnClose: "Đóng",
@@ -1737,7 +1732,6 @@
           toastCancelled: "Đã hủy đăng ký.",
           toastArchived: "Đã lưu trữ hồ sơ.",
           toastRescheduled: "Đã đổi lịch tham quan.",
-          toastCountUpdated: "Đã cập nhật số lượng khách.",
           toastCompleted: "Đã đánh dấu lượt tham quan hoàn thành.",
           toastExported: "Đã xuất tệp CSV (UTF-8 BOM).",
 
@@ -1909,9 +1903,7 @@
           toastRejected: "Booking rejected.",
           toastCancelled: "Booking cancelled.",
           toastRescheduled: "Visit rescheduled.",
-          toastCountUpdated: "Visitor count updated (informational).",
           intervalsFieldLabel: "Visit Time Intervals (one per line, e.g. 07:00-08:00)",
-          visitorRawFieldLabel: "Visitor Count (number, range e.g. 200-300, or blank for Unknown)",
           confirmArchiveMsg: "Confirm ARCHIVING this record?",
 
           importTitle: "Import Existing Schedule (XLSX / CSV)",
@@ -1946,7 +1938,6 @@
           btnReject: "Reject",
           btnCancelBooking: "Cancel Booking",
           btnReschedule: "Reschedule",
-          btnEditCount: "Edit Visitors",
           btnMarkCompleted: "Mark Completed",
           reasonInputLabel: "Reason",
           reasonRequiredErr: "Please provide a reason for rejection.",
@@ -1958,8 +1949,6 @@
           rescheduleTitle: "Reschedule Exhibition Visit",
           selectNewSlot: "Select a new time",
           noEligibleSlots: "Select another date.",
-          editCountTitle: "Edit Visitor Count",
-          newVisitorCountLabel: "New Visitor Count",
           btnConfirm: "Confirm",
           btnCancel: "Cancel",
           btnClose: "Close",
@@ -2033,7 +2022,6 @@
           toastCancelled: "Booking cancelled.",
           toastArchived: "Record archived.",
           toastRescheduled: "Visit rescheduled and slot capacities updated.",
-          toastCountUpdated: "Visitor count updated.",
           toastCompleted: "Visit marked as completed.",
           toastExported: "CSV file exported (UTF-8 BOM).",
 
@@ -5160,7 +5148,6 @@
               ${(b.status === "approved" || b.status === "imported_unverified") ? `<button type="button" class="btn btn-primary btn-sm" id="bk-act-complete">${ICONS.check} ${escapeHtml(tr.btnMarkCompleted)}</button>` : ""}
               <button type="button" class="btn btn-secondary btn-sm" id="bk-act-edit-full">${escapeHtml(tr.btnEditRecord)}</button>
               ${["pending", "approved", "imported_unverified"].includes(b.status) ? `<button type="button" class="btn btn-secondary btn-sm" id="bk-act-reschedule">${escapeHtml(tr.btnReschedule)}</button>` : ""}
-              ${["pending", "approved", "imported_unverified"].includes(b.status) ? `<button type="button" class="btn btn-secondary btn-sm" id="bk-act-edit-count">${escapeHtml(tr.btnEditCount)}</button>` : ""}
               ${["pending", "approved", "imported_unverified"].includes(b.status) ? `<button type="button" class="btn btn-outline-danger btn-sm" id="bk-act-cancel">${escapeHtml(tr.btnCancelBooking)}</button>` : ""}
               ${b.status !== "archived" ? `<button type="button" class="btn btn-secondary btn-sm" id="bk-act-archive">${escapeHtml(tr.btnArchive)}</button>` : ""}
               <button type="button" class="btn btn-outline-danger btn-sm" id="bk-act-delete">${escapeHtml(tr.btnDeleteVisit)}</button>
@@ -5208,7 +5195,6 @@
           onConfirm: () => { const r = BookingService.markCompleted(b.id, actor); showToast(r.ok ? tr.toastCompleted : r.error, r.ok ? "success" : "error"); render(); }
         }));
         document.getElementById("bk-act-reschedule")?.addEventListener("click", () => openRescheduleModal(b.id));
-        document.getElementById("bk-act-edit-count")?.addEventListener("click", () => openEditVisitorCountModal(b.id));
       }
 
       function openFullRecordEditorModal(bookingId) {
@@ -5359,33 +5345,6 @@
           const r = BookingService.rescheduleBooking(b.id, document.getElementById("resch-slot").value, document.getElementById("resch-note").value, actor, AppState.lang);
           if (!r.ok) { showToast(r.error, "error"); return; }
           closeModal(); showToast(tr.toastRescheduled, "success"); render();
-        });
-      }
-
-      function openEditVisitorCountModal(bookingId) {
-        const tr = I18N[AppState.lang];
-        const b = BookingService.getById(bookingId);
-        if (!b) return;
-        const actor = AppState.adminSession ? AppState.adminSession.name : "Admin";
-        openModal(
-          `<div class="modal-header"><h3 class="modal-title">${escapeHtml(tr.editCountTitle)} (${escapeHtml(b.reference)})</h3><button type="button" class="btn btn-ghost btn-sm" data-close-modal>×</button></div>
-           <div class="modal-body">
-             <div class="form-group">
-               <label class="form-label" for="edit-count-inp">${escapeHtml(b.sourceType === "imported" ? tr.visitorRawFieldLabel : tr.newVisitorCountLabel)}</label>
-               <input id="edit-count-inp" type="text" class="form-control" value="${escapeHtml(b.visitorCountUnknown ? "" : (b.visitorCountRaw || b.visitorCount || ""))}" />
-               <div id="edit-count-err" class="form-error hidden"></div>
-             </div>
-           </div>
-           <div class="modal-footer">
-             <button type="button" class="btn btn-secondary" data-close-modal>${escapeHtml(tr.btnCancel)}</button>
-             <button type="button" class="btn btn-accent" id="btn-save-edit-count">${escapeHtml(tr.btnConfirm)}</button>
-           </div>`,
-          { small: true }
-        );
-        document.getElementById("btn-save-edit-count").addEventListener("click", () => {
-          const r = BookingService.updateVisitorCount(b.id, document.getElementById("edit-count-inp").value, actor, AppState.lang);
-          if (!r.ok) { const e = document.getElementById("edit-count-err"); e.textContent = r.error; e.classList.remove("hidden"); return; }
-          closeModal(); showToast(tr.toastCountUpdated, "success"); render();
         });
       }
 
