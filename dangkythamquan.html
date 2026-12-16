@@ -3783,7 +3783,7 @@
         const logo='<img class="brand" src="assets/vih-logo.png?v=2" alt="VNUHCM Innovation Hub">';
         const result=AppState.lookupResult;
         const phoneHref=String(s.contactPhone||"").replace(/[^+\d]/g,"");
-        const venueViText=String(s.venueVi||"Trung tâm Đổi mới sáng tạo, ĐHQG-HCM").replace(/Trung tâm Đổi mới sáng tạo\s+ĐHQG-HCM/i,"Trung tâm Đổi mới sáng tạo, ĐHQG-HCM");
+        const venueViText=String(s.venueVi||"Trung tâm Đổi mới sáng tạo ĐHQG-HCM").replace(/(Trung tâm Đổi mới sáng tạo),\s*ĐHQG-HCM/i,"$1 ĐHQG-HCM");
         return `<div class="visit" id="home">
           <div class="top"><div class="wrap">
             <a href="#home" aria-label="VNUHCM Innovation Hub">${logo}</a>
