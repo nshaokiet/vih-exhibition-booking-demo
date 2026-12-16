@@ -159,3 +159,21 @@ assert(save(d=>{const row=d.bookings.find(x=>x.reference===multiNotify.booking.r
 assert.equal(sentEmails.at(-1).to,'multi@example.org');
 assert.equal(sentEmails.at(-1).bcc,'nshkiet.vih@vnuhcm.edu.vn, ptluyen.vih@vnuhcm.edu.vn');
 console.log('PASS multi-slot rules (max 2 adjacent merged, max 3 spaced 2-3h, invalid combos denied) & multi-admin notify + approval BCC');
+const lookupVisit=()=>post({action:'lookup',reference:multiNotify.booking.reference,email:'multi@example.org'}).booking;
+const trashVisit=()=>save(d=>{
+  const row=d.bookings.find(b=>b.id===multiNotify.booking.id);
+  Object.assign(row,{statusBeforeTrash:row.status,status:'archived',deletedAt:new Date().toISOString()});
+});
+const restoreVisit=()=>save(d=>{
+  const row=d.bookings.find(b=>b.id===multiNotify.booking.id);
+  row.status=row.statusBeforeTrash;
+  delete row.statusBeforeTrash;
+  delete row.deletedAt;
+});
+const mailCount=sentEmails.length;
+assert(trashVisit().ok);assert.equal(lookupVisit(),null);
+assert(restoreVisit().ok);assert.equal(lookupVisit().status,'approved');
+assert.equal(sentEmails.length,mailCount);
+assert(trashVisit().ok);assert(sendMulti([15]).ok);
+assert.equal(restoreVisit().error,'slot');assert.equal(lookupVisit(),null);
+console.log('PASS trash hides lookup, releases hours, avoids duplicate email and blocks overlapping restores');

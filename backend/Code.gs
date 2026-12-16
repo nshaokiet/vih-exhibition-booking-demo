@@ -441,7 +441,7 @@ function drain_(sheet,data,rev,props,manualId) {
     const b=data.bookings.find(x=>x.id===e.bookingId);
     const customer=e.type==='customer_booking_approved';
     if(customer && !e.version){set(e,'uncertain','unconfirmed');continue;}
-    if(!b || b.sourceType!=='online' || (!customer && e.type!=='admin_new_booking') ||
+    if(!b || b.deletedAt || b.sourceType!=='online' || (!customer && e.type!=='admin_new_booking') ||
       e.dedupKey!==e.type+':'+b.id || protectedKeys.has(e.dedupKey) ||
       (customer && (b.status!=='approved' || e.version!==mailVersion_(b)))){
       e.retryable=false; set(e,'failed','superseded'); continue;
@@ -611,6 +611,14 @@ function validSchedule_(next, prevById) {
   for (const b of next.bookings) {
     const old = prevById[b.id];
     const ids = bookingHours_(b);
+    if (old && old.deletedAt && !b.deletedAt) {
+      for (const id of ids) {
+        const date = id.slice(3,13);
+        if (date < today) continue;
+        if (next.holidays.some(h=>h.date===date) ||
+            !hoursFor_(date,next.slots).some(s=>s.id===id && s.status==='open')) return false;
+      }
+    }
     const approving = old && old.status !== 'approved' && b.status === 'approved';
     const moved = !old || b.visitDate!==old.visitDate || b.startTime!==old.startTime || b.endTime!==old.endTime;
     if (moved || approving || JSON.stringify(ids) !== JSON.stringify(bookingHours_(old))) {
@@ -669,7 +677,7 @@ function register_(q,state) {
   const fingerprint=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
     JSON.stringify([b,uniqueSlotIds.length===1?uniqueSlotIds[0]:uniqueSlotIds,input.selectedDate,input.visitorLanguage])));
   const old=state.bookings.find(x=>x.nonce===q.nonce);
-  if(old) return old.fingerprint===fingerprint ? {booking:receipt_(old)} : {error:'invalid'};
+  if(old) return !old.deletedAt && old.fingerprint===fingerprint ? {booking:receipt_(old)} : {error:'invalid'};
   const daySlots=hoursFor_(input.selectedDate,state.slots);
   const picked=uniqueSlotIds.map(id=>daySlots.find(s=>s.id===id)).filter(Boolean);
   const now=localTime_(Date.now());
@@ -778,7 +786,7 @@ function doPost(e) {
         return reply_({booking:result.booking,created:result.created,error:result.error});
       }
       case 'lookup': {
-        const b=data.bookings.find(x=>x.sourceType==='online' && x.reference===String(q.reference).trim().toUpperCase() &&
+        const b=data.bookings.find(x=>!x.deletedAt && x.sourceType==='online' && x.reference===String(q.reference).trim().toUpperCase() &&
           x.email && x.email===String(q.email).trim().toLowerCase());
         return reply_({booking:b?receipt_(b):null});
       }
@@ -800,9 +808,15 @@ function doPost(e) {
         // Detect online bookings transitioning strictly Pending -> Approved (never imported records)
         const prevById=Object.create(null);
         data.bookings.forEach(function(b){prevById[b.id]=b;});
+        for (const b of next.bookings) {
+          const old = prevById[b.id];
+          if (b.deletedAt && (b.status !== 'archived' || !old ||
+              b.statusBeforeTrash !== (old.deletedAt ? old.statusBeforeTrash : old.status))) return reply_({error:'invalid'});
+          if (old && old.deletedAt && !b.deletedAt && b.status !== old.statusBeforeTrash) return reply_({error:'invalid'});
+        }
         // Keep legacy cancellations readable without requiring a retroactive note.
         if (next.bookings.some(b => b.status === 'cancelled' &&
-            (!prevById[b.id] || prevById[b.id].status !== 'cancelled') &&
+            (!prevById[b.id] || (prevById[b.id].deletedAt ? prevById[b.id].statusBeforeTrash : prevById[b.id].status) !== 'cancelled') &&
             (typeof b.cancellationReason !== 'string' || !b.cancellationReason.trim()))) {
           return reply_({error:'invalid'});
         }

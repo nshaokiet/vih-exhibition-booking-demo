@@ -1559,6 +1559,9 @@
           opsSubTabStaff: "Lịch nhân sự theo ngày",
           btnEditRecord: "Sửa thông tin & Phân công",
           btnArchive: "Lưu trữ",
+          btnDeleteVisit: "Xóa lịch đăng ký",
+          trash: "Thùng rác",
+          restore: "Khôi phục",
           confirmRejectMsg: "Bạn có chắc muốn TỪ CHỐI đăng ký này?",
           confirmCancelMsg: "Bạn có chắc muốn HỦY đăng ký này?",
           selectNewSlot: "Chọn giờ mới",
@@ -1859,6 +1862,9 @@
           opsSubTabStaff: "Daily Staff Schedule",
           btnEditRecord: "Edit Fields & Staff",
           btnArchive: "Archive",
+          btnDeleteVisit: "Delete booking",
+          trash: "Trash",
+          restore: "Restore",
           confirmRejectMsg: "Are you sure you want to REJECT this booking?",
           confirmCancelMsg: "Are you sure you want to CANCEL this booking?",
           selectNewSlot: "Select a new time",
@@ -2320,7 +2326,36 @@
          ======================================================================= */
       const BookingService = {
         getAll() {
-          return StorageService.get("bookings", []).slice().sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+          return StorageService.get("bookings", []).filter(b => !b.deletedAt).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        },
+        getTrash() {
+          return StorageService.get("bookings", []).filter(b => b.deletedAt).sort((a,b) => b.deletedAt.localeCompare(a.deletedAt));
+        },
+        setTrashed(id, deleting, actor) {
+          const bookings = StorageService.get("bookings", []);
+          const b = bookings.find(row => row.id === id);
+          if (!b || Boolean(b.deletedAt) === deleting) return {ok:false, error:say("Hồ sơ đã thay đổi.", "Booking changed.")};
+          const previous = b.status;
+          const now = getNowISO_VN();
+          if (deleting) {
+            b.statusBeforeTrash = previous;
+            b.deletedAt = now;
+            b.status = "archived";
+          } else {
+            if (!["archived","cancelled","rejected"].includes(b.statusBeforeTrash)) {
+              const error = Availability.scheduleError(b.visitDate, getBookingIntervals(b), Availability.reservedHours(bookings));
+              if (error) return {ok:false, error};
+            }
+            b.status = b.statusBeforeTrash;
+            delete b.statusBeforeTrash;
+            delete b.deletedAt;
+          }
+          b.updatedAt = now;
+          StorageService.set("bookings", bookings);
+          const message = deleting ? say("Đã chuyển lịch vào thùng rác.", "Booking moved to trash.") : say("Đã khôi phục lịch.", "Booking restored.");
+          this.addHistory(id, previous, b.status, actor, message);
+          StorageService.logActivity(actor, deleting ? "TRASH_BOOKING" : "RESTORE_BOOKING", b.reference);
+          return {ok:true, message};
         },
         getById(id) {
           return this.getAll().find((b) => b.id === id) || null;
@@ -2336,7 +2371,7 @@
           StorageService.set("history", list);
         },
         generateUniqueReference(dateYMD, prefix) {
-          const existing = new Set(this.getAll().map((b) => b.reference));
+          const existing = new Set(StorageService.get("bookings", []).map((b) => b.reference));
           const compactDate = String(dateYMD || getTodayVN()).replace(/-/g, "");
           const p = prefix || "VIH";
           for (let attempt = 0; attempt < 100; attempt++) {
@@ -3104,7 +3139,7 @@
             };
           }
 
-          const existingBookings = BookingService.getAll();
+          const existingBookings = StorageService.get("bookings", []);
           const existingFingerprints = new Set(existingBookings.map(b=>b.sourceRecordId).filter(Boolean));
           const taken=Availability.reservedHours(existingBookings);
           const batchFingerprints = new Set();
@@ -4230,6 +4265,7 @@
               <h2 class="card-title">${escapeHtml(tr.navBookings)} (${filtered.length})</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary btn-sm" id="btn-add-manual-record">+ ${escapeHtml(tr.btnAddManualRecord)}</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-booking-trash">${escapeHtml(tr.trash)} (${BookingService.getTrash().length})</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-bk-filters">${escapeHtml(tr.btnClearFilters)}</button>
                 <button type="button" class="btn btn-accent btn-sm" id="btn-bk-monthly-report">${ICONS.download} ${say("Xuất báo cáo tháng","Monthly Report")}</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">${ICONS.download} ${escapeHtml(tr.btnExportCSV)}</button>
@@ -4894,6 +4930,50 @@
       /* =======================================================================
          15. ADMIN MODALS (DETAIL, 13-COL EDITOR, RESCHEDULE, COUNT, SLOTS)
          ======================================================================= */
+      function bookingSummary(b) {
+        const times = getBookingIntervals(b).map(timeLabel).join(", ");
+        return [b.reference, b.organizationName || b.fullName, formatDisplayDate(b.visitDate, AppState.lang), times].filter(Boolean).join(" • ");
+      }
+
+      function confirmTrashChange(b, deleting) {
+        const tr = I18N[AppState.lang];
+        const label = deleting ? tr.btnDeleteVisit : tr.restore;
+        const prompt = deleting
+          ? say("Chuyển toàn bộ lịch này vào thùng rác? Bạn có thể khôi phục trong mục Quản lý đăng ký & đoàn.", "Move this entire booking to Trash? You can restore it under Bookings & Visits.")
+          : say("Khôi phục lịch về trạng thái trước khi xóa?", "Restore this booking to its previous status?");
+        openConfirmModal({
+          title: label, message: bookingSummary(b) + ". " + prompt, confirmLabel: label, danger: deleting,
+          onConfirm: () => {
+            const result = BookingService.setTrashed(b.id, deleting, AppState.adminSession.name);
+            showToast(result.message || result.error, result.ok ? "success" : "error");
+            if (!result.ok && !deleting) openBookingTrash();
+          }
+        });
+      }
+
+      function openBookingTrash() {
+        const tr = I18N[AppState.lang];
+        const rows = BookingService.getTrash();
+        openModal(`
+          <div class="modal-header"><h3 class="modal-title">${escapeHtml(tr.trash)} (${rows.length})</h3>
+            <button type="button" class="btn btn-ghost" data-close-modal aria-label="${escapeHtml(tr.btnClose)}">×</button>
+          </div>
+          <div class="modal-body">
+            ${rows.length ? rows.map(b => `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border-light)">
+              <div style="flex:1 1 280px;overflow-wrap:anywhere">
+                <strong>${escapeHtml(bookingSummary(b))}</strong>
+                <div>${renderStatusBadge(b.statusBeforeTrash)} · ${say("Xóa lúc","Deleted")} ${escapeHtml(formatDisplayTimestamp(b.deletedAt, AppState.lang))}</div>
+                ${renderCancellationNote(b)}
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-restore-booking="${escapeHtml(b.id)}">${escapeHtml(tr.restore)}</button>
+            </div>`).join("") : say("Thùng rác trống.", "Trash is empty.")}
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close-modal>${escapeHtml(tr.btnClose)}</button></div>`);
+        document.querySelectorAll("[data-restore-booking]").forEach(btn => {
+          btn.addEventListener("click", () => confirmTrashChange(rows.find(b => b.id === btn.dataset.restoreBooking), false));
+        });
+      }
+
       function openBookingDetailModal(bookingId) {
         const tr = I18N[AppState.lang];
         const b = BookingService.getById(bookingId);
@@ -4945,6 +5025,7 @@
               ${["pending", "approved", "imported_unverified"].includes(b.status) ? `<button type="button" class="btn btn-secondary btn-sm" id="bk-act-edit-count">${escapeHtml(tr.btnEditCount)}</button>` : ""}
               ${["pending", "approved", "imported_unverified"].includes(b.status) ? `<button type="button" class="btn btn-outline-danger btn-sm" id="bk-act-cancel">${escapeHtml(tr.btnCancelBooking)}</button>` : ""}
               ${b.status !== "archived" ? `<button type="button" class="btn btn-secondary btn-sm" id="bk-act-archive">${escapeHtml(tr.btnArchive)}</button>` : ""}
+              <button type="button" class="btn btn-outline-danger btn-sm" id="bk-act-delete">${escapeHtml(tr.btnDeleteVisit)}</button>
             </div>
 
             <div class="form-group">
@@ -5012,6 +5093,7 @@
           reasonLabel: tr.cancellationReasonLabel, reasonError: tr.cancelReasonRequiredErr,
           onConfirm: (reason) => { const r = BookingService.cancelBooking(b.id, reason, actor, AppState.lang); showToast(r.ok ? tr.toastCancelled : r.error, r.ok ? "warning" : "error"); render(); }
         }));
+        document.getElementById("bk-act-delete").addEventListener("click", () => confirmTrashChange(b, true));
         document.getElementById("bk-act-archive")?.addEventListener("click", () => openConfirmModal({
           title: tr.btnArchive, message: tr.confirmArchiveMsg, confirmLabel: tr.btnArchive,
           onConfirm: () => { BookingService.archiveBooking(b.id, actor); showToast(tr.toastArchived, "success"); render(); }
@@ -5905,6 +5987,7 @@
         bindFlt("flt-guide", "guide", "input");
         bindFlt("flt-area", "area", "input");
 
+        document.getElementById("btn-booking-trash")?.addEventListener("click", openBookingTrash);
         document.getElementById("btn-clear-bk-filters")?.addEventListener("click", () => {
           AppState.bookingFilters = { search: "", date: "", sourceType: "", visitorType: "", organization: "", status: "", language: "", pic: "", guide: "", area: "" };
           render();
