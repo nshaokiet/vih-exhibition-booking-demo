@@ -153,6 +153,20 @@ async function device(path){
  assert(a.api.BookingService.cancelBooking(cancel.booking.id,'VIH','reason','vi').ok);await tick();
  mailQuota=20;ctx.processVIHQueue();assert(!sentEmails.some(m=>m.to==='cancel@example.org'));
  console.log("PASS quota zero, approval, persistent queue, customer priority, uncertainty, cancellation, trigger");
+ for(const hours of [[15,16],[17,19,21]]){
+   const multi=await p.api.register({...d,selectedSlotId:hourId(hours[0]),selectedSlotIds:hours.map(hourId),email:'slots'+hours[0]+'@example.org'});
+   assert(multi.ok);await a.api.refresh(true);
+   const id=multi.booking.id, readVisit=()=>ctx.read_(sheet).data.bookings.find(b=>b.id===id);
+   if(hours.length===2)assert.equal(readVisit().intervals.length,1);
+   assert(a.api.BookingService.changeSlots(id,hours.length===2?[0]:[0,2],null,'Test').ok);await tick();
+   const kept=readVisit();
+   assert.equal(kept.slotId,hourId(hours[1]));assert.equal(kept.intervals.length,1);
+   assert.equal(kept.removedSlots.length,hours.length-1);
+   assert.equal(ctx.bookingHours_(kept).join(),hourId(hours[1]));
+   assert(a.api.BookingService.changeSlots(id,[],kept.removedSlots[0].key,'Test').ok);await tick();
+   assert.equal(ctx.bookingHours_(readVisit()).join(),hours.slice(0,2).map(hourId).join());
+ }
+ console.log('PASS selective removal and restore of merged and spaced slots');
  // 6. Lookup, privacy, 8 admin tabs & logout
  const t=await device('index.html');
  t.document.getElementById('lookup-ref').value=r.booking.reference;

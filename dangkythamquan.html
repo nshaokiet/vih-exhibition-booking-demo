@@ -516,6 +516,22 @@
     :is(.ev-pending, .ev-cancelled) :is(.month-event-time, .week-ev-time) { color: var(--visit-text); }
     :is(.ev-pending, .ev-cancelled) .week-ev-tag { background: var(--visit-border); color: var(--visit-tag); }
     .cancel-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .slot-choice {
+      display:flex; align-items:center; gap:12px; padding:12px; margin:8px 0;
+      border:1px solid #CBD5E1; border-radius:10px; cursor:pointer; font-weight:650;
+      font-variant-numeric:tabular-nums;
+    }
+    .slot-choice:has(:checked) { background:#FEF2F2; color:#991B1B; border-color:#DC2626; }
+    .slot-choice input {
+      appearance:none; width:22px; height:22px; margin:0; border-radius:50%;
+      border:2px solid #64748B; display:grid; place-items:center; cursor:pointer;
+    }
+    .slot-choice input:checked { background:#B91C1C; border-color:#B91C1C; }
+    .slot-choice input:checked::after {
+      content:""; width:5px; height:10px; border:solid white; border-width:0 2px 2px 0;
+      transform:translateY(-1px) rotate(45deg);
+    }
+    .slot-choice input:focus-visible { outline:3px solid #0050A0; outline-offset:3px; }
 
 
     .cal-status-legend {
@@ -1368,6 +1384,21 @@
           }];
         }
         return [];
+      }
+
+      function selectableIntervals(b) {
+        const intervals = getBookingIntervals(b);
+        // The online form combines two adjacent hourly selections into one interval.
+        if (intervals.length !== 1 || b.slotIds?.length !== 2) return intervals;
+        const [i] = intervals;
+        const hour = Number(i.startTime.slice(0, 2));
+        const clock = h => pad2(h % 24) + ":00";
+        if (i.startTime !== clock(hour) || i.endTime !== clock(hour+2) ||
+            !b.slotIds.every((id,n) => id === "hr_" + b.visitDate + "_" + pad2(hour+n))) return intervals;
+        return [
+          {...i, endTime:clock(hour+1), endDate:b.visitDate},
+          {...i, id:i.id + "_2", startTime:clock(hour+1)}
+        ];
       }
 
       function computeSourceRecordFingerprint(dateYMD, orgName, intervals, stt) {
@@ -2332,7 +2363,56 @@
           return StorageService.get("bookings", []).filter(b => !b.deletedAt).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
         },
         getTrash() {
-          return StorageService.get("bookings", []).filter(b => b.deletedAt).sort((a,b) => b.deletedAt.localeCompare(a.deletedAt));
+          return StorageService.get("bookings", []).flatMap(b => b.deletedAt ? [b] :
+            (b.removedSlots || []).map(({key,interval,deletedAt}) => ({
+              ...b, trashKey:key, deletedAt, statusBeforeTrash:b.status, visitDate:interval.date, intervals:[interval]
+            }))).sort((a,b) => b.deletedAt.localeCompare(a.deletedAt));
+        },
+        changeSlots(id, selected, restoreKey, actor) {
+          const bookings = StorageService.get("bookings", []);
+          const b = bookings.find(row => row.id === id && !row.deletedAt);
+          const invalid = {ok:false, error:say("Vui lòng kiểm tra lại lịch.", "Please review the booking.")};
+          if (!b) return invalid;
+          const current = selectableIntervals(b);
+          const now = getNowISO_VN();
+          const removed = b.removedSlots || [];
+          let next, affected;
+          if (restoreKey) {
+            const item = removed.find(row => row.key === restoreKey);
+            if (!item || item.interval.date !== b.visitDate) return {ok:false,error:say("Hồ sơ đã đổi ngày. Hãy kiểm tra lại lịch.", "The booking date has changed.")};
+            const slot = item.interval;
+            if (current.some(i => i.startTime < (slot.endTime === "00:00" ? "24:00" : slot.endTime) &&
+                slot.startTime < (i.endTime === "00:00" ? "24:00" : i.endTime))) return {ok:false,error:I18N[AppState.lang].valSlotUnavailable};
+            if (!["cancelled","archived","rejected"].includes(b.status) && slot.date >= getTodayVN()) {
+              const hours = Availability.intervalHours([slot]);
+              const available = CalendarService.slotsFor(slot.date);
+              const taken = Availability.reservedHours(bookings.filter(row => row.id !== id));
+              if (CalendarService.getHolidays().some(h => h.date === slot.date) ||
+                  [...hours].some(h => taken.has(h) || !available.some(s => s.id === h && s.status === "open")))
+                return {ok:false,error:I18N[AppState.lang].valSlotUnavailable};
+            }
+            next = [...current, slot].sort((a,b) => a.startTime.localeCompare(b.startTime));
+            affected = [slot];
+            b.removedSlots = removed.filter(row => row.key !== restoreKey);
+          } else {
+            affected = current.filter((_,n) => selected.includes(n));
+            next = current.filter((_,n) => !selected.includes(n));
+            if (!affected.length || !next.length) return invalid;
+            b.removedSlots = removed.concat(affected.map(interval => ({interval, key:generateId("trash"), deletedAt:now})));
+          }
+          const first = next[0];
+          const hours = b.slotIds?.length ? [...Availability.intervalHours(next)] : [];
+          const active = !["cancelled","archived","rejected"].includes(b.status);
+          Object.assign(b, {
+            intervals:next, startTime:first.startTime, endTime:first.endTime, endDate:first.endDate || b.visitDate,
+            slotIds:hours, slotId:active && !isSlotInPast(b.visitDate,first.startTime) ? hours[0] || null : null,
+            sourceTimeRaw:next.map(timeLabel).join("\n"), updatedAt:now
+          });
+          StorageService.set("bookings", bookings);
+          const message = (restoreKey ? say("Đã khôi phục ","Restored ") : say("Đã xóa ","Removed ")) + affected.map(timeLabel).join(", ");
+          this.addHistory(id,b.status,b.status,actor,message);
+          StorageService.logActivity(actor,restoreKey ? "RESTORE_SLOT" : "REMOVE_SLOTS",b.reference + " • " + message);
+          return {ok:true,message};
         },
         setTrashed(id, deleting, actor) {
           const bookings = StorageService.get("bookings", []);
@@ -4939,6 +5019,58 @@
         return [b.reference, b.organizationName || b.fullName, formatDisplayDate(b.visitDate, AppState.lang), times].filter(Boolean).join(" • ");
       }
 
+      function chooseSlotsToDelete(b) {
+        const slots = selectableIntervals(b);
+        if (slots.length < 2) return confirmTrashChange(b, true);
+        const tr = I18N[AppState.lang];
+        openModal(`
+          <div class="modal-header">
+            <h3 class="modal-title">${tr.btnDeleteVisit}</h3>
+            <button type="button" class="btn btn-ghost" data-close-modal aria-label="${tr.btnClose}">×</button>
+          </div>
+          <div class="modal-body">
+            <strong>${escapeHtml([b.reference,b.organizationName || b.fullName,formatDisplayDate(b.visitDate,AppState.lang)].join(" • "))}</strong>
+            <fieldset style="border:0;padding:0;margin:16px 0 8px">
+              <legend>${say("Tích chọn một hoặc nhiều khung giờ muốn xóa.","Select one or more time slots to remove.")}</legend>
+              ${slots.map((i,n) => `<label class="slot-choice"><input type="checkbox" value="${n}">${timeLabel(i)}</label>`).join("")}
+            </fieldset>
+            <div id="slot-selection-summary" aria-live="polite"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal>${tr.btnCancel}</button>
+            <button type="button" class="btn btn-danger" id="remove-selected" disabled>${say("Xóa giờ đã chọn","Remove selected slots")}</button>
+          </div>`, {small:true});
+        const boxes = [...document.querySelectorAll(".slot-choice input")];
+        const button = document.getElementById("remove-selected");
+        const selected = () => boxes.filter(el => el.checked).map(el => Number(el.value));
+        const update = () => {
+          const count = selected().length;
+          button.disabled = !count;
+          const all = count === slots.length;
+          button.textContent = all ? tr.btnDeleteVisit : say("Xóa giờ đã chọn","Remove selected slots");
+          document.getElementById("slot-selection-summary").textContent = all
+            ? say("Bạn đã chọn tất cả giờ. Cả hồ sơ sẽ vào thùng rác.","All slots selected. The entire booking will move to Trash.")
+            : say(`Đã chọn ${count}/${slots.length}. Các giờ chưa chọn sẽ được giữ lại.`,`${count}/${slots.length} selected. Unchecked slots will be kept.`);
+        };
+        boxes.forEach(el => el.addEventListener("change",update));
+        update();
+        button.addEventListener("click", () => {
+          const indexes = selected();
+          if (!indexes.length) return;
+          if (indexes.length === slots.length) return confirmTrashChange(b,true);
+          const times = indexes.map(n => timeLabel(slots[n])).join(", ");
+          const kept = slots.filter((_,n) => !indexes.includes(n)).map(timeLabel).join(", ");
+          openConfirmModal({
+            title:button.textContent, danger:true, confirmLabel:button.textContent,
+            message:b.reference + " • " + say(`Xóa ${times}? Giữ lại ${kept}.`,`Remove ${times}? Keep ${kept}.`),
+            onConfirm: () => {
+              const r = BookingService.changeSlots(b.id,indexes,null,AppState.adminSession.name);
+              showToast(r.message || r.error,r.ok ? "success" : "error");
+            }
+          });
+        });
+      }
+
       function confirmTrashChange(b, deleting) {
         const tr = I18N[AppState.lang];
         const label = deleting ? tr.btnDeleteVisit : tr.restore;
@@ -4946,9 +5078,10 @@
           ? say("Chuyển toàn bộ lịch này vào thùng rác? Bạn có thể khôi phục trong mục Quản lý đăng ký & đoàn.", "Move this entire booking to Trash? You can restore it under Bookings & Visits.")
           : say("Khôi phục lịch về trạng thái trước khi xóa?", "Restore this booking to its previous status?");
         openConfirmModal({
-          title: label, message: bookingSummary(b) + ". " + prompt, confirmLabel: label, danger: deleting,
+          title: label, message: bookingSummary(b) + ". " + (b.trashKey ? say("Khôi phục khung giờ này?", "Restore this time slot?") : prompt), confirmLabel: label, danger: deleting,
           onConfirm: () => {
-            const result = BookingService.setTrashed(b.id, deleting, AppState.adminSession.name);
+            const result = b.trashKey ? BookingService.changeSlots(b.id,[],b.trashKey,AppState.adminSession.name)
+              : BookingService.setTrashed(b.id, deleting, AppState.adminSession.name);
             showToast(result.message || result.error, result.ok ? "success" : "error");
             if (!result.ok && !deleting) openBookingTrash();
           }
@@ -4965,16 +5098,16 @@
           <div class="modal-body">
             ${rows.length ? rows.map(b => `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border-light)">
               <div style="flex:1 1 280px;overflow-wrap:anywhere">
-                <strong>${escapeHtml(bookingSummary(b))}</strong>
+                <strong>${b.trashKey ? say("Khung giờ • ","Time slot • ") : ""}${escapeHtml(bookingSummary(b))}</strong>
                 <div>${renderStatusBadge(b.statusBeforeTrash)} · ${say("Xóa lúc","Deleted")} ${escapeHtml(formatDisplayTimestamp(b.deletedAt, AppState.lang))}</div>
                 ${renderCancellationNote(b)}
               </div>
-              <button type="button" class="btn btn-secondary btn-sm" data-restore-booking="${escapeHtml(b.id)}">${escapeHtml(tr.restore)}</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-restore-booking="${escapeHtml(b.trashKey || b.id)}">${escapeHtml(tr.restore)}</button>
             </div>`).join("") : say("Thùng rác trống.", "Trash is empty.")}
           </div>
           <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close-modal>${escapeHtml(tr.btnClose)}</button></div>`);
         document.querySelectorAll("[data-restore-booking]").forEach(btn => {
-          btn.addEventListener("click", () => confirmTrashChange(rows.find(b => b.id === btn.dataset.restoreBooking), false));
+          btn.addEventListener("click", () => confirmTrashChange(rows.find(b => (b.trashKey || b.id) === btn.dataset.restoreBooking), false));
         });
       }
 
@@ -5004,7 +5137,7 @@
               <tr><th>${escapeHtml(tr.col13.org)}</th><td><strong>${escapeHtml(b.organizationName || b.fullName)}</strong></td></tr>
               <tr><th>${escapeHtml(tr.colSchedule)}</th><td><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                  ${ints.map((i, idx) => `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#edf5fd;color:#003875;border:1px solid #c5ddf7;font-size:0.82rem;font-weight:650;"><span>${timeLabel(i)}</span>${ints.length > 1 ? `<button type="button" data-rm-interval="${idx}" title="${say("Xóa khung giờ này","Remove this time slot")}" aria-label="${say("Xóa khung giờ","Remove slot")} ${timeLabel(i)}" style="border:none;background:rgba(220,38,38,.12);color:#b91c1c;width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;font-weight:700;line-height:1;padding:0;">×</button>` : ""}</span>`).join("")}
+                  ${ints.map(i => `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#edf5fd;color:#003875;border:1px solid #c5ddf7;font-size:0.82rem;font-weight:650;"><span>${timeLabel(i)}</span></span>`).join("")}
                 </div>
               </td></tr>
               <tr><th>${escapeHtml(tr.col13.count)}</th><td><strong>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</strong></td></tr>
@@ -5050,39 +5183,6 @@
           BookingService.saveInternalNote(b.id, document.getElementById("bk-internal-note").value, actor);
           showToast(tr.toastSaved, "success"); render(); openBookingDetailModal(b.id);
         });
-        document.querySelectorAll("[data-rm-interval]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const idx = Number(btn.getAttribute("data-rm-interval"));
-            const curInts = getBookingIntervals(b);
-            if (curInts.length <= 1 || idx < 0 || idx >= curInts.length) return;
-            const remaining = curInts.filter((_, i) => i !== idx);
-            const intsText = remaining.map((i) => `${i.startTime}-${i.endTime}`).join("\n");
-            const r = BookingService.saveAdminRecord({
-              id: b.id,
-              sourceStt: b.sourceStt || "",
-              visitDate: b.visitDate,
-              organizationName: b.organizationName || b.fullName,
-              intervalsText: intsText,
-              visitorCountRaw: b.visitorCountUnknown ? "" : String(b.visitorCountRaw || b.visitorCount || ""),
-              visitorLanguageRaw: b.visitorLanguageRaw || b.visitorLanguage || "Tiếng Việt",
-              visitArea: b.visitArea || "",
-              coordinatorLead: b.coordinatorLead || b.representativeName || "",
-              pic: b.pic || "",
-              exhibitionGuide: b.exhibitionGuide || "",
-              infoSource: b.infoSource || "",
-              mediaLink: b.mediaLink || "",
-              notes: b.notes || "",
-              internalNotes: b.internalNotes || ""
-            }, actor, AppState.lang);
-            if (r.ok) {
-              showToast(say("Đã xóa 1 khung giờ, các khung giờ còn lại được giữ nguyên.", "Removed 1 time slot; remaining slots kept."), "success");
-              render();
-              openBookingDetailModal(b.id);
-            } else {
-              showToast(r.error || "Error", "error");
-            }
-          });
-        });
         document.getElementById("bk-act-edit-full")?.addEventListener("click", () => openFullRecordEditorModal(b.id));
         document.getElementById("bk-act-approve")?.addEventListener("click", () => openConfirmModal({
           title: tr.btnApprove, message: tr.confirmApproveMsg, confirmLabel: tr.btnApprove,
@@ -5097,7 +5197,7 @@
           reasonLabel: tr.cancellationReasonLabel, reasonError: tr.cancelReasonRequiredErr,
           onConfirm: (reason) => { const r = BookingService.cancelBooking(b.id, reason, actor, AppState.lang); showToast(r.ok ? tr.toastCancelled : r.error, r.ok ? "warning" : "error"); render(); }
         }));
-        document.getElementById("bk-act-delete").addEventListener("click", () => confirmTrashChange(b, true));
+        document.getElementById("bk-act-delete").addEventListener("click", () => chooseSlotsToDelete(b));
         document.getElementById("bk-act-archive")?.addEventListener("click", () => openConfirmModal({
           title: tr.btnArchive, message: tr.confirmArchiveMsg, confirmLabel: tr.btnArchive,
           onConfirm: () => { BookingService.archiveBooking(b.id, actor); showToast(tr.toastArchived, "success"); render(); }
