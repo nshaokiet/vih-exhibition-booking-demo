@@ -829,7 +829,6 @@
     .visit .times button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 18px rgba(0,80,160,.26);animation:bkPop .26s cubic-bezier(.22,1,.36,1)}
     .visit .times :disabled{background:#f2f2f5;border-color:#e5e5ea;color:#8e8e93;text-decoration:line-through;opacity:1;transform:none;box-shadow:none}
     .visit .times button.booked{color:var(--muted);text-decoration:none}
-    .visit .times button.booked small{display:block;font-size:11px;font-weight:500}
 
     .visit .empty-slots{text-align:center;padding:30px 20px;border-radius:22px;background:var(--surface);border:1px dashed #c8d3e0;animation:bkFadeSlide .28s ease both}
     .visit .empty-slots p{margin:8px auto 16px;max-width:44ch;font-size:15px}
@@ -3769,7 +3768,7 @@
           const open=revision && Availability.computeSlotStats(s).bookable;
           const isSel=open && selectedIds.includes(s.id);
           const stateCls=open&&selectedIds.length&&!isSel?(canAddSlotId(selectedIds,s.id)?"is-compatible":"is-dimmed"):"";
-          return `<button type="button" class="${s.booked?"booked":stateCls}" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!open?"disabled":""} aria-pressed="${isSel}">${timeLabel(s)}${s.booked?`<small>${say("Đã đặt","Booked")}</small>`:""}</button>`;
+          return `<button type="button" class="${s.booked?"booked":stateCls}" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!open?"disabled":""} aria-pressed="${isSel}">${timeLabel(s)}</button>`;
         };
         return `${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
               ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
