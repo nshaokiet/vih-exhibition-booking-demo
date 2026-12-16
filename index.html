@@ -3538,11 +3538,12 @@
           </div>
         `;
         const backdrop = root.querySelector("[data-modal-backdrop]");
-        if (backdrop) backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
-        root.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeModal));
+        const dismiss = options?.onCancel || closeModal;
+        if (backdrop) backdrop.addEventListener("click", (e) => { if (e.target === backdrop) dismiss(); });
+        root.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", dismiss));
       }
 
-      function openConfirmModal({ title, message, confirmLabel, danger, requireReason, reasonRequired, reasonLabel, reasonError, onConfirm }) {
+      function openConfirmModal({ title, message, confirmLabel, danger, requireReason, reasonRequired, reasonLabel, reasonError, onConfirm, onCancel }) {
         const tr = I18N[AppState.lang];
         const reasonBlock = requireReason
           ? `<div class="form-group">
@@ -3564,7 +3565,7 @@
              <button type="button" class="btn btn-secondary" data-close-modal>${escapeHtml(tr.btnCancel)}</button>
              <button type="button" class="btn ${danger ? "btn-danger" : "btn-accent"}" id="confirm-ok-btn">${escapeHtml(confirmLabel || tr.btnConfirm)}</button>
            </div>`,
-          { small: true }
+          { small: true, onCancel }
         );
         document.getElementById("confirm-ok-btn").addEventListener("click", () => {
           let reason = "";
@@ -5019,9 +5020,9 @@
         return [b.reference, b.organizationName || b.fullName, formatDisplayDate(b.visitDate, AppState.lang), times].filter(Boolean).join(" • ");
       }
 
-      function chooseSlotsToDelete(b) {
+      function chooseSlotsToDelete(b, onCancel) {
         const slots = selectableIntervals(b);
-        if (slots.length < 2) return confirmTrashChange(b, true);
+        if (slots.length < 2) return confirmTrashChange(b, true, onCancel);
         const tr = I18N[AppState.lang];
         openModal(`
           <div class="modal-header">
@@ -5039,7 +5040,7 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-close-modal>${tr.btnCancel}</button>
             <button type="button" class="btn btn-danger" id="remove-selected" disabled>${say("Xóa giờ đã chọn","Remove selected slots")}</button>
-          </div>`, {small:true});
+          </div>`, {small:true, onCancel});
         const boxes = [...document.querySelectorAll(".slot-choice input")];
         const button = document.getElementById("remove-selected");
         const selected = () => boxes.filter(el => el.checked).map(el => Number(el.value));
@@ -5057,11 +5058,11 @@
         button.addEventListener("click", () => {
           const indexes = selected();
           if (!indexes.length) return;
-          if (indexes.length === slots.length) return confirmTrashChange(b,true);
+          if (indexes.length === slots.length) return confirmTrashChange(b,true,onCancel);
           const times = indexes.map(n => timeLabel(slots[n])).join(", ");
           const kept = slots.filter((_,n) => !indexes.includes(n)).map(timeLabel).join(", ");
           openConfirmModal({
-            title:button.textContent, danger:true, confirmLabel:button.textContent,
+            title:button.textContent, danger:true, confirmLabel:button.textContent, onCancel,
             message:b.reference + " • " + say(`Xóa ${times}? Giữ lại ${kept}.`,`Remove ${times}? Keep ${kept}.`),
             onConfirm: () => {
               const r = BookingService.changeSlots(b.id,indexes,null,AppState.adminSession.name);
@@ -5071,14 +5072,14 @@
         });
       }
 
-      function confirmTrashChange(b, deleting) {
+      function confirmTrashChange(b, deleting, onCancel) {
         const tr = I18N[AppState.lang];
         const label = deleting ? tr.btnDeleteVisit : tr.restore;
         const prompt = deleting
           ? say("Chuyển toàn bộ lịch này vào thùng rác? Bạn có thể khôi phục trong mục Quản lý đăng ký & đoàn.", "Move this entire booking to Trash? You can restore it under Bookings & Visits.")
           : say("Khôi phục lịch về trạng thái trước khi xóa?", "Restore this booking to its previous status?");
         openConfirmModal({
-          title: label, message: bookingSummary(b) + ". " + (b.trashKey ? say("Khôi phục khung giờ này?", "Restore this time slot?") : prompt), confirmLabel: label, danger: deleting,
+          title: label, message: bookingSummary(b) + ". " + (b.trashKey ? say("Khôi phục khung giờ này?", "Restore this time slot?") : prompt), confirmLabel: label, danger: deleting, onCancel,
           onConfirm: () => {
             const result = b.trashKey ? BookingService.changeSlots(b.id,[],b.trashKey,AppState.adminSession.name)
               : BookingService.setTrashed(b.id, deleting, AppState.adminSession.name);
@@ -5257,6 +5258,7 @@
             </form>
           </div>
           <div class="modal-footer">
+            ${b ? `<button type="button" class="btn btn-outline-danger" id="btn-delete-full-record" style="margin-right:auto">${say("Xóa","Delete")}</button>` : ""}
             <button type="button" class="btn btn-secondary" data-close-modal>${escapeHtml(tr.btnCancel)}</button>
             <button type="button" class="btn btn-primary" id="btn-save-full-record">${escapeHtml(tr.btnConfirm)}</button>
           </div>
@@ -5279,6 +5281,15 @@
             customSet.delete(val);
             const chip = btn.closest("[data-custom-chip]");
             if (chip) chip.remove();
+          });
+        });
+
+        document.getElementById("btn-delete-full-record")?.addEventListener("click", () => {
+          const root = document.getElementById("modal-root");
+          const editor = root.firstElementChild;
+          chooseSlotsToDelete(b, () => {
+            root.replaceChildren(editor);
+            document.getElementById("btn-delete-full-record").focus();
           });
         });
 
@@ -6238,7 +6249,9 @@
         }
       }
 
-      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") document.querySelector("#modal-root [data-close-modal]")?.click();
+      });
       window.addEventListener("hashchange", () => {
         if(window.location.hash==="#admin" && AppState.mode!=="admin"){AppState.mode="admin";render();window.scrollTo(0,0);}
         else if(window.location.hash!=="#admin" && AppState.mode==="admin"){AppState.mode="public";signOut();}

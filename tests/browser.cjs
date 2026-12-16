@@ -155,7 +155,16 @@ async function admin(){
  await p.fill('#daily-tl-date',cancelled.visitDate);
  assert((await p.locator('.ev-cancelled .cancel-note').first().innerText()).includes(note));
  const openCancelled=()=>p.click('[data-open-booking="'+cancelled.id+'"]');
- await openCancelled();await p.click('#bk-act-delete');
+ await tab('bookings');
+ await p.click('#btn-add-manual-record');
+ assert.equal(await p.locator('#btn-delete-full-record').count(),0);
+ await p.click('#modal-root [data-close-modal]');
+ await p.click('[data-edit-record="'+cancelled.id+'"]');
+ await p.fill('#rec-org','Bản nháp');
+ await p.click('#btn-delete-full-record');
+ await p.keyboard.press('Escape');
+ assert.equal(await p.inputValue('#rec-org'),'Bản nháp');
+ await p.click('#btn-delete-full-record');
  assert((await p.innerText('#modal-root')).includes(cancelled.reference));
  const choices=p.locator('.slot-choice input');
  assert.equal(await choices.count(),2);
@@ -166,6 +175,7 @@ async function admin(){
  assert.deepEqual(partial.intervals,cancelled.intervals.slice(1));
  assert.equal(partial.startTime,partial.intervals[0].startTime);
  assert.equal(partial.cancellationReason,note);
+ assert.equal(partial.organizationName,cancelled.organizationName);
  await tab('bookings');await p.click('#btn-booking-trash');
  await p.click('[data-restore-booking="'+partial.removedSlots[0].key+'"]');
  await p.click('#confirm-ok-btn');await committed();
