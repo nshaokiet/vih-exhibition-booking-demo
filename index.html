@@ -1132,7 +1132,7 @@
       "use strict";
 
       /* =======================================================================
-         1. UTILITIES, TIMEZONE (Asia/Ho_Chi_Minh UTC+7), AND SECURITY HELPERS
+         1. UTILITIES, TIMEZONE (Asia/Ho_Chi_Minh), AND SECURITY HELPERS
          ======================================================================= */
       const APP_VERSION = "0.5.0";
       const OFFICIAL = {
@@ -1168,7 +1168,7 @@
       const CLOUD_SYNC_API_URL = "https://script.google.com/macros/s/AKfycbxt_UhTVgwttiSojqkHQQfTPdwnqlLgDSfCMqmT96WwkgTlOwBeIp0B0Ziybs15agti/exec";
       const OFFICIAL_VIH_LOGO_SRC = "assets/vih-logo.png?v=2";
       const STORAGE_PREFIX = "vih_ebs_v1_";
-      const TZ_OFFSET_MIN = 7 * 60; // Asia/Ho_Chi_Minh (UTC+7)
+      const TZ_OFFSET_MIN = 7 * 60; // Asia/Ho_Chi_Minh
 
       function escapeHtml(value) {
         if (value === null || value === undefined) return "";
@@ -1248,9 +1248,13 @@
         return pad2(parts[2]) + "/" + pad2(parts[1]) + "/" + parts[0];
       }
 
+      function withoutZoneLabel(text) {
+        return String(text || "").replace(/[ \t]*(?:\(UTC\s*\+\s*0?7(?::00)?\)|\bUTC\s*\+\s*0?7(?::00)?\b)/gi, "");
+      }
+
       function formatDisplayTimestamp(isoStr, lang) {
         if (!isoStr) return "";
-        return formatDisplayDate(isoStr.slice(0, 10), lang) + " " + isoStr.slice(11, 16) + " (UTC+7)";
+        return formatDisplayDate(isoStr.slice(0, 10), lang) + " " + isoStr.slice(11, 16);
       }
 
       function generateId(prefix) {
@@ -1501,7 +1505,7 @@
           btnLogout: "Đăng xuất",
           adminRoleBadge: "Quản trị viên VIH",
           navDash: "Tổng quan",
-          navBookings: "Quản lý đăng ký & đoàn",
+          navBookings: "Quản lý đăng ký",
           navOperations: "Bảng vận hành & Nhân sự",
           navImport: "Nhập lịch XLSX / CSV",
           navCalendar: "Quản lý lịch",
@@ -1695,7 +1699,7 @@
           noHolidays: "Chưa có ngày nghỉ nào được cấu hình.",
 
           // Email Management
-          colTimestamp: "Thời điểm (UTC+7)",
+          colTimestamp: "Thời điểm",
           colRecipient: "Người nhận",
           colEmailType: "Loại email",
           colDeliveryStatus: "Trạng thái",
@@ -1987,7 +1991,7 @@
           errHolidayDuplicate: "This date is already listed as a holiday.",
           noHolidays: "No holidays or unavailable dates configured.",
 
-          colTimestamp: "Timestamp (UTC+7)",
+          colTimestamp: "Timestamp",
           colRecipient: "Recipient",
           colEmailType: "Template Type",
           colDeliveryStatus: "Status",
@@ -2346,6 +2350,17 @@
       /* =======================================================================
          8. BOOKING SERVICE (UNIFIED 13-COLUMN + ONLINE REGISTRATION MODEL)
          ======================================================================= */
+      function trashDeadline(deletedAt) {
+        return Date.parse(deletedAt) + 7 * 86400000;
+      }
+
+      function trashDeadlineLabel(deletedAt) {
+        const deadline = trashDeadline(deletedAt);
+        if (!Number.isFinite(deadline)) return say("Chưa rõ hạn khôi phục", "Unknown restore deadline");
+        const vn = new Date(deadline + 7 * 3600000).toISOString();
+        return say("Khôi phục trước ", "Restore before ") + formatDisplayTimestamp(vn, AppState.lang);
+      }
+
       const BookingService = {
         getAll() {
           return StorageService.get("bookings", []).filter(b => !b.deletedAt).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
@@ -2354,7 +2369,8 @@
           return StorageService.get("bookings", []).flatMap(b => b.deletedAt ? [b] :
             (b.removedSlots || []).map(({key,interval,deletedAt}) => ({
               ...b, trashKey:key, deletedAt, statusBeforeTrash:b.status, visitDate:interval.date, intervals:[interval]
-            }))).sort((a,b) => b.deletedAt.localeCompare(a.deletedAt));
+            }))).filter(row => !(trashDeadline(row.deletedAt) <= Date.now()))
+              .sort((a,b) => b.deletedAt.localeCompare(a.deletedAt));
         },
         changeSlots(id, selected, restoreKey, actor) {
           const bookings = StorageService.get("bookings", []);
@@ -2793,13 +2809,13 @@
                 "Reference", "Source Type", "Status", "No. (Stt)", "Date", "Time Interval(s)",
                 "Organization / Visitor", "Visitor Count (Raw)", "Min Visitors", "Max Visitors",
                 "Language", "Visit Area", "Coordinator / Lead", "PIC", "Exhibition Guide",
-                "Info Source", "Media Link", "Notes", "Internal Notes", "Email", "Phone", "Created At (UTC+7)", I18N[lang].cancellationReasonLabel
+                "Info Source", "Media Link", "Notes", "Internal Notes", "Email", "Phone", "Created At", I18N[lang].cancellationReasonLabel
               ]
             : [
                 "Mã hồ sơ", "Nguồn", "Trạng thái", "Stt", "Ngày", "Giờ",
                 "Đoàn / đơn vị", "Số lượng", "SL tối thiểu", "SL tối đa",
                 "Ngôn ngữ", "Khu vực", "Đầu mối phối hợp / trưởng đoàn", "PIC", "Thuyết minh triển lãm",
-                "Nguồn thông tin", "Link hình ảnh, video", "Ghi chú", "Ghi chú nội bộ", "Email", "SĐT", "Thời điểm tạo (UTC+7)", I18N[lang].cancellationReasonLabel
+                "Nguồn thông tin", "Link hình ảnh, video", "Ghi chú", "Ghi chú nội bộ", "Email", "SĐT", "Thời điểm tạo", I18N[lang].cancellationReasonLabel
               ];
 
           const safeCell = (val) => {
@@ -3431,8 +3447,8 @@
             addressEn: "VNU-HCM Urban Area, Linh Xuan Ward, Ho Chi Minh City",
             contactEmail: "ptluyen.vih@vnuhcm.edu.vn",
             contactPhone: "0917.393.363",
-            hoursVi: "Thứ 2 – Thứ 6: 08:30 – 17:00 (UTC+7)",
-            hoursEn: "Mon – Fri: 08:30 – 17:00 (UTC+7)",
+            hoursVi: "Thứ 2 – Thứ 6: 08:30 – 17:00",
+            hoursEn: "Mon – Fri: 08:30 – 17:00",
             defaultSlotDuration: 60,
             defaultLanguage: "vi"
           };
@@ -3608,7 +3624,7 @@
                 <div><strong>${escapeHtml(tr.lblSubject)}:</strong> ${escapeHtml(emailRecord.subject || "")}</div>
                 <div><strong>${escapeHtml(tr.lblRef)}:</strong> <code>${escapeHtml(emailRecord.bookingReference || emailRecord.reference || "")}</code> • <strong>${escapeHtml(tr.colTimestamp)}:</strong> ${escapeHtml(formatDisplayTimestamp(emailRecord.sentAt || emailRecord.timestamp, AppState.lang))}</div>
               </div>
-              <div class="email-body">${escapeHtml(emailRecord.body || "")}</div>
+              <div class="email-body">${escapeHtml(withoutZoneLabel(emailRecord.body))}</div>
             </div>
           </div>
           <div class="modal-footer">
@@ -3709,12 +3725,12 @@
         if (!slots.length) return "";
         const first = slots[0], last = slots[slots.length - 1];
         const hours = slots.map(s => Number(s.startTime.slice(0, 2)));
-        if (slots.length === 1) return `${formatDisplayDate(first.date, AppState.lang)} · ${first.startTime}–${first.endTime}${first.endTime==="00:00"?" (+1)":""} UTC+7 · ${durationLabel()}`;
+        if (slots.length === 1) return `${formatDisplayDate(first.date, AppState.lang)} · ${first.startTime}–${first.endTime}${first.endTime==="00:00"?" (+1)":""} · ${durationLabel()}`;
         if (slots.length === 2 && hours[1] - hours[0] === 1) {
-          return `${formatDisplayDate(first.date, AppState.lang)} · ${first.startTime}–${last.endTime}${last.endTime==="00:00"?" (+1)":""} UTC+7 · ${say("120 phút (2 khung sát nhau)","120 min (2 consecutive slots)")}`;
+          return `${formatDisplayDate(first.date, AppState.lang)} · ${first.startTime}–${last.endTime}${last.endTime==="00:00"?" (+1)":""} · ${say("120 phút (2 khung sát nhau)","120 min (2 consecutive slots)")}`;
         }
         const times = slots.map(s => s.startTime + "–" + s.endTime + (s.endTime === "00:00" ? " (+1)" : "")).join(", ");
-        return `${formatDisplayDate(first.date, AppState.lang)} · ${times} UTC+7 · ${slots.length} ${say("khung giờ","slots")} (${slots.length * 60} ${say("phút","min")})`;
+        return `${formatDisplayDate(first.date, AppState.lang)} · ${times} · ${slots.length} ${say("khung giờ","slots")} (${slots.length * 60} ${say("phút","min")})`;
       }
       const approvalNotice = () => say("Chọn khung giờ để gửi yêu cầu. Lịch chỉ được xác nhận sau khi VIH duyệt.","Choosing time slot(s) submits a request. Your visit is confirmed only after VIH approval.");
       const VISITED_MEDIA = [
@@ -3807,7 +3823,7 @@
                   <label>${say("Email đăng ký","Registered email")}<input id="lookup-email" placeholder="name@example.com" required type="email" value="${esc(AppState.lookupEmail)}"></label></div>
                   <button class="pill-orange">${say("Tra cứu","Check status")}</button>
                 </form>
-                <div role="status" id="result">${result?`<div class="lookup-result"><div class="lookup-result-top"><span class="lookup-ref-code">${esc(result.reference)}</span>${renderStatusBadge(result.status)}</div><p class="lookup-meta">${dateLabel(result.visitDate)} · ${bookingTimeLabel(result)} UTC+7 · ${esc(result.visitorCount)} ${say("khách","visitors")}</p></div>`:result===null?`<div class="lookup-result is-miss">${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</div>`:""}</div>
+                <div role="status" id="result">${result?`<div class="lookup-result"><div class="lookup-result-top"><span class="lookup-ref-code">${esc(result.reference)}</span>${renderStatusBadge(result.status)}</div><p class="lookup-meta">${dateLabel(result.visitDate)} · ${bookingTimeLabel(result)} · ${esc(result.visitorCount)} ${say("khách","visitors")}</p></div>`:result===null?`<div class="lookup-result is-miss">${say("Không tìm thấy đăng ký. Kiểm tra lại mã và email.","No match. Check your reference and email.")}</div>`:""}</div>
               </div>
             </section>
           </main>
@@ -3917,7 +3933,7 @@
             <div class="ref-card">
               <span class="ref-label">${say("Mã đăng ký của bạn","Your booking reference")}</span>
               <strong id="reference">${esc(b.reference)}</strong>
-              <span class="ref-slot">${dateLabel(b.visitDate)} · ${bookingTimeLabel(b)} UTC+7</span>
+              <span class="ref-slot">${dateLabel(b.visitDate)} · ${bookingTimeLabel(b)}</span>
               <button type="button" class="copy-btn" id="copy-ref" data-ref="${esc(b.reference)}">${say("Sao chép mã","Copy reference")}</button>
             </div>
             <p>${say("Hãy lưu mã này. VIH sẽ gửi thư xác nhận qua email ngay sau khi duyệt.","Keep this reference. VIH will send a confirmation email after approval.")}</p>
@@ -4941,7 +4957,7 @@
                 const t = em.type || em.templateType || "";
                 const st = em.deliveryStatus || em.status || "";
                 const canRetry = ((st === "failed" && em.retryable) || st === "failed_quota" || st==="queued") && (t === "admin_new_booking" || t === "customer_booking_approved");
-                const cleanTs = formatDisplayTimestamp(em.lastAttempt || em.sentAt || em.timestamp, AppState.lang).replace(/\s*\(UTC\+7\)\s*$/i, "");
+                const cleanTs = formatDisplayTimestamp(em.lastAttempt || em.sentAt || em.timestamp, AppState.lang);
                 return `
                   <tr>
                     <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(cleanTs)}</td>
@@ -4988,8 +5004,8 @@
                   <div class="form-group full"><label class="form-label" for="set-person">${escapeHtml(tr.contactPerson)}</label><input id="set-person" name="contactPerson" type="text" class="form-control" value="${escapeHtml(s.contactPerson || "ThS. Phạm Thị Luyến")}" required /></div>
                   <div class="form-group"><label class="form-label" for="set-email">${escapeHtml(tr.contactEmail)}</label><input id="set-email" name="contactEmail" type="email" class="form-control" value="${escapeHtml(s.contactEmail)}" required /></div>
                   <div class="form-group"><label class="form-label" for="set-phone">${escapeHtml(tr.contactPhone)}</label><input id="set-phone" name="contactPhone" type="text" class="form-control" value="${escapeHtml(s.contactPhone)}" required /></div>
-                  <div class="form-group"><label class="form-label" for="set-hours-vi">${escapeHtml(tr.fieldHoursVi)}</label><input id="set-hours-vi" name="hoursVi" type="text" class="form-control" value="${escapeHtml(s.hoursVi)}" required /></div>
-                  <div class="form-group"><label class="form-label" for="set-hours-en">${escapeHtml(tr.fieldHoursEn)}</label><input id="set-hours-en" name="hoursEn" type="text" class="form-control" value="${escapeHtml(s.hoursEn)}" required /></div>
+                  <div class="form-group"><label class="form-label" for="set-hours-vi">${escapeHtml(tr.fieldHoursVi)}</label><input id="set-hours-vi" name="hoursVi" type="text" class="form-control" value="${escapeHtml(withoutZoneLabel(s.hoursVi))}" required /></div>
+                  <div class="form-group"><label class="form-label" for="set-hours-en">${escapeHtml(tr.fieldHoursEn)}</label><input id="set-hours-en" name="hoursEn" type="text" class="form-control" value="${escapeHtml(withoutZoneLabel(s.hoursEn))}" required /></div>
                   <div class="form-group"><label class="form-label" for="set-dur">${escapeHtml(tr.fieldDefaultDuration)}</label><input readonly id="set-dur" name="defaultSlotDuration" type="number" min="15" max="480" class="form-control" value="${escapeHtml(s.defaultSlotDuration)}" required /></div>
                   <div class="form-group"><label class="form-label" for="set-lang">${escapeHtml(tr.fieldDefaultLang)}</label><select id="set-lang" name="defaultLanguage" class="form-control"><option value="vi" ${s.defaultLanguage === "vi" ? "selected" : ""}>Tiếng Việt (VI)</option><option value="en" ${s.defaultLanguage === "en" ? "selected" : ""}>English (EN)</option></select></div>
                 </div>
@@ -5064,11 +5080,16 @@
         const tr = I18N[AppState.lang];
         const label = deleting ? tr.btnDeleteVisit : tr.restore;
         const prompt = deleting
-          ? say("Chuyển toàn bộ lịch này vào thùng rác? Bạn có thể khôi phục trong mục Quản lý đăng ký & đoàn.", "Move this entire booking to Trash? You can restore it under Bookings & Visits.")
+          ? say("Chuyển toàn bộ lịch này vào thùng rác? Bạn có thể khôi phục trong mục Quản lý đăng ký.", "Move this entire booking to Trash? You can restore it under Bookings & Visits.")
           : say("Khôi phục lịch về trạng thái trước khi xóa?", "Restore this booking to its previous status?");
         openConfirmModal({
           title: label, message: bookingSummary(b) + ". " + (b.trashKey ? say("Khôi phục khung giờ này?", "Restore this time slot?") : prompt), confirmLabel: label, danger: deleting, onCancel,
           onConfirm: () => {
+            if (!deleting && trashDeadline(b.deletedAt) <= Date.now()) {
+              showToast(say("Đã hết hạn khôi phục 7 ngày.", "The 7-day restore period has expired."), "error");
+              openBookingTrash();
+              return;
+            }
             const result = b.trashKey ? BookingService.changeSlots(b.id,[],b.trashKey,AppState.adminSession.name)
               : BookingService.setTrashed(b.id, deleting, AppState.adminSession.name);
             showToast(result.message || result.error, result.ok ? "success" : "error");
@@ -5085,10 +5106,12 @@
             <button type="button" class="btn btn-ghost" data-close-modal aria-label="${escapeHtml(tr.btnClose)}">×</button>
           </div>
           <div class="modal-body">
+            <p id="trash-retention" style="margin:0 0 12px;color:var(--text-secondary)">${say("Hồ sơ và khung giờ trong Thùng rác sẽ tự động bị xóa vĩnh viễn sau 7 ngày.", "Bookings and time slots in Trash are automatically deleted permanently after 7 days.")}</p>
             ${rows.length ? rows.map(b => `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border-light)">
               <div style="flex:1 1 280px;overflow-wrap:anywhere">
                 <strong>${b.trashKey ? say("Khung giờ • ","Time slot • ") : ""}${escapeHtml(bookingSummary(b))}</strong>
                 <div>${renderStatusBadge(b.statusBeforeTrash)} · ${say("Xóa lúc","Deleted")} ${escapeHtml(formatDisplayTimestamp(b.deletedAt, AppState.lang))}</div>
+                <div class="trash-deadline" style="color:#92400e;font-size:0.9rem;margin-top:4px">${escapeHtml(trashDeadlineLabel(b.deletedAt))}</div>
                 ${renderCancellationNote(b)}
               </div>
               <button type="button" class="btn btn-secondary btn-sm" data-restore-booking="${escapeHtml(b.trashKey || b.id)}">${escapeHtml(tr.restore)}</button>

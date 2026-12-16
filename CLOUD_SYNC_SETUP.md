@@ -2,6 +2,12 @@
 
 Hai trang HTML trỏ tới cùng Web App qua `CLOUD_SYNC_API_URL`. Không cần thiết lập trên từng trình duyệt. Chỉ dùng đường dẫn HTTPS chính thức của VIH. Khi nhận được mã hồ sơ, khách có thể tra cứu trên máy khác bằng mã và email.
 
+## Thùng rác tự dọn sau 7 ngày
+
+Mỗi hồ sơ và từng khung giờ đã xóa có hạn khôi phục riêng là 168 giờ kể từ lúc xóa. Quy định áp dụng cả với mục đã có trong Thùng rác. Hồ sơ chỉ lưu trữ hoặc hủy không bị xóa. Nhật ký hoạt động, lịch sử và email được giữ riêng.
+
+Sau khi cập nhật `backend/Code.gs`, chạy `installVIHQueue` một lần nếu chưa có trình kích hoạt `processVIHQueue`. Trình kích hoạt này kiểm tra Thùng rác mỗi 30 phút ngay cả khi không ai mở trang. Khi quản trị viên đăng nhập, đồng bộ hoặc lưu, hệ thống cũng dọn các mục hết hạn. Triển khai phiên bản Web App mới với URL hiện tại.
+
 ## Email tự động qua Google Apps Script (`MailApp.sendEmail`)
 
 1. **Có đăng ký mới lưu thành công vào Google Sheets** → tự động gửi thông báo tới email quản trị lưu trong Script Property `VIH_ADMIN_NOTIFY_EMAIL` (VD: `nshkiet.vih@vnuhcm.edu.vn`) kèm nút **XEM VÀ PHÊ DUYỆT ĐĂNG KÝ**. Khách **không** nhận email xác nhận trước khi được duyệt.

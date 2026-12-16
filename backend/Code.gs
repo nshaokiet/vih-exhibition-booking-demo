@@ -499,13 +499,40 @@ function drain_(sheet,data,rev,props,manualId) {
   flush();
   return rev;
 }
+// Call only while holding the script lock. A cleanup invalidates older admin snapshots.
+function readAndCleanTrash_(sheet, now = Date.now()) {
+  const {data,rev} = read_(sheet);
+  const cutoff = now - 7 * 86400000;
+  const expired = value => typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    Date.parse(value) <= cutoff;
+  let changed = false;
+  data.bookings = data.bookings.filter(b => {
+    if (b.status === 'archived' && expired(b.deletedAt)) {
+      changed = true;
+      return false;
+    }
+    if (Array.isArray(b.removedSlots)) {
+      const kept = b.removedSlots.filter(slot => !expired(slot.deletedAt));
+      if (kept.length !== b.removedSlots.length) {
+        b.removedSlots = kept;
+        changed = true;
+      }
+    }
+    return true;
+  });
+  if (!changed) return {data,rev};
+  save_(sheet,data,rev+1);
+  return {data,rev:rev+1};
+}
+
 function processVIHQueue(){
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(5000)) return;
   try {
     const props=PropertiesService.getScriptProperties();
     const sheet=SpreadsheetApp.openById(props.getProperty('VIH_SHEET')).getSheetByName('Bookings_Readable');
-    const {data,rev}=read_(sheet);
+    const {data,rev}=readAndCleanTrash_(sheet);
     drain_(sheet,data,rev,props);
   } finally {lock.releaseLock();}
 }
@@ -773,7 +800,7 @@ function doPost(e) {
     }
     if(!lock.tryLock(15000)) return reply_({error:'busy'});
     const sheet=SpreadsheetApp.openById(props.getProperty('VIH_SHEET')).getSheetByName('Bookings_Readable');
-    const {rev,data}=read_(sheet);
+    const {rev,data}=['login','admin','save'].includes(q.action) ? readAndCleanTrash_(sheet) : read_(sheet);
     switch(q.action) {
       case 'calendar': return reply_(q.rev===rev?{rev}:Object.assign({rev},calendar_(data)));
       case 'register': {
@@ -808,11 +835,26 @@ function doPost(e) {
         // Detect online bookings transitioning strictly Pending -> Approved (never imported records)
         const prevById=Object.create(null);
         data.bookings.forEach(function(b){prevById[b.id]=b;});
+        // Retention starts on the server even if an administrator's clock is wrong.
+        const trashTime=localTime_(Date.now());
+        let reloadTrash=false;
+        function stampTrash(item, previous) {
+          const stamp=previous || trashTime;
+          if (item.deletedAt !== stamp) {
+            item.deletedAt=stamp;
+            reloadTrash=true;
+          }
+        }
         for (const b of next.bookings) {
           const old = prevById[b.id];
           if (b.deletedAt && (b.status !== 'archived' || !old ||
               b.statusBeforeTrash !== (old.deletedAt ? old.statusBeforeTrash : old.status))) return reply_({error:'invalid'});
           if (old && old.deletedAt && !b.deletedAt && b.status !== old.statusBeforeTrash) return reply_({error:'invalid'});
+          if (b.deletedAt) stampTrash(b,old.deletedAt);
+          if (b.removedSlots?.length) {
+            const prior=new Map((old?.removedSlots || []).map(s=>[s.key,s.deletedAt]));
+            for (const slot of b.removedSlots) stampTrash(slot,prior.get(slot.key));
+          }
         }
         // Keep legacy cancellations readable without requiring a retroactive note.
         if (next.bookings.some(b => b.status === 'cancelled' &&
@@ -831,7 +873,7 @@ function doPost(e) {
         save_(sheet,next,version);
         try {version=drain_(sheet,next,version,props);} catch (_) {return reply_({rev:version,reload:true});}
         cache.put('revision-'+q.token,String(version),3600);
-        return reply_({rev:version,emails:next.emails,emailQuota:safeEmailQuota_()});
+        return reply_({rev:version,emails:next.emails,emailQuota:safeEmailQuota_(),reload:reloadTrash});
       }
       case 'retry_email': {
         const log=data.emails.find(e=>e.id===q.emailId);

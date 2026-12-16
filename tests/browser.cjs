@@ -93,6 +93,7 @@ async function visit(p,group){
  assert.equal(state().bookings.find(b=>b.reference===ref).status,'pending');
  await shot(p,name+'-receipt');
  await p.click('#track');await p.waitForSelector('#result .badge-pending');
+ assert(!/UTC\s*\+7/i.test(await p.innerText('body')));
  assert((await p.innerText('#result')).includes(ref));
  await p.click('#again');await p.waitForSelector('#day');
  console.log('PASS '+name+': navigation, assets, map zoom, titles, 3 steps, validation, back, escaping, duplicate, reference, lookup');
@@ -104,8 +105,12 @@ async function admin(){
  const tab=async id=>{
    await p.locator('[data-admin-tab="'+id+'"]:visible').first().click();
    assert(!(await p.innerText('body')).includes('undefined'),id+' missing translation');
+   assert(!/UTC\s*\+7/i.test(await p.innerText('body')),id+' shows timezone label');
  };
  await tab('emails');assert((await p.innerText('body')).includes('MailApp'));
+ await p.locator('[data-preview-email]:enabled').first().click();
+ assert(!/UTC\s*\+7/i.test(await p.innerText('#modal-root')));
+ await p.click('#modal-root [data-close-modal]');
  await shot(p,'emails');await tab('calendar');
  for(const key of ['week','daily','upcoming','history','month'])await p.click('[data-adm-cal-view="'+key+'"]');
  // Slot controls no longer have their own sidebar entry.
@@ -141,6 +146,7 @@ async function admin(){
  assert.equal(imported.length,2);assert(imported.every(b=>b.pic&&b.exhibitionGuide));
  await tab('bookings');const csv=(await download('#btn-export-csv')).toString();
  assert(csv.includes("'=Demo") && csv.includes('Synthetic'));
+ assert(!csv.includes('UTC+7'));
  await p.locator('[data-open-booking="'+imported[0].id+'"]').first().click();
  assert.equal(await p.locator('#bk-act-edit-count').count(),0);
  await p.click('#bk-act-edit-full');
@@ -184,6 +190,9 @@ async function admin(){
  assert.equal(partial.cancellationReason,note);
  assert.equal(partial.organizationName,cancelled.organizationName);
  await tab('bookings');await p.click('#btn-booking-trash');
+ assert.match(await p.innerText('#trash-retention'),/7 ngày/);
+ assert.match(await p.innerText('.trash-deadline'),/Khôi phục trước .*\d\d:\d\d$/);
+ assert(!(await p.innerText('#modal-root')).includes('UTC+7'));
  await p.click('[data-restore-booking="'+partial.removedSlots[0].key+'"]');
  await p.click('#confirm-ok-btn');await committed();
  await openCancelled();await p.click('#bk-act-delete');

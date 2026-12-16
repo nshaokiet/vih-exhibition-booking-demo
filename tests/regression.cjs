@@ -177,3 +177,30 @@ assert.equal(sentEmails.length,mailCount);
 assert(trashVisit().ok);assert(sendMulti([15]).ok);
 assert.equal(restoreVisit().error,'slot');assert.equal(lookupVisit(),null);
 console.log('PASS trash hides lookup, releases hours, avoids duplicate email and blocks overlapping restores');
+// A slot has its own deadline, independent of the booking's status or last edit.
+const now=Date.parse('2027-01-01T09:00:00+07:00');
+const deadline=now-7*86400000;
+const oldStamp=ctx.localTime_(deadline), freshStamp=ctx.localTime_(deadline+1000);
+const fixture=state();
+fixture.bookings=[
+ {id:'expired',status:'archived',deletedAt:oldStamp},
+ {id:'fresh',status:'archived',deletedAt:freshStamp},
+ {id:'archive',status:'archived',updatedAt:oldStamp},
+ {id:'cancel',status:'cancelled',updatedAt:oldStamp},
+ {id:'invalid',status:'archived',deletedAt:'unknown'},
+ {id:'active',status:'approved',removedSlots:[{deletedAt:oldStamp},{deletedAt:freshStamp}]}
+];
+ctx.save_(sheet,fixture,100);
+assert.equal(ctx.readAndCleanTrash_(sheet,now-1).rev,100);
+assert.equal(ctx.readAndCleanTrash_(sheet,now).rev,101);
+assert.equal(ctx.readAndCleanTrash_(sheet,now).rev,101);
+assert.equal(state().bookings.map(b=>b.id).join(),'fresh,archive,cancel,invalid,active');
+assert.equal(state().bookings.at(-1).removedSlots.length,1);
+assert.equal(state().bookings.at(-1).removedSlots[0].deletedAt,freshStamp);
+const trashSnapshot=ctx.read_(sheet);
+trashSnapshot.data.bookings[0].deletedAt=ctx.localTime_(Date.now()-8*86400000);
+ctx.save_(sheet,trashSnapshot.data,101);
+ctx.processVIHQueue();
+assert(!state().bookings.some(b=>b.id==='fresh'));
+assert.equal(post({action:'save',token:admin.token,rev:101,data:trashSnapshot.data}).error,'conflict');
+console.log('PASS seven-day trash expiry, scheduled cleanup and stale restore protection');
