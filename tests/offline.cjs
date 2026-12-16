@@ -23,7 +23,9 @@ const ctx=vm.createContext({
 });
 vm.runInContext(fs.readFileSync("backend/Code.gs","utf8"),ctx);
 Object.assign(props,{VIH_SHEET:'mock',VIH_ADMIN_KEY:crypto.randomUUID(),VIH_ADMIN_NOTIFY_EMAIL:'admin@example.org'});
-const day=ctx.localTime_(Date.now()+86400000).slice(0,10);
+// Start on a future Monday in Vietnam, regardless of the test runner's timezone.
+const today=ctx.localTime_(Date.now()).slice(0,10);
+const day=new Date(Date.parse(today)+(7-(new Date(today).getUTCDay()+6)%7)*86400000).toISOString().slice(0,10);
 ctx.save_(sheet,{settings:{},slots:[{id:'future',date:day,startTime:'08:30',endTime:'10:00',status:'open'}],bookings:[],history:[],activity_logs:[],holidays:[],emails:[]},1);
 assert.equal(props.VIH_ADMIN_NOTIFY_EMAIL,'admin@example.org');
 const post=body=>ctx.doPost({postData:{contents:JSON.stringify(body)}});
@@ -100,7 +102,8 @@ async function device(path){
  // 3. English booking + approval -> English confirmation email
  const pEn=await device("index.html");
  pEn.api.getState().lang='en';
- const dEn={visitorType:'individual',selectedSlotId:slot.id,selectedDate:slot.date,fullName:'Dr. Jane Doe',
+ const hourId=h=>p.api.CalendarService.slotsFor(day)[h].id;
+ const dEn={visitorType:'individual',selectedSlotId:hourId(10),selectedDate:slot.date,fullName:'Dr. Jane Doe',
    email:'jane.doe@example.edu',phone:'+84909998888',visitorCount:4,visitorLanguage:'EN',notes:'English tour'};
  const rEn=await pEn.api.register(dEn);
  assert(rEn.ok);
@@ -129,7 +132,7 @@ async function device(path){
  console.log("PASS historical imported record never triggers automatic emails");
 
  mailQuota=0;
- const pending=await p.api.register({...d,email:'quota@example.org'});
+ const pending=await p.api.register({...d,selectedSlotId:hourId(11),email:'quota@example.org'});
  assert(pending.ok);await a.api.refresh(true);
  assert(a.api.BookingService.approveBooking(pending.booking.id,'VIH','vi').ok);await tick();
  const queued=()=>ctx.read_(sheet).data.emails.filter(e=>e.deliveryStatus==='queued');
@@ -138,14 +141,14 @@ async function device(path){
  assert.equal(queued().length,1);
  mailQuota=20;ctx.processVIHQueue();ctx.processVIHQueue();assert.equal(sentEmails.length,6);
  forceMailError='ambiguous';
- assert((await p.api.register({...d,email:'uncertain@example.org'})).ok);
+ assert((await p.api.register({...d,selectedSlotId:hourId(12),email:'uncertain@example.org'})).ok);
  forceMailError=null;ctx.processVIHQueue();assert.equal(sentEmails.length,6);
  const uncertain=ctx.read_(sheet).data.emails.find(e=>e.status==='uncertain');
  assert(uncertain && !(await a.api.retryEmail(uncertain.id)).ok);
  const triggers=[];
  ctx.ScriptApp={getProjectTriggers:()=>triggers, newTrigger:n=>({timeBased(){return this},everyMinutes(m){assert.equal(m,30);return this},create(){triggers.push({getHandlerFunction:()=>n})}})};
  ctx.installVIHQueue();ctx.installVIHQueue();assert.equal(triggers.length,1);
- mailQuota=0;const cancel=await p.api.register({...d,email:'cancel@example.org'});await a.api.refresh(true);
+ mailQuota=0;const cancel=await p.api.register({...d,selectedSlotId:hourId(13),email:'cancel@example.org'});await a.api.refresh(true);
  assert(a.api.BookingService.approveBooking(cancel.booking.id,'VIH','vi').ok);await tick();
  assert(a.api.BookingService.cancelBooking(cancel.booking.id,'VIH','reason','vi').ok);await tick();
  mailQuota=20;ctx.processVIHQueue();assert(!sentEmails.some(m=>m.to==='cancel@example.org'));

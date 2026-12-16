@@ -828,6 +828,8 @@
     .visit .times button.is-dimmed:hover:not(:disabled){opacity:.75;transform:none;box-shadow:none;background:#f2f2f6;border-color:#c9c9d2;color:var(--ink)}
     .visit .times button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 18px rgba(0,80,160,.26);animation:bkPop .26s cubic-bezier(.22,1,.36,1)}
     .visit .times :disabled{background:#f2f2f5;border-color:#e5e5ea;color:#8e8e93;text-decoration:line-through;opacity:1;transform:none;box-shadow:none}
+    .visit .times button.booked{color:var(--muted);text-decoration:none}
+    .visit .times button.booked small{display:block;font-size:11px;font-weight:500}
 
     .visit .empty-slots{text-align:center;padding:30px 20px;border-radius:22px;background:var(--surface);border:1px dashed #c8d3e0;animation:bkFadeSlide .28s ease both}
     .visit .empty-slots p{margin:8px auto 16px;max-width:44ch;font-size:15px}
@@ -1111,10 +1113,18 @@
         defaultSlotDuration:60
       };
       // Virtual hours. Only manual exceptions are saved, never a generated calendar.
+      function isWeekend_(date) {
+        const day = new Date(date + 'T00:00:00Z').getUTCDay();
+        return day === 0 || day === 6;
+      }
+      function weekdayOnOrAfter(date) {
+        while (isWeekend_(date)) date=addDaysYMD(date,1);
+        return date;
+      }
       function hoursFor_(date,stored){
         if(date>'9999-12-30'||!/^\d{4}-\d\d-\d\d$/.test(date)) return [];
         const ms=Date.parse(date+"T00:00:00Z");
-        if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date) return [];
+        if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date||isWeekend_(date)) return [];
         const next=new Date(ms+86400000).toISOString().slice(0,10);
         const rows=stored.filter(s=>s.date===date);
         const clock=h=>String(h%24).padStart(2,"0")+":00";
@@ -1123,7 +1133,7 @@
           const override=rows.find(s=>s.id===id);
           const closed=rows.some(s=>s.status==="closed" && s.startTime<(h===23?"24:00":endTime)
             && startTime<(s.endTime==="00:00"?"24:00":s.endTime));
-          return {id,date,startTime,endTime,endDate:h===23?next:date,duration:60,
+          return {id,date,startTime,endTime,endDate:h===23?next:date,duration:60,booked:!!override?.booked,
             status:override?override.status:closed?"closed":"open"};
         });
       }
@@ -1416,7 +1426,7 @@
           valPhone: "Số điện thoại không hợp lệ (cần 8–15 chữ số).",
           valVisitorInt: "Số lượng khách phải là số nguyên lớn hơn hoặc bằng 1.",
           valSelectDateSlot: "Vui lòng chọn ngày và khung giờ còn trống trước khi tiếp tục.",
-          valSlotUnavailable: "Khung giờ đã qua hoặc đã đóng. Hãy chọn giờ khác.",
+          valSlotUnavailable: "Khung giờ đã có người đặt, đã qua hoặc đã đóng. Vui lòng chọn giờ khác từ thứ Hai đến thứ Sáu.",
           status: {
             pending: "Chờ phê duyệt",
             approved: "Đã xác nhận",
@@ -1717,7 +1727,7 @@
           valPhone: "Please enter a valid phone number (8–15 digits).",
           valVisitorInt: "Visitor count must be a whole number of at least 1.",
           valSelectDateSlot: "Please select an available date and time slot before continuing.",
-          valSlotUnavailable: "This time has passed or is closed. Choose another time.",
+          valSlotUnavailable: "This time is booked, closed or in the past. Choose another time Monday through Friday.",
           status: {
             pending: "Pending Approval",
             approved: "Approved",
@@ -2082,13 +2092,18 @@
         if (pending || AppState.isSubmitting || (!force && (reading || editing() || document.hidden))) return {ok:false};
         const id = ++generation;
         reading = true;
-        const result = await request(token?"admin":"calendar",{rev:revision,token});
+        const result = await request(token?"admin":"calendar",{rev:token || dataset.bookingPolicy ? revision : 0,token});
         reading = false;
         if (id!==generation || pending || AppState.isSubmitting || (!force && editing())) return {ok:false};
         if (result.unauthorized && token) { signOut(); return result; }
-        if (result.ok && result.rev!==revision) {
-          dataset = token ? result.data : {settings:result.settings,slots:result.slots,holidays:result.holidays,visitedOrgs:Array.isArray(result.visitedOrgs)?result.visitedOrgs:null};
+        if (result.ok && (result.rev!==revision || (!token && result.bookingPolicy && !dataset.bookingPolicy))) {
+          dataset = token ? result.data : {bookingPolicy:result.bookingPolicy,settings:result.settings,slots:result.slots,holidays:result.holidays,visitedOrgs:Array.isArray(result.visitedOrgs)?result.visitedOrgs:null};
           revision = result.rev;
+          if (!token && AppState.bookingStep===1 && getSelectedSlots(AppState.draft).some(s=>!Availability.computeSlotStats(s).bookable)) {
+            AppState.draft.selectedSlotIds=[];
+            AppState.draft.selectedSlotId="";
+            AppState.draftErrors={_general:I18N[AppState.lang].valSlotUnavailable};
+          }
           if (typeof result.emailQuota === "number") syncState.emailQuota = result.emailQuota;
           render();
         } else if (result.ok && typeof result.emailQuota === "number" && syncState.emailQuota!==result.emailQuota) {
@@ -2111,7 +2126,7 @@
         } else {
           if(res.unauthorized) signOut();
           else {revision=0; closeModal(); await refresh(true);}
-          showToast(res.error==="conflict" ?
+          showToast(res.error==="slot" ? I18N[AppState.lang].valSlotUnavailable : res.error==="conflict" ?
             say("Thiết bị khác đã cập nhật. Vui lòng kiểm tra và thao tác lại.","Newer data found. Review and retry.") :
             say("Chưa xác nhận lưu. Hãy đồng bộ lại để kiểm tra.","Save unconfirmed. Refresh to verify."),"error");
         }
@@ -2179,9 +2194,38 @@
       /* =======================================================================
          ======================================================================= */
       const Availability = {
+        // Use the same hourly boundaries for imported and manually entered visits.
+        reservedHours(bookings) {
+          const taken=new Set();
+          for(const b of bookings){
+            if(["archived","cancelled","rejected"].includes(b.status)) continue;
+            for(const id of this.intervalHours(getBookingIntervals(b))) taken.add(id);
+          }
+          return taken;
+        },
+        intervalHours(intervals) {
+          const ids=new Set();
+          for(const i of intervals){
+            const end=i.endTime==="00:00"?1440:timeToMinutes(i.endTime);
+            for(let h=Math.floor(timeToMinutes(i.startTime)/60);h*60<end && h<24;h++){
+              ids.add("hr_"+i.date+"_"+pad2(h));
+            }
+          }
+          return ids;
+        },
+        scheduleError(date,intervals,taken) {
+          if(date<getTodayVN())return "";
+          if(isWeekend_(date))return say("Chỉ nhận lịch từ thứ Hai đến thứ Sáu.","Only weekdays are available.");
+          for(const id of this.intervalHours(intervals)){
+            if(taken.has(id))return say("Khung giờ đã được đặt","Time already booked")+" ("+id.slice(-2)+":00).";
+          }
+          return "";
+        },
         computeSlotStats(slot, allBookings, holidayMap) {
           const bookings = allBookings || StorageService.get("bookings", []);
-          const slotBookings = bookings.filter((b) => b.visitDate===slot.date && b.startTime===slot.startTime && b.sourceType!=="imported");
+          const slotBookings = bookings.filter(b => b.visitDate===slot.date && getBookingIntervals(b).some(i =>
+            i.date===slot.date && i.startTime < (slot.endTime==="00:00"?"24:00":slot.endTime) &&
+            slot.startTime < (i.endTime==="00:00"?"24:00":i.endTime)));
           let approvedVisitors = 0;
           let pendingVisitors = 0;
           let approvedBookingCount = 0;
@@ -2194,7 +2238,7 @@
               approvedVisitors += infoCount;
               approvedBookingCount++;
               activeBookingCount++;
-            } else if (b.status === "pending") {
+            } else if (b.status === "pending" || b.status === "imported_unverified") {
               pendingVisitors += infoCount;
               pendingBookingCount++;
               activeBookingCount++;
@@ -2207,7 +2251,8 @@
           let availability = "available";
           if (isPast) availability = "past";
           else if (holiday) availability = "holiday";
-          else if (slot.status === "closed") availability = "closed";
+          else if (slot.booked || activeBookingCount) availability = "booked";
+          else if (isWeekend_(slot.date) || slot.status === "closed") availability = "closed";
 
           const bookable = availability === "available";
 
@@ -2306,14 +2351,22 @@
           const now = getNowISO_VN();
           const bookings = StorageService.get("bookings", []);
 
+          const current=bookings.find(b=>b.id===payload.id);
+          const moved=!current || current.visitDate!==dateYMD ||
+            JSON.stringify(getBookingIntervals(current).map(i=>[i.startTime,i.endTime]))!==JSON.stringify(parsedIntervals.map(i=>[i.startTime,i.endTime]));
+          if(moved && !["archived","cancelled","rejected"].includes(current?.status)){
+            const taken=Availability.reservedHours(bookings.filter(b=>b.id!==payload.id));
+            const error=Availability.scheduleError(dateYMD,parsedIntervals,taken);
+            if(error)return {ok:false,error};
+          }
           if (payload.id) {
             const idx = bookings.findIndex((b) => b.id === payload.id);
             if (idx === -1) return { ok: false, error: "Record not found." };
             const prev = bookings[idx];
-            const moved=prev.visitDate!==dateYMD || JSON.stringify(getBookingIntervals(prev).map(i=>[i.startTime,i.endTime]))!==JSON.stringify(parsedIntervals.map(i=>[i.startTime,i.endTime]));
             const updated = {
               ...prev,
               slotId:moved?null:prev.slotId,
+              slotIds:moved?[]:prev.slotIds,
               sourceStt: String(payload.sourceStt || prev.sourceStt || "").trim(),
               organizationName: orgName,
               fullName: prev.visitorType === "individual" ? orgName : (String(payload.coordinatorLead || "").trim() || prev.fullName || orgName),
@@ -2518,6 +2571,7 @@
 
           const prevSchedule = `${formatDisplayDate(booking.visitDate, booking.language || lang)} ${booking.startTime}–${booking.endTime}`;
           booking.slotId = targetSlot.id;
+          booking.slotIds = [targetSlot.id];
           booking.visitDate = targetSlot.date;
           booking.startTime = targetSlot.startTime;
           booking.endTime = targetSlot.endTime;
@@ -3037,9 +3091,9 @@
             };
           }
 
-          const existingFingerprints = new Set(
-            BookingService.getAll().map((b) => b.sourceRecordId).filter(Boolean)
-          );
+          const existingBookings = BookingService.getAll();
+          const existingFingerprints = new Set(existingBookings.map(b=>b.sourceRecordId).filter(Boolean));
+          const taken=Availability.reservedHours(existingBookings);
           const batchFingerprints = new Set();
           const parsedRows = [];
           let validRecords = 0, totalIntervals = 0, duplicates = 0, errors = 0;
@@ -3070,15 +3124,21 @@
             const mediaLink = mediaHref || (sanitizeHttpUrl(mediaText) ? mediaText : mediaText);
 
             const fingerprint = computeSourceRecordFingerprint(dateYMD, orgName, intervals, sttRaw);
+            const duplicate=existingFingerprints.has(fingerprint) || batchFingerprints.has(fingerprint);
+            if(!rowErrors.length && !duplicate){
+              const error=Availability.scheduleError(dateYMD,intervals,taken);
+              if(error)rowErrors.push(error);
+            }
             let rowStatus = "new";
             if (rowErrors.length > 0) {
               rowStatus = "error";
               errors++;
-            } else if (existingFingerprints.has(fingerprint) || batchFingerprints.has(fingerprint)) {
+            } else if (duplicate) {
               rowStatus = "duplicate";
               duplicates++;
             } else {
               batchFingerprints.add(fingerprint);
+              for(const id of Availability.intervalHours(intervals))taken.add(id);
               validRecords++;
               totalIntervals += intervals.length;
             }
@@ -3214,8 +3274,8 @@
          * Downloads a strictly synthetic (anonymized) 13-column CSV template so evaluators can test import safely
          */
         downloadSyntheticTemplateCSV() {
-          const d1 = addDaysYMD(getTodayVN(), 2);
-          const d2 = addDaysYMD(getTodayVN(), 3);
+          const d1 = weekdayOnOrAfter(addDaysYMD(getTodayVN(), 2));
+          const d2 = weekdayOnOrAfter(addDaysYMD(d1, 1));
           const lines = [
             "Stt,Ngày,Giờ,Đoàn / đơn vị,Số lượng,Ngôn ngữ,Khu vực,Đầu mối phối hợp / trưởng đoàn,PIC,Thuyết minh triển lãm,Nguồn thông tin,Link hình ảnh, video,Ghi chú",
             `1,${d1},09h00–10h00,Đoàn Mẫu Tổng Hợp A (Synthetic),150-200,Tiếng Việt,Khu vực triển lãm,Đơn vị phối hợp mẫu,Điều phối viên Demo 1,Nhóm thuyết minh Demo,Mẫu kiểm thử nội bộ,,Minh họa khoảng số lượng`,
@@ -3456,6 +3516,7 @@
         }
         const admMap = {
           available: { cls: "badge-approved", text: tr.slotStatusAvailable },
+          booked: { cls: "badge-pending", text: say("Đã đặt","Booked") },
           closed: { cls: "badge-cancelled", text: tr.adminSlotStatusClosed },
           past: { cls: "badge-cancelled", text: tr.adminSlotStatusPast },
           holiday: { cls: "badge-cancelled", text: tr.adminSlotStatusHoliday },
@@ -3682,6 +3743,44 @@
         const mo=AppState.lang==="vi"?("Th"+(dt.getUTCMonth()+1)):mEn[dt.getUTCMonth()];
         return {wk,dd,mo};
       }
+      function renderDayStrip(day,today) {
+        const days=[];
+        let date=weekdayOnOrAfter(today);
+        if(day>addDaysYMD(date,7)) date=weekdayOnOrAfter(day);
+        while(days.length<6 && date<="9999-12-30"){
+          days.push(date);
+          if(date==="9999-12-30")break;
+          date=weekdayOnOrAfter(addDaysYMD(date,1));
+        }
+        return days.map(ymd=>{
+          const isToday=ymd===today, c=formatChipDay(ymd,isToday);
+          return `<button type="button" class="day-chip ${isToday?"is-today":""}" data-quick-day="${ymd}" aria-pressed="${day===ymd}"><span class="dc-wk">${esc(c.wk)}</span><span class="dc-num">${esc(c.dd)}</span><span class="dc-mo">${esc(c.mo)}</span></button>`;
+        }).join("");
+      }
+      function visibleVisitSlots(day) {
+        return CalendarService.slotsFor(day).filter(s=>s.startTime>="08:00"&&s.startTime<="17:00"&&!isSlotInPast(day,s.startTime));
+      }
+      function renderVisitSlots(day,selectedIds) {
+        if(isWeekend_(day)) return `<div class="holiday-banner" role="status">${say("Chỉ nhận đăng ký từ thứ Hai đến thứ Sáu. Vui lòng chọn ngày khác.","Visits are available Monday through Friday. Please choose a weekday.")}</div>`;
+        const closed=CalendarService.getHolidayByDate(day);
+        const upcomingSlots=visibleVisitSlots(day);
+        const nextDay=weekdayOnOrAfter(addDaysYMD(getTodayVN(),1));
+        const renderSlotBtn=(s,idx)=>{
+          const open=revision && Availability.computeSlotStats(s).bookable;
+          const isSel=open && selectedIds.includes(s.id);
+          const stateCls=open&&selectedIds.length&&!isSel?(canAddSlotId(selectedIds,s.id)?"is-compatible":"is-dimmed"):"";
+          return `<button type="button" class="${s.booked?"booked":stateCls}" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!open?"disabled":""} aria-pressed="${isSel}">${timeLabel(s)}${s.booked?`<small>${say("Đã đặt","Booked")}</small>`:""}</button>`;
+        };
+        return `${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
+              ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
+              ${upcomingSlots.length?`<div class="period-card">
+                <div class="times">${upcomingSlots.map(renderSlotBtn).join("")}</div>
+              </div>`:`<div class="empty-slots">
+                <strong>${say("Các khung giờ hôm nay đã trôi qua","All time slots for today have passed")}</strong>
+                <p>${say("Vui lòng chọn ngày làm việc tiếp theo hoặc một ngày khác.","Choose the next weekday or another date.")}</p>
+                <button type="button" class="pill" data-quick-day="${nextDay}">${say("Xem ngày làm việc tiếp theo →","View next weekday →")}</button>
+              </div>`}`;
+      }
       function bookingView(){
         const a=AppState,d=a.draft,n=a.bookingStep,group=d.visitorType==="group";
         const selectedSlots=getSelectedSlots(d);
@@ -3710,45 +3809,19 @@
         let view="";
         if(n===1){
           const today=getTodayVN();
-          const day=d.selectedDate||today;
-          const allSlots=CalendarService.slotsFor(day);
-          const upcomingSlots=allSlots.filter(s=>s.startTime>="08:00"&&s.startTime<="17:00"&&!isSlotInPast(day,s.startTime));
-          const closed=CalendarService.getHolidayByDate(day);
-          const isOpenSlot=s=>revision&&!closed&&s.status==="open";
-          const renderSlotBtn=(s,idx)=>{
-            const isSel=selectedIds.includes(s.id);
-            const open=isOpenSlot(s);
-            const stateCls=open&&selectedIds.length&&!isSel?(canAddSlotId(selectedIds,s.id)?"is-compatible":"is-dimmed"):"";
-            return `<button type="button" class="${stateCls}" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!open?"disabled":""} aria-pressed="${isSel}">${timeLabel(s)}</button>`;
-          };
-          const stripStart=(day>=today&&day<=addDaysYMD(today,5))?today:day;
-          const stripDays=Array.from({length:6},(_,i)=>addDaysYMD(stripStart,i));
-          const tomorrow=addDaysYMD(today,1);
+          const day=d.selectedDate||weekdayOnOrAfter(today);
           view=`<div class="date-panel">
               <div class="date-panel-top">
                 <span class="date-panel-title">${say("1. Chọn ngày tham quan","1. Choose a date")}</span>
               </div>
               <div class="day-strip-row">
                 <div class="day-strip" id="day-strip" role="group" aria-label="${say("Chọn nhanh ngày","Quick date selection")}">
-                  ${stripDays.map(ymd=>{
-                    const isToday=ymd===today, c=formatChipDay(ymd,isToday);
-                    return `<button type="button" class="day-chip ${isToday?"is-today":""}" data-quick-day="${ymd}" aria-pressed="${day===ymd}"><span class="dc-wk">${esc(c.wk)}</span><span class="dc-num">${esc(c.dd)}</span><span class="dc-mo">${esc(c.mo)}</span></button>`;
-                  }).join("")}
+                  ${renderDayStrip(day,today)}
                 </div>
                 <label class="day-other"><span>${say("Ngày khác","Other date")}</span><input type="date" min="${today}" max="9999-12-30" value="${esc(day)}" id="day" aria-label="${say("Ngày tham quan","Visit date")}"></label>
               </div>
             </div>
-            <div id="slots-panel">
-              ${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}
-              ${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}
-              ${upcomingSlots.length?`<div class="period-card">
-                <div class="times">${upcomingSlots.map(renderSlotBtn).join("")}</div>
-              </div>`:`<div class="empty-slots">
-                <strong>${say("Các khung giờ hôm nay đã trôi qua","All time slots for today have passed")}</strong>
-                <p>${say("Bạn có thể chọn ngày mai hoặc một ngày khác để tiếp tục đặt lịch tham quan.","Choose tomorrow or another upcoming date to book your visit.")}</p>
-                <button type="button" class="pill" data-quick-day="${tomorrow}">${say("Xem lịch ngày mai →","View tomorrow's slots →")}</button>
-              </div>`}
-            </div>
+            <div id="slots-panel">${renderVisitSlots(day,selectedIds)}</div>
             <div class="selected-bar ${summary?"has-slot":""}" id="summary-bar">
               <div class="selected-bar-left"><span class="open-dot ${summary?"":"is-off"}" aria-hidden="true"></span><strong id="summary" aria-live="polite">${summary||say("Chọn một khung giờ còn mở để tiếp tục.","Choose an open time slot to continue.")}</strong></div>
               <button type="button" class="inline-link ${selectedIds.length?"":"hidden"}" id="clear-slots">${say("Bỏ chọn","Clear")}</button>
@@ -5516,12 +5589,7 @@
           const today=getTodayVN();
           const stripEl=by("day-strip");
           if(stripEl){
-            const stripStart=(val>=today&&val<=addDaysYMD(today,5))?today:val;
-            const stripDays=Array.from({length:6},(_,i)=>addDaysYMD(stripStart,i));
-            stripEl.innerHTML=stripDays.map(ymd=>{
-              const isToday=ymd===today, c=formatChipDay(ymd,isToday);
-              return `<button type="button" class="day-chip ${isToday?"is-today":""}" data-quick-day="${ymd}" aria-pressed="${val===ymd}"><span class="dc-wk">${esc(c.wk)}</span><span class="dc-num">${esc(c.dd)}</span><span class="dc-mo">${esc(c.mo)}</span></button>`;
-            }).join("");
+            stripEl.innerHTML=renderDayStrip(val,today);
             stripEl.querySelectorAll("[data-quick-day]").forEach(btn=>btn.addEventListener("click",()=>{
               const ymd=btn.dataset.quickDay;
               if(ymd&&ymd!==d.selectedDate){d.selectedDate=ymd;clearDraftSlots();go(1);}
@@ -5529,12 +5597,7 @@
           }
           const slotsPanel=by("slots-panel");
           if(slotsPanel){
-            const closed=CalendarService.getHolidayByDate(val);
-            const allSlots=CalendarService.slotsFor(val);
-            const upcomingSlots=allSlots.filter(s=>s.startTime>="08:00"&&s.startTime<="17:00"&&!isSlotInPast(val,s.startTime));
-            const isOpenSlot=s=>revision&&!closed&&s.status==="open";
-            const tomorrow=addDaysYMD(today,1);
-            slotsPanel.innerHTML=`${closed?`<div class="holiday-banner">${say("Ngày này hiện đang đóng cửa tham quan","This date is closed for visits")}${closed.reason?` (${esc(closed.reason)})`:""}. ${say("Vui lòng chọn ngày khác.","Please choose another date.")}</div>`:""}${!revision?`<p role="status">${say("Đang chờ dữ liệu lịch.","Waiting for availability.")} <button type="button" class="inline-link" id="reload">${say("Tải lại","Reload")}</button></p>`:""}${upcomingSlots.length?`<div class="period-card"><div class="times">${upcomingSlots.map((s,idx)=>`<button type="button" data-hour="${s.id}" style="animation-delay:${Math.min(idx*22,180)}ms" ${!isOpenSlot(s)?"disabled":""} aria-pressed="false">${timeLabel(s)}</button>`).join("")}</div></div>`:`<div class="empty-slots"><strong>${say("Các khung giờ hôm nay đã trôi qua","All time slots for today have passed")}</strong><p>${say("Bạn có thể chọn ngày mai hoặc một ngày khác để tiếp tục đặt lịch tham quan.","Choose tomorrow or another upcoming date to book your visit.")}</p><button type="button" class="pill" data-quick-day="${tomorrow}">${say("Xem lịch ngày mai →","View tomorrow's slots →")}</button></div>`}`;
+            slotsPanel.innerHTML=renderVisitSlots(val,[]);
             slotsPanel.querySelectorAll("[data-hour]").forEach(el=>el.addEventListener("click",()=>{
               if(el.disabled)return;
               const id=el.dataset.hour;
@@ -5668,7 +5731,7 @@
           const res=await register(input);
           a.isSubmitting=false;
           if(!res.ok){
-            if(res.code==="slot"){clearDraftSlots();await refresh(true);}
+            if(res.code==="slot"){attempt=null;clearDraftSlots();await refresh(true);}
             return go(res.code==="slot"?1:res.code==="invalid"?2:3,{_general:res.error});
           }
           a.lastConfirmed=res;go(3);
@@ -6003,15 +6066,16 @@
         if(AppState.mode==="public" && AppState.bookingStep===1 && !editing() && !document.hidden){
           const keptIds=getSelectedSlotIds(AppState.draft).filter(id=>{
             const sl=CalendarService.getSlotById(id);
-            return sl && !isSlotInPast(sl.date,sl.startTime);
+            return sl && Availability.computeSlotStats(sl).bookable;
           });
           if(keptIds.length!==getSelectedSlotIds(AppState.draft).length){
             AppState.draft.selectedSlotIds=keptIds;
             AppState.draft.selectedSlotId=keptIds[0]||"";
           }
-          const day=AppState.draft.selectedDate||getTodayVN();
-          const visibleSlots=CalendarService.slotsFor(day).filter(s=>!isSlotInPast(day,s.startTime));
-          if(document.getElementById("day")?.value!==day || document.querySelectorAll("[data-hour]").length!==visibleSlots.length || document.querySelectorAll("[data-hour]:disabled").length!==visibleSlots.filter(s=>s.status==="closed"||CalendarService.getHolidayByDate(day)).length)render();
+          const day=AppState.draft.selectedDate||weekdayOnOrAfter(getTodayVN());
+          const visibleSlots=visibleVisitSlots(day);
+          if(document.getElementById("day")?.value!==day || document.querySelectorAll("[data-hour]").length!==visibleSlots.length ||
+             document.querySelectorAll("[data-hour]:disabled").length!==visibleSlots.filter(s=>!revision||!Availability.computeSlotStats(s).bookable).length)render();
         }
         refresh();
       },30000);

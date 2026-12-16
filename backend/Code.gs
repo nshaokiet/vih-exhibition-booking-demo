@@ -3,11 +3,45 @@ const OFFICIAL = {
   exhibitionNameEn:'"Made by VNUHCM" – Science, Technology and Innovation Exhibition',
   defaultSlotDuration:60
 };
+function isWeekend_(date) {
+  const day = new Date(date + 'T00:00:00Z').getUTCDay();
+  return day === 0 || day === 6;
+}
+
+// A partial visit reserves every hourly slot it touches, excluding its end.
+function bookingHours_(b) {
+  if (['cancelled','rejected','archived'].includes(b.status)) return [];
+  const ids = new Set();
+  const intervals = Array.isArray(b.intervals) && b.intervals.length ? b.intervals : [b];
+  for (const i of intervals) {
+    const date = i.date || b.visitDate;
+    if (!date || !i.startTime || !i.endTime) continue;
+    const [startHour] = i.startTime.split(':').map(Number);
+    const [endHour,endMinute] = i.endTime.split(':').map(Number);
+    const end = endHour === 0 && endMinute === 0 ? 24 : endHour + (endMinute > 0 ? 1 : 0);
+    for (let h = startHour; h < end && h < 24; h++) {
+      const hh = String(h).padStart(2,'0');
+      ids.add('hr_' + date + '_' + hh);
+    }
+  }
+  return [...ids];
+}
+
+function occupiedHours_(bookings, fromDate) {
+  const taken = new Set();
+  for (const b of bookings) {
+    for (const id of bookingHours_(b)) {
+      if (id.slice(3,13) >= fromDate) taken.add(id);
+    }
+  }
+  return taken;
+}
+
 // Virtual hours. Only manual exceptions are saved, never a generated calendar.
 function hoursFor_(date,stored){
   if(date>'9999-12-30'||!/^\d{4}-\d\d-\d\d$/.test(date)) return [];
   const ms=Date.parse(date+"T00:00:00Z");
-  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date) return [];
+  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date||isWeekend_(date)) return [];
   const next=new Date(ms+86400000).toISOString().slice(0,10);
   const rows=stored.filter(s=>s.date===date);
   const clock=h=>String(h%24).padStart(2,"0")+":00";
@@ -539,6 +573,15 @@ function migrateVIHTitle(){
   }finally{lock.releaseLock();}
 }
 function calendar_(state) {
+  const occupied = occupiedHours_(state.bookings,localTime_(Date.now()).slice(0,10));
+  const slots = state.slots.filter(s=>!occupied.has(s.id) && (s.status==='closed'||s.id.startsWith('hr_')))
+    .map(s=>pick_(s,'id date startTime endTime status'));
+  // Project anonymous closures only. Never persist these as manual overrides.
+  for (const id of occupied) {
+    const hour = Number(id.slice(-2));
+    slots.push({id,date:id.slice(3,13),startTime:id.slice(-2)+':00',
+      endTime:String((hour+1)%24).padStart(2,'0')+':00',status:'closed',booked:true});
+  }
   const visitedOrgs=[];
   const seen=new Set();
   const completed=(state.bookings||[])
@@ -552,11 +595,51 @@ function calendar_(state) {
     visitedOrgs.push({id:b.id,organizationName:org,visitDate:b.visitDate||''});
   }
   return {
-    slots:state.slots.filter(s=>s.status==='closed'||s.id.startsWith('hr_')).map(s=>pick_(s,'id date startTime endTime status')),
+    slots, bookingPolicy:'weekday-exclusive',
     holidays:state.holidays.map(h=>({date:h.date})),
     settings:pick_(state.settings,'exhibitionNameVi exhibitionNameEn contactPerson venueVi venueEn addressVi addressEn contactEmail contactPhone hoursVi hoursEn defaultSlotDuration defaultLanguage'),
     visitedOrgs
   };
+}
+// Check the proposed schedule as a whole so moves release the old hour and
+// two rows in one import cannot claim the same hour. Preserve legacy records.
+function validSchedule_(next, prevById) {
+  const now = localTime_(Date.now()).slice(0,16);
+  const today = now.slice(0,10);
+  const taken = new Set();
+  const changed = [];
+  for (const b of next.bookings) {
+    const old = prevById[b.id];
+    const ids = bookingHours_(b);
+    const approving = old && old.status !== 'approved' && b.status === 'approved';
+    const moved = !old || b.visitDate!==old.visitDate || b.startTime!==old.startTime || b.endTime!==old.endTime;
+    if (moved || approving || JSON.stringify(ids) !== JSON.stringify(bookingHours_(old))) {
+      changed.push({b,ids});
+    } else {
+      for (const id of ids) taken.add(id);
+    }
+    if (old && b.slotId !== old.slotId && String(b.slotId).startsWith('hr_')) {
+      const s=hoursFor_(b.visitDate,next.slots).find(s=>s.id===b.slotId);
+      if(!s || s.status!=='open' || next.holidays.some(h=>h.date===s.date) ||
+        s.date+'T'+s.startTime<=now || s.startTime!==b.startTime ||
+        s.endTime!==b.endTime || s.endDate!==b.endDate || !ids.includes(s.id)) return false;
+    }
+  }
+  for (const {b,ids} of changed) {
+    if (['cancelled','rejected','archived'].includes(b.status)) continue;
+    if (b.visitDate >= today) {
+      const first = b.intervals?.[0] || b;
+      if (!ids.length || (first.date || b.visitDate)!==b.visitDate ||
+          first.startTime!==b.startTime || first.endTime!==b.endTime) return false;
+    }
+    for (const id of ids) {
+      const date = id.slice(3,13);
+      if (date < today) continue;
+      if (isWeekend_(date) || taken.has(id)) return false;
+      taken.add(id);
+    }
+  }
+  return true;
 }
 function receipt_(b) {
   const r=pick_(b,'id reference status visitorType visitDate startTime endTime endDate visitorCount visitorCountMin visitorCountMax visitorCountRaw visitorLanguage visitorLanguageRaw updatedAt');
@@ -594,8 +677,10 @@ function register_(q,state) {
   picked.sort((a,c)=>a.startTime.localeCompare(c.startTime));
   const pickedHours=picked.map(s=>Number(s.startTime.slice(0,2)));
   if(!isValidSlotHours_(pickedHours)) return {error:'slot'};
+  // doPost holds the script lock from read_ through save_ and SpreadsheetApp.flush().
+  const occupied=occupiedHours_(state.bookings,input.selectedDate);
   for(const s of picked){
-    if(s.status!=='open' || s.date+'T'+s.startTime<=now.slice(0,16)) return {error:'slot'};
+    if(occupied.has(s.id) || s.status!=='open' || s.date+'T'+s.startTime<=now.slice(0,16)) return {error:'slot'};
   }
   if(q.legacyRef && (!/^VIH-[0-9]{8}-[0-9]{4,14}$/.test(q.legacyRef) || state.bookings.some(x=>x.reference===q.legacyRef))) return {error:'invalid'};
   const language=q.lang==='en'?'en':'vi';
@@ -633,7 +718,7 @@ function doGet(e) {
   const p=(e && e.parameter)||{};
   if(p.action==='public_state') return doPost({postData:{contents:'{"action":"calendar"}'}});
   if(p.action==='lookup_booking') return doPost({postData:{contents:JSON.stringify({action:'lookup',reference:p.reference,email:p.email})}});
-  return reply_({service:'vih-sync',version:'0.5.0'});
+  return reply_({service:'vih-sync',version:'0.5.1',bookingPolicy:'weekday-exclusive'});
 }
 function doPost(e) {
   const lock=LockService.getScriptLock();
@@ -715,14 +800,7 @@ function doPost(e) {
         // Detect online bookings transitioning strictly Pending -> Approved (never imported records)
         const prevById=Object.create(null);
         data.bookings.forEach(function(b){prevById[b.id]=b;});
-        for(const b of next.bookings){
-          const old=prevById[b.id];
-          if(!old || b.slotId===old.slotId || !String(b.slotId).startsWith('hr_')) continue;
-          const s=hoursFor_(b.visitDate,next.slots).find(s=>s.id===b.slotId);
-          if(!s || s.status!=='open' || next.holidays.some(h=>h.date===s.date) ||
-            s.date+'T'+s.startTime<=localTime_(Date.now()).slice(0,16) ||
-            s.startTime!==b.startTime || s.endTime!==b.endTime || s.endDate!==b.endDate) return reply_({error:'slot'});
-        }
+        if (!validSchedule_(next,prevById)) return reply_({error:'slot'});
         const newlyApproved=next.bookings.filter(function(b){
           return b.sourceType==='online' && b.status==='approved' && prevById[b.id] && prevById[b.id].status==='pending';
         });

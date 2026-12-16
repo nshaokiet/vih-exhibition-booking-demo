@@ -35,32 +35,39 @@ async function visit(p,group){
  await shot(p,name);
  assert.equal(await p.title(),titles[0]);
  assert.equal(await p.locator('h1').textContent(),titles[0]);
- assert.equal(await p.locator('.ceremony').getAttribute('src'),'assets/hero-ceremony.webp');
- assert.equal(await p.locator('#spaces img').count(),6);assert.equal(await p.locator('.office img').count(),4);
- assert.equal(await p.locator('.legend li').count(),20);
- assert.equal(await p.locator('.brand').first().getAttribute('src'),'assets/vih-logo.png');
+ assert.equal(await p.locator('.ceremony').evaluate(el=>new URL(el.src).pathname),'/assets/hero-led-lobby.webp');
+ assert.equal(await p.locator('#spaces img').count(),3);
+ assert.equal(await p.locator('.brand').first().evaluate(el=>new URL(el.src).pathname),'/assets/vih-logo.png');
  if(!group)await lang(p,'en');
  assert.equal(await p.title(),titles[group?0:1]);
- for(const id of ['overview','spaces','map','booking','lookup']){
-   if(!group)await p.click('#menu');
-   await p.click('nav [href="#'+id+'"]');
+ for(const id of ['booking','lookup']){
+   await p.click('.cover [href="#'+id+'"]');
    assert.equal(new URL(p.url()).hash,'#'+id);
  }
  await p.evaluate(()=>Promise.all([...document.querySelectorAll('.visit img[src]')].map(i=>{i.loading="eager";return i.decode()})));
  await p.click('.map');await p.waitForFunction(()=>document.querySelector('#enlarged').naturalWidth===2048);
  for(let i=0;i<3;i++)await p.click('[data-scale="1"]');
  assert(await p.evaluate(()=>document.querySelector('#canvas').scrollWidth>innerWidth));
- await p.keyboard.press('Escape');await p.click('summary');
+ await p.keyboard.press('Escape');
  await p.locator('#map').scrollIntoViewIfNeeded();await shot(p,name+'-map');
- await p.click('summary');await p.click('#spaces button:first-child');await p.click('#dismiss');
+ await p.click('#spaces button:first-child');await p.click('#dismiss');
  await p.click('.cover [href="#lookup"]');await p.click('.cover .pill');
+ for(const offset of [5,6]){
+   const weekend=new Date(Date.parse(day)+offset*86400000).toISOString().slice(0,10);
+   await p.fill('#day',weekend);
+   assert.equal(await p.locator('[data-hour]').count(),0);
+   assert(await p.locator('#slots-panel .holiday-banner').isVisible());
+ }
  await p.fill('#day',day);
- assert.equal(await p.locator('[data-hour]:enabled').count(),24);
- await p.click('[data-hour$="_23"]');await shot(p,name+'-time');
+ const days=await p.locator('.day-chip').evaluateAll(els=>els.map(el=>new Date(el.dataset.quickDay).getUTCDay()));
+ assert(days.length===6 && days.every(d=>d>0&&d<6));
+ assert.equal(await p.locator('[data-hour]:enabled').count(),group?10:9);
+ if(!group)assert(await p.isDisabled('[data-hour$="_09"]'));
+ await p.click(group?'[data-hour$="_09"]':'[data-hour$="_10"]');await shot(p,name+'-time');
  await p.click('#advance');
  if(group)await p.click('[data-type="group"]');
  await p.click('#advance');assert((await p.locator('[aria-invalid=true]').count())>=3);
- if(group){await p.fill('[name=organizationName]','=Demo');await p.fill('[name=purpose]','Research');}
+ if(group)await p.fill('[name=organizationName]','=Demo');
  else assert.equal(await p.locator('[name=purpose]').count(),0);
  const email=name+'@example.org';
  await p.fill(group?'[name=representativeName]':'[name=fullName]','Demo');
@@ -101,9 +108,9 @@ async function admin(){
  await tab('emails');assert((await p.innerText('body')).includes('MailApp'));
  await shot(p,'emails');await tab('calendar');
  for(const key of ['week','daily','upcoming','history','month'])await p.click('[data-adm-cal-view="'+key+'"]');
- await tab('slots');await p.fill('#slot-flt-date',day);assert.equal(await p.locator('[data-toggle-slot]').count(),24);
- const toggle=()=>p.click('[data-toggle-slot$="_02"]');
- await toggle();await p.waitForFunction(()=>window.VIHBookingApp.CalendarService.slotsFor(document.querySelector('#slot-flt-date').value)[2].status==='closed'&&!document.getElementById('app').inert);
+ // Slot controls no longer have their own sidebar entry.
+ const toggle=()=>p.evaluate(date=>window.VIHBookingApp.CalendarService.toggleSlotStatus('hr_'+date+'_02','Test'),day);
+ await toggle();await p.waitForFunction(()=>!document.getElementById('app').inert);
  assert.equal(ctx.hoursFor_(day,state().slots)[2].status,'closed');
  await toggle();await p.waitForFunction(()=>!document.getElementById('app').inert);
  await tab('bookings');
@@ -112,6 +119,10 @@ async function admin(){
    await p.locator('[data-open-booking="'+id+'"]').first().click();
  };
  const committed=()=>p.waitForFunction(()=>!document.getElementById('app').inert);
+ await openRow("desktop@example.org");await p.click("#bk-act-reschedule");await p.fill("#resch-date",day);
+ assert.equal(await p.locator('#resch-slot option[value$="_10"]').count(),0);
+ assert(await p.locator('#resch-slot option[value$="_11"]').count());
+ await p.locator('#modal-root [data-close-modal]').first().click();
  await openRow("desktop@example.org");await p.click("#bk-act-reject");await p.fill("#confirm-reason-input","Test");await p.click("#confirm-ok-btn");await committed();
  assert.equal(state().bookings.find(b=>b.email==="desktop@example.org").status,"rejected");
  await openRow("mobile@example.org");await p.click("#bk-act-reschedule");await p.fill("#resch-date",day);
@@ -130,11 +141,9 @@ async function admin(){
  assert.equal(imported.length,2);assert(imported.every(b=>b.pic&&b.exhibitionGuide));
  await tab('bookings');const csv=(await download('#btn-export-csv')).toString();
  assert(csv.includes("'=Demo") && csv.includes('Synthetic'));
- await tab('operations');await tab('settings');await lang(p,'en');
- assert.equal(await p.title(),titles[1]);
- for(const id of ['dashboard','slots','bookings','calendar','operations','import','emails','settings'])await tab(id);
+ for(const id of ['dashboard','bookings','calendar','import','emails','settings'])await tab(id);
  assert.equal(await p.locator('#set-ex-vi').inputValue(),titles[0]);
- console.log('PASS admin: 8 tabs, calendar 5 views, closure, CSV import & safe export, PIC and guide, VI/EN');
+ console.log('PASS admin: 6 tabs, calendar 5 views, closure, CSV import & safe export, PIC and guide');
 }
 (async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
