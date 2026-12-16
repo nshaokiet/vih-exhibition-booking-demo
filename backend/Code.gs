@@ -800,6 +800,12 @@ function doPost(e) {
         // Detect online bookings transitioning strictly Pending -> Approved (never imported records)
         const prevById=Object.create(null);
         data.bookings.forEach(function(b){prevById[b.id]=b;});
+        // Keep legacy cancellations readable without requiring a retroactive note.
+        if (next.bookings.some(b => b.status === 'cancelled' &&
+            (!prevById[b.id] || prevById[b.id].status !== 'cancelled') &&
+            (typeof b.cancellationReason !== 'string' || !b.cancellationReason.trim()))) {
+          return reply_({error:'invalid'});
+        }
         if (!validSchedule_(next,prevById)) return reply_({error:'slot'});
         const newlyApproved=next.bookings.filter(function(b){
           return b.sourceType==='online' && b.status==='approved' && prevById[b.id] && prevById[b.id].status==='pending';

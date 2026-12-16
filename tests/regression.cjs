@@ -141,7 +141,10 @@ assert(sp3.ok && sp3.booking.intervals.length===3 && sp3.booking.intervals[2].st
 assert(sentEmails.at(-1).body.includes('08:00 – 09:00, 11:00 – 12:00, 13:00 – 14:00'));
 assert.equal(sendMulti([13]).error,'slot');
 assert(sendMulti([12]).ok); // free gap between spaced hours
-assert(save(d=>{d.bookings.find(b=>b.id===sp3.booking.id).status='cancelled'}).ok);
+const cancelVisit=reason=>save(d=>Object.assign(d.bookings.find(b=>b.id===sp3.booking.id),
+  {status:'cancelled',cancellationReason:reason}));
+assert.equal(cancelVisit('  ').error,'invalid');
+assert(cancelVisit('Đoàn đổi kế hoạch').ok);
 assert(sendMulti([13]).ok);
 assert(save(d=>{d.bookings[0].status='rejected'}).ok);
 assert(sendMulti([13]).ok);

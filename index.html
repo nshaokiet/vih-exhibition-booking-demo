@@ -152,7 +152,7 @@
     .badge-pending { background: var(--status-pending-bg); color: var(--status-pending-fg); border-color: var(--status-pending-bd); }
     .badge-approved { background: var(--status-approved-bg); color: var(--status-approved-fg); border-color: var(--status-approved-bd); }
     .badge-rejected { background: var(--status-rejected-bg); color: var(--status-rejected-fg); border-color: var(--status-rejected-bd); }
-    .badge-cancelled, .badge-archived { background: var(--status-cancelled-bg); color: var(--status-cancelled-fg); border-color: var(--status-cancelled-bd); }
+    .badge-archived { background: var(--status-cancelled-bg); color: var(--status-cancelled-fg); border-color: var(--status-cancelled-bd); }
     .badge-completed { background: var(--status-completed-bg); color: var(--status-completed-fg); border-color: var(--status-completed-bd); }
     .badge-imported_unverified, .badge-imported { background: var(--status-imported-bg); color: var(--status-imported-fg); border-color: var(--status-imported-bd); }
     .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default); }
@@ -504,6 +504,16 @@
     }
     .ev-completed .month-event-time, .ev-completed .week-ev-time { color: #0050A0; }
     .ev-completed .week-ev-tag { background: #0050A0; color: #FFFFFF; }
+    .badge-cancelled, .ev-cancelled {
+      background: #FEF2F2 !important;
+      border: 1px solid #FCA5A5 !important;
+      color: #991B1B !important;
+    }
+    .ev-cancelled { border-left: 3.5px solid #B91C1C !important; }
+    .ev-cancelled .month-event-time, .ev-cancelled .week-ev-time { color: #991B1B; }
+    .ev-cancelled .week-ev-tag { background: #B91C1C; color: white; }
+    .cancel-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 
     .cal-status-legend {
       display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
@@ -1417,6 +1427,7 @@
           historyTitle: "Lịch sử trạng thái",
           rejectionReasonLabel: "Lý do từ chối",
           cancellationReasonLabel: "Lý do hủy",
+          cancelReasonRequiredErr: "Vui lòng nhập lý do hủy.",
           contactPerson: "Người liên hệ",
           contactEmail: "Email",
           contactPhone: "Số điện thoại",
@@ -1718,6 +1729,7 @@
           historyTitle: "Status History",
           rejectionReasonLabel: "Rejection Reason",
           cancellationReasonLabel: "Cancellation Reason",
+          cancelReasonRequiredErr: "Please enter a cancellation reason.",
           contactPerson: "Contact Person",
           contactEmail: "Email",
           contactPhone: "Phone",
@@ -2509,14 +2521,15 @@
             return { ok: false, error: "Record cannot be cancelled in its current status." };
           }
           const cleanReason = String(reason || "").trim();
+          if (!cleanReason) return { ok: false, error: I18N[lang].cancelReasonRequiredErr };
           const prevStatus = booking.status;
           booking.status = "cancelled";
           booking.cancellationReason = cleanReason;
           booking.updatedAt = getNowISO_VN();
           StorageService.set("bookings", bookings);
 
-          const slot = booking.slotId ? CalendarService.getSlotById(booking.slotId) : null;
-          this.addHistory(booking.id, prevStatus, "cancelled", actor, cleanReason || "Cancelled by administrator.");
+
+          this.addHistory(booking.id, prevStatus, "cancelled", actor, cleanReason);
           StorageService.logActivity(actor, "CANCEL_BOOKING", `Cancelled ${booking.reference}.`);
           return { ok: true, booking };
         },
@@ -2674,13 +2687,13 @@
                 "Reference", "Source Type", "Status", "No. (Stt)", "Date", "Time Interval(s)",
                 "Organization / Visitor", "Visitor Count (Raw)", "Min Visitors", "Max Visitors",
                 "Language", "Visit Area", "Coordinator / Lead", "PIC", "Exhibition Guide",
-                "Info Source", "Media Link", "Notes", "Internal Notes", "Email", "Phone", "Created At (UTC+7)"
+                "Info Source", "Media Link", "Notes", "Internal Notes", "Email", "Phone", "Created At (UTC+7)", I18N[lang].cancellationReasonLabel
               ]
             : [
                 "Mã hồ sơ", "Nguồn", "Trạng thái", "Stt", "Ngày", "Giờ",
                 "Đoàn / đơn vị", "Số lượng", "SL tối thiểu", "SL tối đa",
                 "Ngôn ngữ", "Khu vực", "Đầu mối phối hợp / trưởng đoàn", "PIC", "Thuyết minh triển lãm",
-                "Nguồn thông tin", "Link hình ảnh, video", "Ghi chú", "Ghi chú nội bộ", "Email", "SĐT", "Thời điểm tạo (UTC+7)"
+                "Nguồn thông tin", "Link hình ảnh, video", "Ghi chú", "Ghi chú nội bộ", "Email", "SĐT", "Thời điểm tạo (UTC+7)", I18N[lang].cancellationReasonLabel
               ];
 
           const safeCell = (val) => {
@@ -2716,7 +2729,8 @@
                 b.internalNotes || "",
                 b.email || "",
                 b.phone || "",
-                b.createdAt || ""
+                b.createdAt || "",
+                b.cancellationReason || ""
               ].map(safeCell).join(",")
             );
           });
@@ -2802,7 +2816,7 @@
               });
             });
           bookings
-            .filter((b) => b.status !== "archived" && b.status !== "rejected" && b.status !== "cancelled")
+            .filter((b) => b.status !== "archived" && b.status !== "rejected")
             .forEach((b) => {
               getBookingIntervals(b)
                 .filter((i) => i.date === dateYMD)
@@ -3410,11 +3424,11 @@
         root.querySelectorAll("[data-close-modal]").forEach((btn) => btn.addEventListener("click", closeModal));
       }
 
-      function openConfirmModal({ title, message, confirmLabel, danger, requireReason, reasonRequired, onConfirm }) {
+      function openConfirmModal({ title, message, confirmLabel, danger, requireReason, reasonRequired, reasonLabel, reasonError, onConfirm }) {
         const tr = I18N[AppState.lang];
         const reasonBlock = requireReason
           ? `<div class="form-group">
-               <label class="form-label" for="confirm-reason-input">${escapeHtml(tr.reasonInputLabel)}${reasonRequired ? ' <span class="req">*</span>' : ""}</label>
+               <label class="form-label" for="confirm-reason-input">${escapeHtml(reasonLabel || tr.reasonInputLabel)}${reasonRequired ? ' <span class="req">*</span>' : ""}</label>
                <textarea id="confirm-reason-input" class="form-control" rows="3"></textarea>
                <div id="confirm-reason-err" class="form-error hidden"></div>
              </div>`
@@ -3441,7 +3455,7 @@
             reason = inp ? inp.value.trim() : "";
             if (reasonRequired && !reason) {
               const err = document.getElementById("confirm-reason-err");
-              err.textContent = tr.reasonRequiredErr;
+              err.textContent = reasonError || tr.reasonRequiredErr;
               err.classList.remove("hidden");
               inp.classList.add("is-invalid");
               inp.focus();
@@ -3508,17 +3522,17 @@
         if (!isAdminView) {
           const pubMap = {
             available: { cls: "badge-approved", text: tr.slotStatusAvailable },
-            closed: { cls: "badge-cancelled", text: tr.slotStatusClosed }
+            closed: { cls: "badge-archived", text: tr.slotStatusClosed }
           };
-          const item = pubMap[availability] || { cls: "badge-cancelled", text: tr.slotStatusUnavailable };
+          const item = pubMap[availability] || { cls: "badge-archived", text: tr.slotStatusUnavailable };
           return `<span class="badge ${item.cls}">${escapeHtml(item.text)}</span>`;
         }
         const admMap = {
           available: { cls: "badge-approved", text: tr.slotStatusAvailable },
           booked: { cls: "badge-pending", text: say("Đã đặt","Booked") },
-          closed: { cls: "badge-cancelled", text: tr.adminSlotStatusClosed },
-          past: { cls: "badge-cancelled", text: tr.adminSlotStatusPast },
-          holiday: { cls: "badge-cancelled", text: tr.adminSlotStatusHoliday },
+          closed: { cls: "badge-archived", text: tr.adminSlotStatusClosed },
+          past: { cls: "badge-archived", text: tr.adminSlotStatusPast },
+          holiday: { cls: "badge-archived", text: tr.adminSlotStatusHoliday },
         };
         const item = admMap[availability] || { cls: "badge-neutral", text: availability };
         return `<span class="badge ${item.cls}">${escapeHtml(item.text)}</span>`;
@@ -4280,7 +4294,7 @@
                         <td>${cellOrDash(b.coordinatorLead || b.representativeName)}</td>
                         <td>${staffPill(b.pic, "ops-pic")}</td>
                         <td>${staffPill(b.exhibitionGuide, "ops-guide")}</td>
-                        <td>${renderStatusBadge(b.status)}</td>
+                        <td>${renderStatusBadge(b.status)}${renderCancellationNote(b)}</td>
                         <td style="white-space:nowrap;">
                           <div style="display:inline-flex;gap:5px;justify-content:center;">
                             <button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(b.id)}">${escapeHtml(tr.btnDetails)}</button>
@@ -4496,9 +4510,15 @@
       }
 
       /* ---------------- Module 5: Calendar Management (5 Views) ---------------- */
+      function renderCancellationNote(b) {
+        if (!b.cancellationReason) return "";
+        return `<div class="cancel-note"><strong>${escapeHtml(I18N[AppState.lang].cancellationReasonLabel)}:</strong> ${escapeHtml(b.cancellationReason)}</div>`;
+      }
+
       function getCalendarEventStyle(booking, tr) {
         if (booking.status === "approved") return { cls: "ev-approved", tag: tr.calEvApproved };
         if (booking.status === "completed") return { cls: "ev-completed", tag: tr.calEvCompleted };
+        if (booking.status === "cancelled") return { cls: "ev-cancelled", tag: tr.status.cancelled };
         return { cls: "ev-pending", tag: tr.calEvUnapproved };
       }
 
@@ -4511,7 +4531,7 @@
 
         const getDayVisits = (ymd) =>
           bookings
-            .filter((b) => !["archived", "rejected", "cancelled"].includes(b.status))
+            .filter((b) => !["archived", "rejected"].includes(b.status))
             .flatMap((b) =>
               getBookingIntervals(b)
                 .filter((intv) => intv.date === ymd)
@@ -4524,6 +4544,7 @@
             <span class="legend-item"><span class="legend-swatch" style="background:#E6F7F0;border-color:#059669;"></span><strong>${escapeHtml(tr.calEvApproved)}</strong></span>
             <span class="legend-item"><span class="legend-swatch" style="background:#FFF4EC;border-color:#F06020;"></span><strong>${escapeHtml(tr.calEvUnapproved)}</strong></span>
             <span class="legend-item"><span class="legend-swatch" style="background:#E6F5FC;border-color:#0050A0;"></span><strong>${escapeHtml(tr.calEvCompleted)}</strong></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#FEF2F2;border-color:#B91C1C;"></span><strong>${escapeHtml(tr.status.cancelled)}</strong></span>
           </div>
         `;
 
@@ -4544,7 +4565,7 @@
               <div class="admin-month-cell ${summary.holiday ? "holiday" : ""} ${isSel ? "selected" : ""}" data-adm-cal-date="${ymd}" tabindex="0" role="button">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                   <strong style="font-size:0.86rem;color:var(--navy-900);">${d}</strong>
-                  ${summary.holiday ? `<span class="badge badge-cancelled" style="padding:1px 6px;font-size:0.65rem;">${escapeHtml(tr.adminSlotStatusHoliday)}</span>` : ""}
+                  ${summary.holiday ? `<span class="badge badge-archived" style="padding:1px 6px;font-size:0.65rem;">${escapeHtml(tr.adminSlotStatusHoliday)}</span>` : ""}
                 </div>
                 ${dayVisits.map(({ b, intv }) => {
                   const st = getCalendarEventStyle(b, tr);
@@ -4622,6 +4643,7 @@
                  <strong>${timeLabel(it)}</strong>
                  <div>
                    <div style="font-weight:700;">${escapeHtml(it.booking.organizationName || it.booking.fullName)} <span class="badge badge-neutral">${escapeHtml(it.booking.visitorLanguage || "—")}</span></div>
+                   ${renderCancellationNote(it.booking)}
                    <div style="font-size:0.8rem;opacity:0.9;">${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))} • PIC: ${escapeHtml(it.booking.pic || "—")} • ${say("Thuyết minh","Guide")}: ${escapeHtml(it.booking.exhibitionGuide || "—")} • ${escapeHtml(it.booking.visitArea || "—")}</div>
                  </div>
                  <div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div>
@@ -4648,7 +4670,7 @@
             </table></div>`;
         } else {
           const histList = bookings
-            .filter((b) => b.visitDate < today || b.status === "completed" || b.status === "archived")
+            .filter((b) => b.visitDate < today || ["completed", "archived", "cancelled"].includes(b.status))
             .sort((a, b) => (b.visitDate + b.startTime).localeCompare(a.visitDate + a.startTime));
           viewHtml = histList.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noHistoryItems)}</p>` : `
             <div class="table-wrap"><table class="data-table">
@@ -4658,7 +4680,7 @@
                   <td><strong>${escapeHtml(formatDisplayDate(b.visitDate, AppState.lang))}</strong> (${escapeHtml(getBookingIntervals(b).map((i) => `${i.startTime}–${i.endTime}${i.endTime==="00:00"?" (+1)":""}`).join(", "))})</td>
                   <td>${escapeHtml(b.organizationName || b.fullName)}</td>
                   <td>${escapeHtml(formatVisitorDisplay(b, AppState.lang))}</td>
-                  <td>${renderStatusBadge(b.status)}</td>
+                  <td>${renderStatusBadge(b.status)}${renderCancellationNote(b)}</td>
                   <td><button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(b.id)}">${escapeHtml(tr.btnDetails)}</button></td>
                 </tr>
               `).join("")}</tbody>
@@ -4691,7 +4713,7 @@
                 ${selItems.length === 0 ? `<p style="margin:0;color:var(--text-muted);">${escapeHtml(tr.noDailyItems)}</p>` : `
                   <div class="daily-timeline-list">${selItems.map((it) => {
                     const evSt = getCalendarEventStyle(it.booking, tr);
-                    return `<div class="dt-row ${evSt.cls}"><strong>${timeLabel(it)}</strong><div><strong>${escapeHtml(it.booking.organizationName || it.booking.fullName)}</strong> (${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))})</div><div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div></div>`;
+                    return `<div class="dt-row ${evSt.cls}"><strong>${timeLabel(it)}</strong><div><strong>${escapeHtml(it.booking.organizationName || it.booking.fullName)}</strong> (${escapeHtml(formatVisitorDisplay(it.booking, AppState.lang))})${renderCancellationNote(it.booking)}</div><div style="display:flex;gap:8px;align-items:center;">${renderStatusBadge(it.booking.status)}<button type="button" class="btn btn-secondary btn-sm" data-open-booking="${escapeHtml(it.booking.id)}">${escapeHtml(tr.btnDetails)}</button></div></div>`;
                   }).join("")}</div>`}
               </div>
             </div>
@@ -4911,7 +4933,7 @@
               ${b.email ? `<tr><th>${escapeHtml(tr.fieldEmail)} / ${escapeHtml(tr.fieldPhone)}</th><td>${escapeHtml(b.email)} • ${escapeHtml(b.phone || "")}</td></tr>` : ""}
               ${b.notes ? `<tr><th>${escapeHtml(tr.col13.notes)}</th><td>${escapeHtml(b.notes)}</td></tr>` : ""}
               ${b.rejectionReason ? `<tr><th>${escapeHtml(tr.rejectionReasonLabel)}</th><td style="color:var(--danger-600);">${escapeHtml(b.rejectionReason)}</td></tr>` : ""}
-              ${b.cancellationReason ? `<tr><th>${escapeHtml(tr.cancellationReasonLabel)}</th><td>${escapeHtml(b.cancellationReason)}</td></tr>` : ""}
+              ${b.cancellationReason ? `<tr><th>${escapeHtml(tr.cancellationReasonLabel)}</th><td class="cancel-note">${escapeHtml(b.cancellationReason)}</td></tr>` : ""}
             </tbody></table>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--bg-muted);border:1px solid var(--border-light);border-radius:var(--radius-sm);">
@@ -4986,7 +5008,8 @@
           onConfirm: (reason) => { const r = BookingService.rejectBooking(b.id, reason, actor, AppState.lang); showToast(r.ok ? tr.toastRejected : r.error, r.ok ? "warning" : "error"); render(); }
         }));
         document.getElementById("bk-act-cancel")?.addEventListener("click", () => openConfirmModal({
-          title: tr.btnCancelBooking, message: tr.confirmCancelMsg, confirmLabel: tr.btnCancelBooking, danger: true, requireReason: true, reasonRequired: false,
+          title: tr.btnCancelBooking, message: tr.confirmCancelMsg, confirmLabel: tr.btnCancelBooking, danger: true, requireReason: true, reasonRequired: true,
+          reasonLabel: tr.cancellationReasonLabel, reasonError: tr.cancelReasonRequiredErr,
           onConfirm: (reason) => { const r = BookingService.cancelBooking(b.id, reason, actor, AppState.lang); showToast(r.ok ? tr.toastCancelled : r.error, r.ok ? "warning" : "error"); render(); }
         }));
         document.getElementById("bk-act-archive")?.addEventListener("click", () => openConfirmModal({
