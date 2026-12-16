@@ -36,7 +36,7 @@ async function visit(p,group){
  assert.equal(await p.title(),titles[0]);
  assert.equal(await p.locator('h1').textContent(),titles[0]);
  assert.equal(await p.locator('.ceremony').evaluate(el=>new URL(el.src).pathname),'/assets/hero-led-lobby.webp');
- assert.equal(await p.locator('#spaces img').count(),3);
+ assert.equal(await p.locator('#spaces img').count(),4);
  assert.equal(await p.locator('.brand').first().evaluate(el=>new URL(el.src).pathname),'/assets/vih-logo.png');
  if(!group)await lang(p,'en');
  assert.equal(await p.title(),titles[group?0:1]);
@@ -51,6 +51,9 @@ async function visit(p,group){
  await p.keyboard.press('Escape');
  await p.locator('#map').scrollIntoViewIfNeeded();await shot(p,name+'-map');
  await p.click('#spaces button:first-child');await p.click('#dismiss');
+ await p.click('#spaces img[src="assets/exhibition-atm.webp"]');
+ await p.waitForFunction(()=>document.querySelector('#enlarged').src.endsWith('/exhibition-atm.webp') && document.querySelector('#enlarged').naturalWidth>0);
+ await p.click('#dismiss');
  await p.click('.cover [href="#lookup"]');await p.click('.cover .pill');
  for(const offset of [5,6]){
    const weekend=new Date(Date.parse(day)+offset*86400000).toISOString().slice(0,10);

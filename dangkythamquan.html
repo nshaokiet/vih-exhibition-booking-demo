@@ -710,8 +710,6 @@
 
     /* Photo Galleries */
     .visit .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,2.2vw,24px);margin-top:22px}
-    .visit .photos.is-three button:last-child{grid-column:1 / -1}
-    .visit .photos.is-three button:last-child img{aspect-ratio:21/9!important}
     .visit .photos button,.visit .map{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:28px;overflow:hidden;background:#e8e8ed;box-shadow:0 4px 20px rgba(0,0,0,.04);transition:transform .32s cubic-bezier(.25,.1,.25,1),box-shadow .32s ease}
     .visit .photos button:hover,.visit .map:hover{transform:scale(1.012);box-shadow:0 18px 40px rgba(0,0,0,.10)}
     .visit .photos img,.visit .map img{border-radius:28px;width:100%;height:auto;object-fit:cover;transition:transform .5s cubic-bezier(.25,.1,.25,1)}
@@ -3801,10 +3799,11 @@
             <div class="ceremony-wrap"><img class="ceremony" fetchpriority="high" width="1024" height="682" src="assets/hero-led-lobby.webp?v=4" alt="${say('Không gian sảnh triển lãm với 2 màn hình LED tại VIH','VIH exhibition lobby with twin LED walls')}"></div>
             <section id="spaces" class="paper"><div class="wrap">
               <h2><span class="hl-accent">${spaces}.</span> <span class="hl-muted">${say("Trải nghiệm công nghệ trực tiếp.","Hands-on research & technology.")}</span></h2>
-              <div class="photos is-three">
+              <div class="photos">
                 ${picture("exhibition-entrance",say("Lối vào khu trưng bày","Gallery entrance"))}
                 ${picture("exhibition-technology",say("Các màn hình công nghệ","Technology displays"))}
                 ${picture("exhibition-panorama",say("Toàn cảnh không gian triển lãm","Wide view of the exhibition"))}
+                ${picture("exhibition-atm",say("Khu trưng bày hệ thống giám sát an ninh ATM và các ứng dụng AI","Exhibits featuring an ATM security monitoring system and AI applications"))}
               </div>
             </div></section>
             <section id="map"><div class="wrap">
