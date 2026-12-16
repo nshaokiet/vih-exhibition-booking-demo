@@ -487,15 +487,6 @@
     .ev-approved .month-event-time, .ev-approved .week-ev-time { color: #047857; }
     .ev-approved .week-ev-tag { background: #059669; color: #FFFFFF; }
 
-    .ev-pending {
-      background: #FFF4EC !important;
-      border: 1px solid #F7C09E !important;
-      border-left: 3.5px solid #F06020 !important;
-      color: #9A3412 !important;
-    }
-    .ev-pending .month-event-time, .ev-pending .week-ev-time { color: #C4430E; }
-    .ev-pending .week-ev-tag { background: #F06020; color: #FFFFFF; }
-
     .ev-completed {
       background: #E6F5FC !important;
       border: 1px solid #9BD4F2 !important;
@@ -504,14 +495,26 @@
     }
     .ev-completed .month-event-time, .ev-completed .week-ev-time { color: #0050A0; }
     .ev-completed .week-ev-tag { background: #0050A0; color: #FFFFFF; }
-    .badge-cancelled, .ev-cancelled {
-      background: #FEF2F2 !important;
-      border: 1px solid #FCA5A5 !important;
-      color: #991B1B !important;
+    .visit-pending, .ev-pending {
+      --visit-bg: #FEE2E2;
+      --visit-border: #DC2626;
+      --visit-text: #991B1B;
+      --visit-tag: #FFFFFF;
     }
-    .ev-cancelled { border-left: 3.5px solid #B91C1C !important; }
-    .ev-cancelled .month-event-time, .ev-cancelled .week-ev-time { color: #991B1B; }
-    .ev-cancelled .week-ev-tag { background: #B91C1C; color: white; }
+    .visit-cancelled, .ev-cancelled {
+      --visit-bg: #FEF9C3;
+      --visit-border: #EAB308;
+      --visit-text: #713F12;
+      --visit-tag: #422006;
+    }
+    .visit-pending, .visit-cancelled, .ev-pending, .ev-cancelled {
+      background: var(--visit-bg) !important;
+      border: 1px solid var(--visit-border) !important;
+      color: var(--visit-text) !important;
+    }
+    .ev-pending, .ev-cancelled { border-left-width: 3.5px !important; }
+    :is(.ev-pending, .ev-cancelled) :is(.month-event-time, .week-ev-time) { color: var(--visit-text); }
+    :is(.ev-pending, .ev-cancelled) .week-ev-tag { background: var(--visit-border); color: var(--visit-tag); }
     .cancel-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 
@@ -3549,7 +3552,8 @@
         const label = (I18N[AppState.lang].status && I18N[AppState.lang].status[status]) || status;
         const allowed = ["pending", "approved", "rejected", "cancelled", "completed", "imported_unverified", "archived"];
         const cls = allowed.includes(status) ? "badge-" + status : "badge-neutral";
-        return `<span class="badge ${cls}"><span class="badge-dot"></span>${escapeHtml(label)}</span>`;
+        const tone = status === "cancelled" ? "visit-cancelled" : ["pending", "imported_unverified"].includes(status) ? "visit-pending" : "";
+        return `<span class="badge ${cls} ${tone}"><span class="badge-dot"></span>${escapeHtml(label)}</span>`;
       }
 
       function renderSlotAvailabilityBadge(availability, isAdminView) {
@@ -4578,9 +4582,9 @@
         const statusLegendHtml = `
           <div class="cal-status-legend">
             <span class="legend-item"><span class="legend-swatch" style="background:#E6F7F0;border-color:#059669;"></span><strong>${escapeHtml(tr.calEvApproved)}</strong></span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#FFF4EC;border-color:#F06020;"></span><strong>${escapeHtml(tr.calEvUnapproved)}</strong></span>
+            <span class="legend-item"><span class="legend-swatch visit-pending"></span><strong>${escapeHtml(tr.calEvUnapproved)}</strong></span>
             <span class="legend-item"><span class="legend-swatch" style="background:#E6F5FC;border-color:#0050A0;"></span><strong>${escapeHtml(tr.calEvCompleted)}</strong></span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#FEF2F2;border-color:#B91C1C;"></span><strong>${escapeHtml(tr.status.cancelled)}</strong></span>
+            <span class="legend-item"><span class="legend-swatch visit-cancelled"></span><strong>${escapeHtml(tr.status.cancelled)}</strong></span>
           </div>
         `;
 
