@@ -4022,7 +4022,7 @@
             <div class="admin-login-card">
               <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:20px;">
                 <img class="brand-logo-login" src="${OFFICIAL_VIH_LOGO_SRC}" alt="VNUHCM Innovation Hub" style="margin:0 auto;" />
-                <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.4;">${escapeHtml(tr.adminTitle)}</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.4;">${escapeHtml(tr.adminTitle).replace(escapeHtml(' "Made by VNUHCM"'), '<br><span style="white-space:nowrap">"Made by VNUHCM"</span>')}</div>
                 <div style="font-size:1.15rem;font-weight:800;letter-spacing:0.06em;color:var(--navy-900);margin-top:8px;">ADMIN LOGIN</div>
               </div>
               <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
