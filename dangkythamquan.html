@@ -1119,9 +1119,37 @@
     @media(max-width:620px){.modal-slots-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:1240px){.admin-shell .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:960px){.admin-shell{grid-template-columns:1fr}.admin-shell .admin-sidebar{position:static;height:auto;padding:12px}.admin-shell.is-collapsed .admin-sidebar{display:none}.admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;gap:8px}.admin-nav-btn{font-size:13px;padding:10px 12px;min-height:44px}.admin-nav-left{gap:6px}.admin-sidebar-footer{flex-direction:row;flex-wrap:wrap}.admin-sidebar-header{padding:14px 16px}.admin-topbar{top:8px;margin:8px 16px 0;padding:12px 16px}.admin-shell .admin-content{padding:16px}}
+
+    /* =========================================================================
+       3D PLEXUS OPTICAL DEPTH-OF-FIELD BACKGROUND (PUBLIC PORTAL — VIH THEME)
+       Locked preset: Theme VIH | Layout full | Bokeh 0.5x | Opacity 100% | Speed 1.5x | Parallax on
+       ========================================================================= */
+    #app{position:relative;z-index:1}
+    #vih-plexus-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#f2f6fb;display:none}
+    body[data-vih-mode="public"] #vih-plexus-bg{display:block}
+    #vih-plexus-bg canvas{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform,filter;pointer-events:none}
+    #vih-plexus-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 78% 42%,rgba(16,144,208,.08) 0%,rgba(255,255,255,.15) 68%);opacity:.7}
+    body[data-vih-mode="public"]{background:#f2f6fb}
+    .visit{background:transparent}
+    .visit .paper{background:rgba(245,248,252,.56);backdrop-filter:saturate(130%) blur(6px);-webkit-backdrop-filter:saturate(130%) blur(6px)}
+    .visit #booking{background:rgba(242,246,251,.52)}
+    .visit .sheet,.visit .lookup-card,.visit .map-card{background:rgba(255,255,255,.88);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px)}
+    .visit .top{background:rgba(255,255,255,.78)}
+    .visit footer{background:rgba(255,255,255,.78);backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px)}
+    .visit .cover,.visit #map{background-image:none}
+    .visit .cover::before,.visit .cover::after,.visit #visited::before,.visit #map::before,.visit #map::after,.visit #booking::before,.visit #booking::after,.visit footer::before{display:none}
+    @media print{#vih-plexus-bg{display:none!important}}
   </style>
 </head>
-<body>
+<body data-vih-mode="public">
+  <div id="vih-plexus-bg" aria-hidden="true">
+    <canvas id="vih-plexus-0"></canvas>
+    <canvas id="vih-plexus-1"></canvas>
+    <canvas id="vih-plexus-2"></canvas>
+    <canvas id="vih-plexus-3"></canvas>
+    <canvas id="vih-plexus-4"></canvas>
+    <div id="vih-plexus-vignette"></div>
+  </div>
   <div id="app"></div>
   <div id="modal-root"></div>
   <div id="toast-root" class="toast-region" aria-live="polite" aria-atomic="true"></div>
@@ -6182,6 +6210,9 @@
         document.documentElement.lang = AppState.lang;
         document.title = titleText();
         document.querySelector('meta[name="description"]')?.setAttribute("content",titleText());
+        if (document.body && document.body.dataset) {
+          document.body.dataset.vihMode = AppState.mode === "admin" ? "admin" : "public";
+        }
         const app = document.getElementById("app");
         const legendOpen=!!document.querySelector("#map-legend-details[open]");
         if (AppState.mode === "admin") {
@@ -6283,6 +6314,273 @@
         refresh();
       },30000);
       document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
+
+      /* =======================================================================
+         3D PLEXUS OPTICAL DEPTH-OF-FIELD BACKGROUND (PUBLIC PORTAL — VIH THEME)
+         ======================================================================= */
+      (function initVihPlexus() {
+        const stage = document.getElementById("vih-plexus-bg");
+        if (!stage) return;
+        const LAYERS = 5;
+        const BOKEH = 0.5;
+        const OPACITY = 1.0;
+        const SPEED = 1.5;
+        const PARALLAX = true;
+        const BASE_BLURS = [11.5, 4.2, 0, 4.8, 13.5];
+        const PAL = {
+          line: [8, 68, 134],
+          node: [0, 50, 108],
+          facetLight: [118, 192, 240],
+          facetMid: [16, 126, 198],
+          facetDark: [0, 52, 114],
+          accentNode: [240, 96, 32],
+          accentRatio: 0.16,
+          baseLineAlpha: 0.38,
+          baseNodeAlpha: 0.86,
+          facetScale: 0.92,
+        };
+        const canvases = Array.from({ length: LAYERS }, (_, i) => document.getElementById("vih-plexus-" + i));
+        if (canvases.some((c) => !c || !c.getContext)) return;
+        const ctxs = canvases.map((c) => c.getContext("2d"));
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const seed = 2026;
+        let W = 1280, H = 720, DPR = 1, nodes = [], simTime = 0;
+        const pointerTarget = { x: 0, y: 0 };
+        const pointer = { x: 0, y: 0 };
+
+        function mulberry32(a) {
+          return function () {
+            let t = (a += 0x6d2b79f5);
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        function hash3(i, j, k, s) {
+          let h = (i * 374761393 + j * 668265263 + k * 2147483647 + s * 1274126177) | 0;
+          h = (h ^ (h >>> 13)) * 1274126177;
+          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        }
+        function smoothstep(a, b, x) {
+          const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        }
+        function layerWeights(z) {
+          const pos = Math.max(0, Math.min(1, z)) * (LAYERS - 1);
+          const lo = Math.floor(pos);
+          const hi = Math.min(LAYERS - 1, lo + 1);
+          const frac = pos - lo;
+          return lo === hi ? [[lo, 1]] : [[lo, 1 - frac], [hi, frac]];
+        }
+        function rgb(arr, a) {
+          return `rgba(${arr[0]},${arr[1]},${arr[2]},${a.toFixed(4)})`;
+        }
+        function applyBlurs() {
+          canvases.forEach((c, i) => {
+            const px = BASE_BLURS[i] * BOKEH;
+            c.style.filter = px > 0.2 ? `blur(${px.toFixed(1)}px)` : "none";
+          });
+        }
+        function resize() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth;
+          H = window.innerHeight;
+          canvases.forEach((c, i) => {
+            c.width = Math.round(W * DPR);
+            c.height = Math.round(H * DPR);
+            ctxs[i].setTransform(DPR, 0, 0, DPR, 0, 0);
+          });
+        }
+        function buildNodes() {
+          const rand = mulberry32(seed);
+          const count = W < 700 ? 42 : 66;
+          nodes = [];
+          for (let i = 0; i < count; i++) {
+            nodes.push({
+              id: i,
+              bx: -0.04 + rand() * 1.08,
+              by: -0.04 + rand() * 1.08,
+              bz: rand(),
+              ax: 0.025 + rand() * 0.055,
+              ay: 0.025 + rand() * 0.060,
+              az: 0.08 + rand() * 0.14,
+              fx: 0.14 + rand() * 0.18,
+              fy: 0.12 + rand() * 0.17,
+              fz: 0.10 + rand() * 0.14,
+              px: rand() * Math.PI * 2,
+              py: rand() * Math.PI * 2,
+              pz: rand() * Math.PI * 2,
+              size: 1.7 + rand() * 2.2,
+              isAccent: rand() < 0.18,
+              depthBias: i < 4 ? 0.50 : (i < 10 ? (rand() < 0.5 ? 0.06 : 0.94) : null),
+            });
+          }
+        }
+        function renderPlexus(t) {
+          const focusZ = 0.50 + Math.sin(t * 0.28) * 0.035;
+          pointer.x += ((PARALLAX ? pointerTarget.x : 0) - pointer.x) * 0.06;
+          pointer.y += ((PARALLAX ? pointerTarget.y : 0) - pointer.y) * 0.06;
+
+          for (let i = 0; i < LAYERS; i++) ctxs[i].clearRect(0, 0, W, H);
+
+          const maxDist = Math.min(W, H) * 0.27;
+          const pts = nodes.map((n) => {
+            const driftX = Math.sin(t * n.fx + n.px) * n.ax + Math.cos(t * n.fy * 0.7 + n.py) * n.ax * 0.3;
+            const driftY = Math.cos(t * n.fy + n.py) * n.ay + Math.sin(t * n.fx * 0.6 + n.px) * n.ay * 0.25;
+            let z = (n.depthBias !== null ? n.depthBias : n.bz) + Math.sin(t * n.fz + n.pz) * n.az;
+            z = Math.max(0.02, Math.min(0.98, z));
+            const depthOffset = z - 0.5;
+            const pxOff = pointer.x * (depthOffset * 90 + 18);
+            const pyOff = pointer.y * (depthOffset * 68 + 14);
+            return {
+              x: (n.bx + driftX) * W + pxOff,
+              y: (n.by + driftY) * H + pyOff,
+              z,
+              radius: n.size * (0.78 + z * 0.72),
+              isAccent: n.isAccent,
+            };
+          });
+
+          const adj = Array.from({ length: pts.length }, () => []);
+          const edges = [];
+          for (let i = 0; i < pts.length; i++) {
+            const a = pts[i];
+            for (let j = i + 1; j < pts.length; j++) {
+              const b = pts[j];
+              const dz = Math.abs(a.z - b.z);
+              if (dz > 0.48) continue;
+              const dx = a.x - b.x, dy = a.y - b.y;
+              const dSq = dx * dx + dy * dy;
+              if (dSq > maxDist * maxDist) continue;
+              const dist = Math.sqrt(dSq);
+              const alpha = (1 - smoothstep(maxDist * 0.38, maxDist, dist)) * (1 - smoothstep(0.18, 0.48, dz));
+              if (alpha < 0.03) continue;
+              edges.push({ a, b, alpha, avgZ: (a.z + b.z) * 0.5 });
+              adj[i].push({ idx: j, alpha, dist });
+            }
+          }
+
+          const tris = [];
+          for (let i = 0; i < pts.length; i++) {
+            const nb = adj[i];
+            for (let u = 0; u < nb.length; u++) {
+              const j = nb[u].idx;
+              for (let v = u + 1; v < nb.length; v++) {
+                const k = nb[v].idx;
+                const a = pts[i], b = pts[j], c = pts[k];
+                const dxBC = b.x - c.x, dyBC = b.y - c.y;
+                const dBC = Math.sqrt(dxBC * dxBC + dyBC * dyBC);
+                if (dBC > maxDist) continue;
+                if (hash3(i, j, k, seed) > 0.64) continue;
+                const area = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) * 0.5;
+                const maxSide = Math.max(nb[u].dist, nb[v].dist, dBC);
+                if (area < maxSide * 8 || area > maxDist * maxDist * 0.45) continue;
+                const edgeAlpha = Math.min(nb[u].alpha, nb[v].alpha, 1 - smoothstep(maxDist * 0.42, maxDist, dBC));
+                if (edgeAlpha < 0.04) continue;
+                const hShade = hash3(i + 17, j + 31, k + 53, seed);
+                let colorArr, targetAlpha;
+                if (hShade > 0.76) {
+                  colorArr = PAL.facetDark;
+                  targetAlpha = 0.76 + (hShade - 0.76) * 0.85;
+                } else if (hShade > 0.40) {
+                  colorArr = PAL.facetMid;
+                  targetAlpha = 0.28 + (hShade - 0.40) * 0.65;
+                } else {
+                  colorArr = PAL.facetLight;
+                  targetAlpha = 0.11 + hShade * 0.30;
+                }
+                const avgZ = (a.z + b.z + c.z) / 3;
+                const dofAtten = 1 - smoothstep(0.18, 0.52, Math.abs(avgZ - focusZ)) * 0.32;
+                const finalAlpha = Math.min(0.95, targetAlpha * edgeAlpha * PAL.facetScale * OPACITY * dofAtten);
+                if (finalAlpha < 0.015) continue;
+                tris.push({ a, b, c, avgZ, colorArr, alpha: finalAlpha });
+              }
+            }
+          }
+          tris.sort((p, q) => p.avgZ - q.avgZ);
+
+          for (let idx = 0; idx < tris.length; idx++) {
+            const tr = tris[idx];
+            const weights = layerWeights(tr.avgZ);
+            for (let w = 0; w < weights.length; w++) {
+              const [li, weight] = weights[w];
+              if (weight < 0.02) continue;
+              const c = ctxs[li];
+              c.beginPath();
+              c.moveTo(tr.a.x, tr.a.y);
+              c.lineTo(tr.b.x, tr.b.y);
+              c.lineTo(tr.c.x, tr.c.y);
+              c.closePath();
+              c.fillStyle = rgb(tr.colorArr, tr.alpha * weight);
+              c.fill();
+            }
+          }
+          for (let idx = 0; idx < edges.length; idx++) {
+            const e = edges[idx];
+            const dofSharp = 1 - smoothstep(0.20, 0.55, Math.abs(e.avgZ - focusZ)) * 0.35;
+            const baseA = e.alpha * PAL.baseLineAlpha * OPACITY * dofSharp;
+            if (baseA < 0.012) continue;
+            const lw = e.avgZ > 0.65 ? 1.15 : (e.avgZ > 0.38 ? 0.85 : 0.75);
+            const weights = layerWeights(e.avgZ);
+            for (let w = 0; w < weights.length; w++) {
+              const [li, weight] = weights[w];
+              if (weight < 0.02) continue;
+              const c = ctxs[li];
+              c.beginPath();
+              c.moveTo(e.a.x, e.a.y);
+              c.lineTo(e.b.x, e.b.y);
+              c.strokeStyle = rgb(PAL.line, baseA * weight);
+              c.lineWidth = lw;
+              c.stroke();
+            }
+          }
+          const accentStep = Math.max(1, Math.round(1 / PAL.accentRatio));
+          for (let idx = 0; idx < pts.length; idx++) {
+            const p = pts[idx];
+            const col = (p.isAccent && idx % accentStep === 0) ? PAL.accentNode : PAL.node;
+            const dofDot = 1 - smoothstep(0.22, 0.55, Math.abs(p.z - focusZ)) * 0.35;
+            const alpha = Math.min(1, PAL.baseNodeAlpha * OPACITY * dofDot);
+            const weights = layerWeights(p.z);
+            for (let w = 0; w < weights.length; w++) {
+              const [li, weight] = weights[w];
+              if (weight < 0.02) continue;
+              const c = ctxs[li];
+              c.beginPath();
+              c.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              c.fillStyle = rgb(col, alpha * weight);
+              c.fill();
+            }
+          }
+        }
+
+        let lastTs = performance.now();
+        function frame(ts) {
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          if (!document.hidden && document.body.dataset.vihMode === "public") {
+            simTime += dt * SPEED;
+            renderPlexus(simTime);
+          }
+          requestAnimationFrame(frame);
+        }
+
+        if (PARALLAX && !reduceMotion) {
+          window.addEventListener("pointermove", (e) => {
+            pointerTarget.x = (e.clientX / Math.max(1, W) - 0.5) * 2;
+            pointerTarget.y = (e.clientY / Math.max(1, H) - 0.5) * 2;
+          }, { passive: true });
+        }
+        window.addEventListener("resize", () => {
+          resize();
+          renderPlexus(simTime);
+        });
+
+        resize();
+        applyBlurs();
+        buildNodes();
+        renderPlexus(0);
+        if (!reduceMotion) requestAnimationFrame(frame);
+      })();
     })();
   </script>
 </body>
