@@ -1122,20 +1122,22 @@
 
     /* =========================================================================
        3D PLEXUS OPTICAL DEPTH-OF-FIELD BACKGROUND (PUBLIC PORTAL — VIH THEME)
-       Locked preset: Theme VIH | Layout full | Bokeh 0.5x | Opacity 100% | Speed 1.5x | Parallax on
+       Locked preset: Theme VIH | Layout full | Bokeh 0.3x | Opacity 128% | Speed 1.5x | Parallax on
        ========================================================================= */
     #app{position:relative;z-index:1}
     #vih-plexus-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#f2f6fb;display:none}
     body[data-vih-mode="public"] #vih-plexus-bg{display:block}
     #vih-plexus-bg canvas{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform,filter;pointer-events:none}
-    #vih-plexus-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 78% 42%,rgba(16,144,208,.08) 0%,rgba(255,255,255,.15) 68%);opacity:.7}
+    #vih-plexus-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 78% 42%,rgba(16,144,208,.08) 0%,rgba(255,255,255,.10) 68%);opacity:.6}
     body[data-vih-mode="public"]{background:#f2f6fb}
     .visit{background:transparent}
-    .visit .paper{background:rgba(245,248,252,.56);backdrop-filter:saturate(130%) blur(6px);-webkit-backdrop-filter:saturate(130%) blur(6px)}
-    .visit #booking{background:rgba(242,246,251,.52)}
-    .visit .sheet,.visit .lookup-card,.visit .map-card{background:rgba(255,255,255,.88);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px)}
-    .visit .top{background:rgba(255,255,255,.78)}
-    .visit footer{background:rgba(255,255,255,.78);backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px)}
+    .visit .paper{background:rgba(245,248,252,.38);backdrop-filter:saturate(130%) blur(4px);-webkit-backdrop-filter:saturate(130%) blur(4px)}
+    .visit #booking{background:rgba(242,246,251,.34)}
+    .visit .sheet,.visit .lookup-card,.visit .map-card{background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px)}
+    .visit .top{background:rgba(255,255,255,.38);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid rgba(0,56,117,.08)}
+    .visit .cover h1,.visit .cover p{text-shadow:0 1px 10px rgba(242,246,251,.92),0 0 22px rgba(242,246,251,.85)}
+    .visit .cover p{color:#3c4654}
+    .visit footer{background:rgba(255,255,255,.72);backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px)}
     .visit .cover,.visit #map{background-image:none}
     .visit .cover::before,.visit .cover::after,.visit #visited::before,.visit #map::before,.visit #map::after,.visit #booking::before,.visit #booking::after,.visit footer::before{display:none}
     @media print{#vih-plexus-bg{display:none!important}}
@@ -6322,8 +6324,8 @@
         const stage = document.getElementById("vih-plexus-bg");
         if (!stage) return;
         const LAYERS = 5;
-        const BOKEH = 0.5;
-        const OPACITY = 1.0;
+        const BOKEH = 0.3;
+        const OPACITY = 1.28;
         const SPEED = 1.5;
         const PARALLAX = true;
         const BASE_BLURS = [11.5, 4.2, 0, 4.8, 13.5];
@@ -6335,9 +6337,9 @@
           facetDark: [0, 52, 114],
           accentNode: [240, 96, 32],
           accentRatio: 0.16,
-          baseLineAlpha: 0.38,
-          baseNodeAlpha: 0.86,
-          facetScale: 0.92,
+          baseLineAlpha: 0.48,
+          baseNodeAlpha: 0.92,
+          facetScale: 1.08,
         };
         const canvases = Array.from({ length: LAYERS }, (_, i) => document.getElementById("vih-plexus-" + i));
         if (canvases.some((c) => !c || !c.getContext)) return;
@@ -6490,7 +6492,7 @@
                   targetAlpha = 0.11 + hShade * 0.30;
                 }
                 const avgZ = (a.z + b.z + c.z) / 3;
-                const dofAtten = 1 - smoothstep(0.18, 0.52, Math.abs(avgZ - focusZ)) * 0.32;
+                const dofAtten = 1 - smoothstep(0.18, 0.52, Math.abs(avgZ - focusZ)) * 0.18;
                 const finalAlpha = Math.min(0.95, targetAlpha * edgeAlpha * PAL.facetScale * OPACITY * dofAtten);
                 if (finalAlpha < 0.015) continue;
                 tris.push({ a, b, c, avgZ, colorArr, alpha: finalAlpha });
@@ -6517,7 +6519,7 @@
           }
           for (let idx = 0; idx < edges.length; idx++) {
             const e = edges[idx];
-            const dofSharp = 1 - smoothstep(0.20, 0.55, Math.abs(e.avgZ - focusZ)) * 0.35;
+            const dofSharp = 1 - smoothstep(0.20, 0.55, Math.abs(e.avgZ - focusZ)) * 0.18;
             const baseA = e.alpha * PAL.baseLineAlpha * OPACITY * dofSharp;
             if (baseA < 0.012) continue;
             const lw = e.avgZ > 0.65 ? 1.15 : (e.avgZ > 0.38 ? 0.85 : 0.75);
@@ -6538,7 +6540,7 @@
           for (let idx = 0; idx < pts.length; idx++) {
             const p = pts[idx];
             const col = (p.isAccent && idx % accentStep === 0) ? PAL.accentNode : PAL.node;
-            const dofDot = 1 - smoothstep(0.22, 0.55, Math.abs(p.z - focusZ)) * 0.35;
+            const dofDot = 1 - smoothstep(0.22, 0.55, Math.abs(p.z - focusZ)) * 0.18;
             const alpha = Math.min(1, PAL.baseNodeAlpha * OPACITY * dofDot);
             const weights = layerWeights(p.z);
             for (let w = 0; w < weights.length; w++) {
